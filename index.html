@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 409 (29 novembre 2026)
+    TESTOGRAFIA — versione 410 (29 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -173,11 +173,46 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono .scaffale-wrapper svg { margin-left: 8px; }
         body.telefono .btn-esporta-round { margin-right: 14px; }
         body.telefono #panel-left, body.telefono #panel-right { width: 100% !important; min-width: 0 !important; margin: 0 !important; opacity: 1 !important; flex: 1 1 auto !important; }
-        body.telefono:not(.vista-montaggio) #panel-right, body.telefono:not(.vista-montaggio) #top-bar-right { display: none !important; }
-        body.telefono.vista-montaggio #panel-left, body.telefono.vista-montaggio #top-bar-left { display: none !important; }
-        body.telefono #main-content { margin-bottom: 54px; }
         body.telefono .foglio-libro { padding: 16px 16px; border-radius: 8px; }
         body.telefono #panel-right-content { max-width: none; }
+        /* schermata unica: si legge a tutto schermo; il montaggio e' una striscia in basso che si apre */
+        #testa-montaggio-telefono, #comandi-montaggio-telefono { display: none; }
+        body.telefono #barra-telefono { display: none !important; }
+        body.telefono #version-label { display: none; }
+        body.telefono #top-bar-right { display: none !important; }
+        body.telefono #panel-left { display: block !important; }
+        body.telefono #top-bar-left { display: flex !important; }
+        body.telefono #panel-right { display: flex !important; position: fixed !important; left: 0; right: 0; bottom: 0; top: auto; height: 74px; width: 100% !important; z-index: 800; background: #fff; border-top: 1px solid rgba(0,0,0,0.12); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); transition: height 0.3s ease; flex-direction: column; overflow: hidden; }
+        body.telefono.montaggio-aperto #panel-right { height: 90dvh; }
+        body.telefono:not(.montaggio-aperto) #panel-right-content { display: none; }
+        body.telefono #main-content { margin-bottom: 74px; }
+        body.telefono #testa-montaggio-telefono { display: block; flex: 0 0 auto; padding: 7px 18px 8px; cursor: pointer; font-family: var(--font-ui); }
+        #testa-montaggio-telefono .maniglia { width: 38px; height: 4px; border-radius: 2px; background: #ccc; margin: 0 auto 6px; }
+        #testa-montaggio-telefono .riga { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+        #testa-montaggio-telefono .nome { font-size: 0.72em; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #testa-montaggio-telefono .conta { font-size: 0.68em; color: #888; white-space: nowrap; }
+        #testa-montaggio-telefono .coda { font-family: var(--font-testo); font-size: 0.85em; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+        body.telefono.montaggio-aperto #testa-montaggio-telefono .coda { display: none; }
+        body.telefono #testa-montaggio-telefono.nuovo { animation: strisciaNuovo 1.2s ease; }
+        @keyframes strisciaNuovo { 0% { background: #e9e9e9; } 100% { background: #fff; } }
+        body.telefono.montaggio-aperto #comandi-montaggio-telefono { display: flex; justify-content: center; gap: 10px; padding: 2px 16px 8px; flex: 0 0 auto; }
+        #comandi-montaggio-telefono button { font-family: var(--font-ui); font-size: 0.72em; font-weight: bold; border: 1px solid #000; background: #fff; color: #000; border-radius: 4px; padding: 6px 12px; }
+        #comandi-montaggio-telefono button.pieno { background: #000; color: #fff; }
+        /* funzioni ridotte sul telefono */
+        body.telefono #btn-ins-titolo { display: none !important; }
+        body.telefono .interventi-header { height: auto; justify-content: space-between; }
+        body.telefono .interventi-header .gruppo-interventi { position: static; transform: none; margin-left: auto; }
+        body.telefono .area-interventi-globale { padding: 12px 16px 16px 16px; }
+        body.telefono .area-interventi-globale .label-id { position: static; transform: none; }
+        body.telefono .header-montage-btn { display: none !important; }
+        body.telefono .montaggio-item { flex-wrap: wrap; row-gap: 8px; }
+        body.telefono .montaggio-item-info { flex: 1 1 100%; }
+        body.telefono .montaggio-item-nome { white-space: normal; }
+        body.telefono #modale-archivio .montaggio-item .btn-outline { display: none; }
+        body.telefono #btn-fluttuante { bottom: 92px; }
+        body.telefono #avviso-telefono { bottom: 92px; }
+        /* il PDF come testo che scorre */
+        .pdf-testo-attesa { text-align: center; font-family: var(--font-ui); font-size: 0.75em; color: #999; padding: 20px 0; }
         body.telefono #barra-telefono { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 54px; background: #fff; border-top: 1px solid rgba(0,0,0,0.1); z-index: 900; font-family: var(--font-ui); }
         #barra-telefono button { flex: 1 1 50%; border: none; background: none; font-family: var(--font-ui); font-size: 0.72em; font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase; color: #999; position: relative; cursor: pointer; }
         #barra-telefono button.attivo { color: #000; }
@@ -894,7 +929,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 409]</div>
+    <div id="version-label">[VERSIONE 410]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -957,6 +992,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div id="panel-left"><div id="testi-container"></div></div>
         <div id="divider"></div>
         <div id="panel-right">
+            <!-- telefono: la striscia del montaggio (chiusa: nome, numero di parti, ultime parole; un tocco la apre) -->
+            <div id="testa-montaggio-telefono" onclick="alternaMontaggioTelefono()">
+                <div class="maniglia"></div>
+                <div class="riga"><span class="nome" id="striscia-nome">Montaggio</span><span class="conta" id="striscia-conta"></span></div>
+                <div class="coda" id="striscia-coda">Seleziona un passo del testo per cominciare il montaggio</div>
+            </div>
+            <div id="comandi-montaggio-telefono">
+                <button onclick="apriModaleNuovoMontaggio()">Montaggi</button>
+                <button class="pieno" onclick="esportaMontaggio()">Esporta</button>
+                <button onclick="alternaMontaggioTelefono(false)">Chiudi</button>
+            </div>
             <div id="panel-right-content">
                 <div class="header-montage">
                     <button class="header-montage-btn" onclick="apriModaleMontaggi()">
@@ -2158,7 +2204,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     </div>
             `;
 
-            if (testo.pdf_url) {
+            const pdfComeTesto = !!(testo.pdf_url && document.body.classList.contains('telefono'));
+            if (pdfComeTesto) {
+                html += `<div class="copertina-libro"><h1>${escapeHtmlText(testo.titolo)}</h1>${testo.autore ? `<h2>${escapeHtmlText(testo.autore)}</h2>` : ''}</div><div class="pdf-come-testo"><div class="pdf-testo-attesa">Preparo il testo…</div></div>`;
+            } else if (testo.pdf_url) {
                 html += `<div id="pdf-viewer-container" class="pdf-viewer-container"><div class="pdf-pages-wrapper"><div class="pdf-caricamento"><div class="pdf-spinner"></div><div class="pdf-caricamento-msg">Caricamento del PDF…</div></div></div></div>`;
             } else {
                 html += `
@@ -2264,7 +2313,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             container.innerHTML = html;
 
             const posIniziale = posizioneSalvata(testo.id);
-            if (testo.pdf_url) {
+            if (pdfComeTesto) {
+                await pdfInTesto(testo);
+                if (testoInLettura !== testo) return;
+                salvataggioPosizioneAttivo = true;
+                completaPassaggio();
+            } else if (testo.pdf_url) {
                 await renderizzaPdfDaUrl(testo.pdf_url, posIniziale);
             } else {
                 requestAnimationFrame(() => {
@@ -2726,6 +2780,55 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             pw.replaceChildren(canvas, textLayerDiv);
             adattaPaginaTesto(pw);
             pw.dataset.stato = 'pronta';
+        }
+
+        // Telefono: il PDF si legge come testo che scorre (paragrafi ricomposti dalle righe, un segnapagina per pagina)
+        function paragrafiDaPagina(items) {
+            const righe = [];
+            items.filter(it => it.str && it.str.trim()).forEach(it => {
+                const x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || 10;
+                let r = righe.find(rr => Math.abs(rr.y - y) < h * 0.45);
+                if (!r) { r = { y: y, h: h, pezzi: [] }; righe.push(r); }
+                r.pezzi.push({ x: x, t: it.str, w: it.width || 0 });
+            });
+            righe.sort((a, b) => b.y - a.y);
+            righe.forEach(r => { r.pezzi.sort((a, b) => a.x - b.x); r.x = r.pezzi[0].x; r.testo = r.pezzi.reduce((acc, q, i) => { if (!i) return q.t; const prec = r.pezzi[i - 1]; const sp = (q.x - (prec.x + prec.w)) > r.h * 0.15 && !/\s$/.test(acc) && !/^\s/.test(q.t); return acc + (sp ? ' ' : '') + q.t; }, '').replace(/\s+/g, ' ').trim(); });
+            const utili = righe.filter((r, i) => !(/^\d{1,4}$/.test(r.testo) && (i === 0 || i === righe.length - 1)));
+            if (!utili.length) return [];
+            const xs = utili.map(r => r.x).sort((a, b) => a - b); const sinistra = xs[Math.floor(xs.length * 0.2)];
+            const salti = []; for (let i = 1; i < utili.length; i++) salti.push(utili[i - 1].y - utili[i].y);
+            const sm = salti.slice().sort((a, b) => a - b)[Math.floor(salti.length / 2)] || 12;
+            const par = []; let cur = '';
+            utili.forEach((r, i) => {
+                const nuovo = i > 0 && ((utili[i - 1].y - r.y) > sm * 1.5 || r.x > sinistra + r.h * 0.8);
+                if (nuovo && cur) { par.push(cur); cur = ''; }
+                if (!cur) cur = r.testo;
+                else if (/[a-zàèéìòù]-$/i.test(cur) && /^[a-zàèéìòù]/.test(r.testo)) cur = cur.slice(0, -1) + r.testo;
+                else cur += ' ' + r.testo;
+            });
+            if (cur) par.push(cur);
+            return par;
+        }
+        async function pdfInTesto(testo) {
+            const box = document.querySelector('.pdf-come-testo'); if (!box) return;
+            let doc;
+            try { doc = (await caricaDocumentoPdf(testo.pdf_url)).doc; } catch (e) { box.innerHTML = '<div class="pdf-testo-attesa">Non riesco a leggere il PDF.</div>'; return; }
+            let etichette = null; try { etichette = await doc.getPageLabels(); } catch (e) { etichette = null; }
+            let html = '', vuoto = true, primo = true;
+            for (let n = 1; n <= doc.numPages; n++) {
+                if (testoInLettura !== testo) return;
+                const tc = await (await doc.getPage(n)).getTextContent();
+                const par = paragrafiDaPagina(tc.items);
+                const et = (etichette && etichette[n - 1] && String(etichette[n - 1]).trim()) || String(n);
+                html += '<div class="segnapagina">PAGINA ' + escapeHtmlText(et) + '</div>' + par.map(t => '<p class="testo-originale">' + escapeHtmlText(t) + '</p>').join('');
+                if (par.length) vuoto = false;
+                // le prime pagine compaiono subito, le altre si aggiungono man mano
+                if (n === 3 || n === doc.numPages || n % 20 === 0) {
+                    if (primo) { box.innerHTML = html; primo = false; } else box.insertAdjacentHTML('beforeend', html);
+                    html = '';
+                }
+            }
+            if (vuoto) box.innerHTML = '<div class="pdf-testo-attesa">Questo PDF non contiene testo selezionabile (forse è una scansione).</div>';
         }
 
         async function renderizzaPdfDaUrl(url, posizioneIniziale) {
@@ -3749,8 +3852,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         // ---- Telefono ----
         const schermoStretto = window.matchMedia('(max-width: 799px)');
         function applicaTelefono() {
+            const prima = document.body.classList.contains('telefono');
             document.body.classList.toggle('telefono', schermoStretto.matches);
-            if (!schermoStretto.matches) document.body.classList.remove('vista-montaggio');
+            if (!schermoStretto.matches) document.body.classList.remove('vista-montaggio', 'montaggio-aperto');
+            if (prima !== schermoStretto.matches && typeof testoInLettura !== 'undefined' && testoInLettura && testoInLettura.pdf_url) disegnaLeggio();
+            if (schermoStretto.matches) setTimeout(aggiornaStrisciaMontaggio, 0);
         }
         if (schermoStretto.addEventListener) schermoStretto.addEventListener('change', applicaTelefono); else if (schermoStretto.addListener) schermoStretto.addListener(applicaTelefono);
         applicaTelefono();
@@ -3780,9 +3886,30 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }, 450);
         });
         function avvisoTelefono() {
-            const a = document.getElementById('avviso-telefono'); if (!a) return;
-            a.classList.add('visibile'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('visibile'), 1600);
-            if (!document.body.classList.contains('vista-montaggio')) document.getElementById('tab-montaggio').classList.add('nuovo');
+            // il frammento entra nella striscia: la si vede cambiare senza lasciare la pagina
+            aggiornaStrisciaMontaggio();
+            const t = document.getElementById('testa-montaggio-telefono');
+            if (t) { t.classList.remove('nuovo'); void t.offsetWidth; t.classList.add('nuovo'); }
+        }
+        function alternaMontaggioTelefono(apri) {
+            if (!document.body.classList.contains('telefono')) return;
+            const a = (apri === undefined) ? !document.body.classList.contains('montaggio-aperto') : !!apri;
+            document.body.classList.toggle('montaggio-aperto', a);
+            const b = document.getElementById('btn-fluttuante'); if (b) b.style.display = 'none';
+            aggiornaStrisciaMontaggio();
+        }
+        function aggiornaStrisciaMontaggio() {
+            if (!document.body.classList.contains('telefono')) return;
+            try {
+                const nome = document.getElementById('header-nome-montaggio');
+                document.getElementById('striscia-nome').textContent = nome ? nome.textContent : 'Montaggio';
+                const pezzi = (costruisciPezzi().pezzi || []);
+                const attesa = (stato.destriInAttesa || []).length;
+                document.getElementById('striscia-conta').textContent = (pezzi.length ? pezzi.length + (pezzi.length === 1 ? ' parte' : ' parti') : '') + (attesa ? (pezzi.length ? ' · ' : '') + attesa + ' da unire' : '');
+                const ultimoAtt = attesa ? stato.destriInAttesa[attesa - 1].testo : '';
+                const ultimo = String(pulisciTesto(ultimoAtt || (pezzi.length ? pezzi[pezzi.length - 1].testo || '' : ''))).replace(/\s+/g, ' ').trim();
+                document.getElementById('striscia-coda').textContent = ultimo ? '… ' + ultimo.slice(-90) : 'Seleziona un passo del testo per cominciare il montaggio';
+            } catch (e) { console.warn(e); }
         }
 
         function eseguiAzioneFluttuante() {
@@ -4577,6 +4704,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         function disegnaMontaggio() {
+            setTimeout(aggiornaStrisciaMontaggio, 0);
             const container = document.getElementById('montaggio-container');
             container.innerHTML = '';
             
@@ -5405,6 +5533,15 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         /* Testo ricomposto: una linguetta col numero di pagina ogni 1800 caratteri, a sinistra del testo (solo a schermo) */
         #testo-esportato { position: relative; }
         @media screen and (max-width: 900px) { body { padding-right: 60px; } }
+        /* telefono: caratteri e margini adatti allo schermo stretto; la sillabazione evita i buchi del giustificato */
+        @media screen and (max-width: 799px) {
+            body { font-size: 17px; line-height: 27px; padding: 14px 16px 40px 16px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
+            .logo-export { position: static; display: block; width: 90px; height: 36px; margin: 0 auto 12px auto; }
+            .barra-documenti { gap: 6px; flex-wrap: nowrap; margin-bottom: 22px; }
+            .tab-doc { padding: 6px 9px; font-size: 12px; }
+            h1 { font-size: 23px; }
+            table.corpus { font-size: 0.82em; }
+        }
         .linguetta { position: absolute; left: calc(100% + 26px); width: 0; height: 0; text-indent: 0; }
         .linguetta::before { content: attr(data-pag); position: absolute; top: 3px; left: 0; min-width: 20px; height: 26px; padding: 0 3px; box-sizing: border-box; background: #fff; color: #000; border: 1px solid #000; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; line-height: 24px; text-align: center; border-radius: 2px; letter-spacing: 0; }
         @media print { body { padding: 0; margin: 0; font-size: 12pt; max-width: 100%; } .export-footer, .modal-overlay, .barra-documenti, .logo-export, .linguetta { display: none !important; } }
@@ -5432,6 +5569,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         </div>
     </div>
     <script>
+        // telefono: si salva soltanto in PDF
+        if (window.matchMedia('(max-width: 799px)').matches) {
+            const selFormato = document.getElementById('formato-file');
+            if (selFormato) Array.from(selFormato.options).forEach(o => { if (o.value !== 'pdf') o.remove(); });
+        }
         const DOCUMENTI = ${documentiJson};
         const MONTAGGIO_DATI = ${montaggioJson};
         const MONTAGGIO_TESTO = JSON.stringify(MONTAGGIO_DATI);

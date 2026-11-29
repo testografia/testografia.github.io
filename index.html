@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 406 (29 novembre 2026)
+    TESTOGRAFIA — versione 407 (29 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -641,6 +641,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .biblioteche-libere .biblioteche-titolo { display: block; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.9em; color: #888; margin-bottom: 2px; }
         .percorso-sessione { padding: 14px 6px 6px 6px; border-bottom: 1px solid rgba(0,0,0,0.06); font-family: var(--font-ui); }
         .percorso-corpus { text-align: center; font-style: italic; font-size: 0.92em; line-height: 1.55; color: #000; }
+        .percorso-titolo { font-family: var(--font-ui); font-size: 0.74em; letter-spacing: 0.16em; text-transform: uppercase; color: #222; margin: 0 0 7px 0; cursor: text; outline: none; min-height: 1.2em; }
+        .percorso-titolo.vuoto { color: #c0c0c0; }
+        .percorso-titolo[contenteditable="true"] { text-transform: none; letter-spacing: 0.04em; border-bottom: 1px solid #000; }
         .percorso-grado { font-style: italic; font-size: 0.86em; line-height: 1.5; padding: 2px 0; text-align: left; }
         .percorso-grado > span { white-space: nowrap; }
         .percorso-grado .gia { color: #b0b0b0; }
@@ -862,7 +865,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 406]</div>
+    <div id="version-label">[VERSIONE 407]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -2939,6 +2942,29 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             return gradi;
         }
 
+        // il titolo di una sessione: si scrive sul posto; Invio o un clic altrove lo conservano, Esc annulla
+        function rinominaSessione(el) {
+            if (el.isContentEditable) return;
+            const id = Number(el.getAttribute('data-sessione'));
+            const prima = el.classList.contains('vuoto') ? '' : el.textContent;
+            el.classList.remove('vuoto');
+            el.textContent = prima;
+            el.contentEditable = 'true';
+            el.focus();
+            const sel = window.getSelection(); const rg = document.createRange(); rg.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(rg);
+            let fatto = false;
+            const chiudi = async (salva) => {
+                if (fatto) return; fatto = true;
+                el.contentEditable = 'false';
+                const nuovo = salva ? el.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : prima;
+                if (salva && nuovo !== prima) { try { await db.from('percorso').update({ titolo_sessione: nuovo }).eq('id', id); } catch (e) { console.warn(e); } }
+                el.textContent = nuovo || 'Senza titolo';
+                el.classList.toggle('vuoto', !nuovo);
+            };
+            el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); chiudi(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chiudi(false); } };
+            el.onblur = () => chiudi(true);
+        }
+
         async function disegnaPercorso() {
             const container = document.getElementById('lista-archivio-body');
             const voci = await leggiPercorso();
@@ -2963,7 +2989,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         ? '<span class="percorso-punto apribile nuovo"' + attr + ' onclick="riapriPunto(' + Number(gr.voce.id) + ', \'' + gr.lato + '\')">' + tit + '</span>'
                         : '<span class="percorso-punto nuovo"' + attr + '>' + tit + '</span>';
                 }).join(' <span class="piu">+</span> ') + '</div>').join('');
-                return '<div class="percorso-sessione">' + righe + '<div class="percorso-data">' + escapeHtmlText(giornoDi(sv[0].ora)) + '</div></div>';
+                // ogni sessione e' un corpus: un'unita' che vale in se', con il suo titolo (si scrive con un clic)
+                const tit = (sv[0].titolo_sessione || '').trim();
+                const titolo = '<div class="percorso-titolo' + (tit ? '' : ' vuoto') + '" data-sessione="' + Number(sv[0].id) + '" onclick="rinominaSessione(this)">' + (tit ? escapeHtmlText(tit) : 'Senza titolo') + '</div>';
+                return '<div class="percorso-sessione">' + titolo + righe + '<div class="percorso-data">' + escapeHtmlText(giornoDi(sv[0].ora)) + '</div></div>';
             }).join('');
         }
 
@@ -3034,6 +3063,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             sessioniPercorso(voci).forEach(sv => {
                 const gv = giornoDi(sv[0].ora);
                 if (gv !== g) { g = gv; corpo += '<p class="giorno" align="center" style="text-align:center">' + escapeHtmlText(g) + '</p>'; }
+                corpo += '<p class="h" style="text-align:left">' + escapeHtmlText((sv[0].titolo_sessione || '').trim() || 'Senza titolo') + '</p>';
                 // l'accumulo: in grigio cio' che e' gia' stato letto, in nero il testo che si aggiunge
                 gradiAccumulo(sv).forEach(gr => {
                     corpo += '<p class="riga" style="text-align:left">' + gr.parti.map((p, i) => '<i><span style="color:' + (i === gr.nuovo ? '#000000' : '#a0a0a0') + '">' + escapeHtmlText(titoloBreve(p.pt.titolo)) + '</span></i>').join(' <span style="color:#a0a0a0">+</span> ') + '</p>';

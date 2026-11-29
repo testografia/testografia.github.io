@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 405 (29 novembre 2026)
+    TESTOGRAFIA — versione 406 (29 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -862,7 +862,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 405]</div>
+    <div id="version-label">[VERSIONE 406]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -4957,10 +4957,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         // Fonti: solo la bibliografia dei testi originali impiegati, in ordine alfabetico
-        function htmlDocumentoFonti(pezzi) {
+        function htmlDocumentoFonti(pezzi, corpus) {
             const viste = {}, voci = [];
-            pezzi.filter(p => p.tipo === 'F').forEach(p => {
-                const f = fonteDi(p.fr);
+            // tutti i testi del corpus (anche quelli letti senza prenderne frammenti), poi le fonti dei frammenti non ancora elencate
+            const daCorpus = (corpus || []).map(r => r.f).filter(Boolean);
+            daCorpus.concat(pezzi.filter(p => p.tipo === 'F').map(p => fonteDi(p.fr))).forEach(f => {
                 if (f.tipo === 'ricomposto') return;
                 const chiave = f.testoId ? 'id:' + f.testoId : 'nome:' + f.autore + '|' + f.titolo + '|' + f.edizione;
                 if (viste[chiave]) return;
@@ -5059,7 +5060,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             let h = '';
             if (corpus && corpus.length) {
                 h += '<p class="h-corpus">Corpus</p>\n<table class="corpus">' + corpus.map(r =>
-                    '<tr><td class="c-tit">' + (r.autore ? escapeHtmlText(nomeCognome(r.autore)) + ', ' : '') + '<em>' + escapeHtmlText(r.titolo) + '</em>' + (edizioneDi(r.f) ? ', ' + escapeHtmlText(edizioneDi(r.f)) : '') + '</td><td class="c-luogo">' + escapeHtmlText(r.luogo) + '</td><td class="c-fr">' + (r.dove || []).map(d => '<span class="c-sigla">' + d.sigla + '</span>' + (d.luogo ? ' ' + d.luogo : '')).join('<br>') + '</td></tr>').join('') + '</table>\n';
+                    '<tr><td class="c-tit">' + (r.autore ? escapeHtmlText(nomeCognome(r.autore)) + ', ' : '') + '<em>' + escapeHtmlText(r.titolo) + '</em>' + (edizioneDi(r.f) ? ', ' + escapeHtmlText(edizioneDi(r.f)) : '') + '</td><td class="c-luogo"></td><td class="c-fr">' + (r.dove || []).map(d => '<span class="c-sigla">' + d.sigla + '</span>' + (d.luogo ? ' ' + d.luogo : '')).join('<br>') + '</td></tr>').join('') + '</table>\n';
             }
             h += '<p class="h-montaggio">Montaggio</p>\n';
             pezzi.forEach((p, k) => {
@@ -5200,7 +5201,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const documentiJson = JSON.stringify({
                 testo: { titolo: titolo, titoloHtml: titoloHtml, sottotitoloHtml: autoreHtml, sottotitolo: autore, html: paragrafiHtml },
                 sequenza: { titolo: titolo, titoloHtml: titoloHtml, sottotitoloHtml: '', sottotitolo: '', html: htmlDocumentoSequenza(costruito.pezzi, corpusEsportazione) },
-                fonti: { titolo: titolo, titoloHtml: titoloHtml, sottotitoloHtml: '', sottotitolo: '', html: htmlDocumentoFonti(costruito.pezzi) }
+                fonti: { titolo: titolo, titoloHtml: titoloHtml, sottotitoloHtml: '', sottotitolo: '', html: htmlDocumentoFonti(costruito.pezzi, corpusEsportazione) }
             }).replace(/</g, '\\u003c');
             const noteJson = JSON.stringify(hasNotes ? '<h2>Note</h2>' + endnotesHtml : '').replace(/</g, '\\u003c');
             const montaggioJson = JSON.stringify(contenutoMontaggio(titolo, stato)).replace(/</g, '\\u003c');

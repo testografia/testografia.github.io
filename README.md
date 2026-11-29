@@ -6,19 +6,18 @@ Testografia è un'applicazione web per leggere e ricomporre testi a partire dai 
 
 La lettura si muove su due livelli:
 
-- **leggere:** i testi restano integri e si uniscono in un corpus secondo i percorsi del lettore. Il **Percorso** documenta il corpus che si forma;
-- **scrivere:** frammenti e interventi del lettore si uniscono in una nuova unità testuale, il **montaggio**, che si esporta come *ricomposizione*, *montaggio* e *fonti* (PDF, Word, EPUB, Markdown).
+- **leggere:** i testi restano integri e formano un corpus secondo i percorsi del lettore; l'**Archivio** raccoglie i testi;
+- **scrivere:** frammenti e interventi del lettore si uniscono in una nuova unità testuale, il **montaggio**, che si esporta come *ricomposizione*, *montaggio* e *fonti* (PDF, Word, EPUB, Markdown). Il montaggio esportato documenta il corpus da cui è nato: i testi della ricomposizione, con il luogo di ogni passo, e le altre letture.
 
 ## Come si usa
 
 Apri [testografia.it](https://testografia.it) con un browser recente. Non servono installazioni né account: tutto resta nel browser, sul tuo computer.
 
-Per cominciare servono dei testi: la pagina [Leggere è libero](https://testografia.it/testi.html) indica dove trovare migliaia di classici liberi da diritti. Scarica un testo, premi **+ Nuovo testo** e aprilo.
+Per cominciare servono dei testi: nella finestra di **+ Nuovo testo** (o dall'icona dei libri) trovi i collegamenti alle biblioteche digitali con migliaia di classici liberi da diritti. Scarica un testo e aprilo con **Scegli file**.
 
 ## File del sito
 
 - `index.html`: l'applicazione, in un unico file
-- `testi.html`: dove trovare i testi
 - `testografia.mp4`: il video di presentazione
 - `CNAME`: il dominio testografia.it
 

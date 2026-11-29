@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 408 (29 novembre 2026)
+    TESTOGRAFIA — versione 409 (29 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -894,7 +894,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 408]</div>
+    <div id="version-label">[VERSIONE 409]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1000,13 +1000,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="modale-sfondo" id="modale-archivio">
         <div class="modale-contenuto modale-archivio-container">
             <span class="modale-chiudi" onclick="chiudiArchivio()">&times;</span>
-            <div class="modale-montaggio-titolo schede-archivio"><span class="scheda-archivio attiva" id="scheda-testi" onclick="mostraSchedaArchivio('testi')">Archivio Testi</span><span class="scheda-archivio" id="scheda-percorso" onclick="mostraSchedaArchivio('percorso')">Percorso</span></div>
+            <div class="modale-montaggio-titolo">Archivio Testi</div>
             <input type="text" class="archivio-search-bar" id="input-cerca-archivio" placeholder="Cerca per titolo o autore..." oninput="filtraArchivio()">
             <div class="lista-archivio-body" id="lista-archivio-body"></div>
-            <div class="modale-bottoni-row comandi-percorso" id="comandi-percorso">
-                <button class="btn-modale-bn btn-annulla-modal" onclick="esportaPercorso()">Esporta percorso</button>
-                <button class="btn-modale-bn btn-annulla-modal" onclick="cancellaPercorso()">Cancella percorso</button>
-            </div>
         </div>
     </div>
 
@@ -2884,13 +2880,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (p) scriviPassaggio(p.voce);
         }
 
+        // il Percorso non si mostra piu': le letture si registrano in silenzio e servono a comporre il corpus del montaggio
         function mostraSchedaArchivio(nome) {
-            schedaArchivio = nome;
-            document.getElementById('scheda-testi').classList.toggle('attiva', nome === 'testi');
-            document.getElementById('scheda-percorso').classList.toggle('attiva', nome === 'percorso');
-            document.getElementById('comandi-percorso').classList.toggle('visibile', nome === 'percorso');
-            document.getElementById('input-cerca-archivio').style.display = nome === 'percorso' ? 'none' : '';
-            if (nome === 'percorso') { document.getElementById('input-cerca-archivio').value = ''; ricercaArchivio = ''; }
+            schedaArchivio = 'testi';
             filtraArchivio();
         }
 
@@ -5064,21 +5056,25 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
         // Fonti: solo la bibliografia dei testi originali impiegati, in ordine alfabetico
         function htmlDocumentoFonti(pezzi, corpus) {
-            const viste = {}, voci = [];
-            // tutti i testi del corpus (anche quelli letti senza prenderne frammenti), poi le fonti dei frammenti non ancora elencate
-            const daCorpus = (corpus || []).map(r => r.f).filter(Boolean);
-            daCorpus.concat(pezzi.filter(p => p.tipo === 'F').map(p => fonteDi(p.fr))).forEach(f => {
+            const viste = {}, voci = [], letture = [];
+            const chiaveDi = f => f.testoId ? 'id:' + f.testoId : 'nome:' + f.autore + '|' + f.titolo + '|' + f.edizione;
+            // prima le fonti del testo ricomposto, nell'ordine in cui compaiono
+            pezzi.filter(p => p.tipo === 'F').map(p => fonteDi(p.fr)).forEach(f => {
                 if (f.tipo === 'ricomposto') return;
-                const chiave = f.testoId ? 'id:' + f.testoId : 'nome:' + f.autore + '|' + f.titolo + '|' + f.edizione;
-                if (viste[chiave]) return;
-                viste[chiave] = true;
+                const k = chiaveDi(f); if (viste[k]) return; viste[k] = true;
                 voci.push(voceBibliografia(f));
+            });
+            // poi, a parte, gli altri testi letti mentre il montaggio nasceva
+            (corpus || []).filter(r => !r.fr.length && r.f).forEach(r => {
+                const f = r.f; if (f.tipo === 'ricomposto') return;
+                const k = chiaveDi(f); if (viste[k]) return; viste[k] = true;
+                letture.push(voceBibliografia(f));
             });
             // come la bibliografia in fondo a un articolo: un'intestazione a sinistra, poi l'elenco
             const intestazione = '<p class="h">Testografia</p>\n';
-            if (!voci.length) return intestazione + '<p class="bib">Il montaggio non contiene ancora frammenti di testi originali.</p>';
-            // ordine di composizione: come le fonti compaiono nel testo finale
-            return intestazione + voci.map(v => '<p class="bib">' + v.html + '</p>\n').join('');
+            if (!voci.length && !letture.length) return intestazione + '<p class="bib">Il montaggio non contiene ancora frammenti di testi originali.</p>';
+            return intestazione + voci.map(v => '<p class="bib">' + v.html + '</p>\n').join('')
+                + (letture.length ? '<p class="h-sotto">Altre letture della ricomposizione</p>\n' + letture.map(v => '<p class="bib letture">' + v.html + '</p>\n').join('') : '');
         }
 
         // ---- il corpus del montaggio: tutti i testi letti, anche quelli da cui non viene nessun frammento ----
@@ -5165,8 +5161,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (!pezzi.length) return '<p>Il montaggio è ancora vuoto.</p>';
             let h = '';
             if (corpus && corpus.length) {
-                h += '<p class="h-corpus">Corpus</p>\n<table class="corpus">' + corpus.map(r =>
-                    '<tr><td class="c-tit">' + (r.autore ? escapeHtmlText(nomeCognome(r.autore)) + ', ' : '') + '<em>' + escapeHtmlText(r.titolo) + '</em>' + (edizioneDi(r.f) ? ', ' + escapeHtmlText(edizioneDi(r.f)) : '') + '</td><td class="c-luogo"></td><td class="c-fr">' + (r.dove || []).map(d => '<span class="c-sigla">' + d.sigla + '</span>' + (d.luogo ? ' ' + d.luogo : '')).join('<br>') + '</td></tr>').join('') + '</table>\n';
+                // due blocchi: i testi da cui vengono i frammenti; poi, in grigio, quelli letti senza prenderne nulla
+                const rigaCorpus = r => '<tr><td class="c-tit">' + (r.autore ? escapeHtmlText(nomeCognome(r.autore)) + ', ' : '') + '<em>' + escapeHtmlText(r.titolo) + '</em>' + (edizioneDi(r.f) ? ', ' + escapeHtmlText(edizioneDi(r.f)) : '') + '</td><td class="c-luogo"></td><td class="c-fr">' + (r.dove || []).map(d => '<span class="c-sigla">' + d.sigla + '</span>' + (d.luogo ? ' ' + d.luogo : '')).join('<br>') + '</td></tr>';
+                const usati = corpus.filter(r => r.fr.length), letti = corpus.filter(r => !r.fr.length);
+                h += '<p class="h-corpus">Corpus</p>\n';
+                if (usati.length) h += '<p class="h-sotto">Testi della ricomposizione</p>\n<table class="corpus">' + usati.map(rigaCorpus).join('') + '</table>\n';
+                if (letti.length) h += '<p class="h-sotto">Altre letture della ricomposizione</p>\n<table class="corpus letture">' + letti.map(rigaCorpus).join('') + '</table>\n';
             }
             h += '<p class="h-montaggio">Montaggio</p>\n';
             pezzi.forEach((p, k) => {
@@ -5391,6 +5391,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         table.corpus td.c-luogo { color: #666; }
         table.corpus td.c-fr { text-align: right; white-space: nowrap; font-size: 0.85em; color: #555; line-height: 1.5; }
         table.corpus .c-sigla { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.8em; letter-spacing: 0.1em; color: #111; }
+        p.h-corpus { margin-bottom: 1.3em; }
+        p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.62em; color: #555; margin: 1.6em 0 1.1em 0; }
+        table.corpus.letture td, p.bib.letture { color: #8a8a8a; }
+        table.corpus.letture .c-sigla { color: #8a8a8a; }
         p.et .num-cerchio { border: none; background: none; color: #555; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: normal; font-size: 0.68em; letter-spacing: 0.15em; text-transform: uppercase; padding: 0; min-width: 0; height: auto; margin-right: 0.3em; }
         p.et .m-fonte { font-size: 0.75em; color: #777; font-weight: normal; }
         sup.marca-f { font-size: 0.55em; vertical-align: super; line-height: 0; color: #888; padding-right: 2px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
@@ -5446,7 +5450,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 + (AUTORI_FONTI.length ? '<p class="cop-da">Ricomposizione da</p><p class="cop-autori">' + esc(AUTORI_FONTI.join(' · ')) + '</p>' : '')
                 + '<p class="cop-firma">TESTOGRAFIA</p>' + (conLogo ? '<div class="cop-logo">' + LOGO_SVG + '</div>' : '') + '</div>';
         }
-        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 190pt !important; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 200pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
+        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 190pt !important; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 200pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
         let docCorrente = 'testo';
         let titoloBase = ${titoloJs};
         let autoreBase = ${autoreJs};
@@ -5548,7 +5552,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const MM = 72 / 25.4;
             const PW = 210, PH = 297, ML = 25, MR = 25, MT = 30, MB = 30;
             const W = PW - ML - MR, LH = 6.5, FS = 12, FS_TIT = 20, FS_AUT = 12, FS_NOTE = 9.5, LH_NOTE = 4.8, PARA_INDENT = 8, PARA_GAP = 2, MAX_Y = PH - MB;
-            const NERO = rgb(26 / 255, 26 / 255, 26 / 255), GRIGIO = rgb(60 / 255, 60 / 255, 60 / 255), GRIGIO_NUM = rgb(120 / 255, 120 / 255, 120 / 255);
+            const NERO = rgb(26 / 255, 26 / 255, 26 / 255), GRIGIO = rgb(60 / 255, 60 / 255, 60 / 255), GRIGIO_NUM = rgb(120 / 255, 120 / 255, 120 / 255), GRIGIO_LETTURE = rgb(138 / 255, 138 / 255, 138 / 255);
 
             // i caratteri Times standard coprono l'alfabeto latino dell'Europa occidentale: gli altri si avvicinano o diventano '?'
             const cacheCaratteri = {};
@@ -5668,12 +5672,22 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 y += 10;
                 dividiRighe(scrivibile(titoloBase), FONT.r, FS_TIT, W, W).forEach(r => { scriviCentrato(r, FONT.r, FS_TIT); y += 8; });
                 y += 12;
-                const righeCorpus = Array.from(document.querySelectorAll('#testo-esportato table.corpus tr'));
+                const elementiCorpus = Array.from(document.querySelectorAll('#testo-esportato p.h-sotto, #testo-esportato table.corpus tr'));
+                const righeCorpus = elementiCorpus.filter(e => e.tagName === 'TR');
                 if (righeCorpus.length) {
                     scriviSpaziatoCentrato('CORPUS', FONT.h, 9.5, 1.3, NERO);
-                    y += 7;
-                    const W1 = W * 0.52, W2 = W * 0.22, W3 = W * 0.26, FSC = 10, LHC = 4.8;
-                    righeCorpus.forEach(tr => {
+                    y += 10;
+                    const W1 = W * 0.74, W2 = W * 0.02, W3 = W * 0.24, FSC = 10, LHC = 4.8;
+                    let primoBlocco = true, COL = NERO;
+                    elementiCorpus.forEach(tr => {
+                        if (tr.tagName === 'P') {
+                            if (!primoBlocco) y += 8;
+                            primoBlocco = false;
+                            COL = /altre/i.test(tr.textContent) ? GRIGIO_LETTURE : NERO;
+                            scriviSpaziatoCentrato(scrivibile(tr.textContent).toUpperCase(), FONT.h, 7, 1.0, GRIGIO_NUM);
+                            y += 8;
+                            return;
+                        }
                         const td = tr.querySelectorAll('td');
                         const parole = [];
                         const visita = (n, corsivo) => n.childNodes.forEach(c => {
@@ -5694,7 +5708,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         const n = Math.max(righe1.length, righe2.length, nFr, 1);
                         if (y + n * LHC + 3 > MAX_Y - 40) return;
                         const y0 = y + 1;
-                        righe1.forEach((rr, i) => { let x = ML + 1; rr.forEach((w, k) => { if (k) x += sp; y = y0 + i * LHC; scrivi(w.t, x, w.f, FSC); x += larghezza(w.t, w.f, FSC); }); });
+                        righe1.forEach((rr, i) => { let x = ML + 1; rr.forEach((w, k) => { if (k) x += sp; y = y0 + i * LHC; scrivi(w.t, x, w.f, FSC, COL); x += larghezza(w.t, w.f, FSC); }); });
                         righe2.forEach((rr, i) => { y = y0 + i * LHC; scrivi(rr, ML + W1, FONT.r, FSC - 0.5, GRIGIO); });
                         const righeFr = td[2].innerHTML.split('<br>').map(x => { const d = document.createElement('div'); d.innerHTML = x; const sg = d.querySelector('.c-sigla'); const sig = sg ? sg.textContent : ''; if (sg) sg.remove(); return { sig: scrivibile(sig), luogo: scrivibile(d.textContent.trim()) }; }).filter(x => x.sig || x.luogo);
                         righeFr.forEach((rf, i) => {
@@ -5747,7 +5761,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     let x = ML + (i === 0 ? 0 : SPORGE);
                     r.forEach((w, k) => {
                         if (k) x += spazio;
-                        w.forEach(pz => { scrivi(pz.t, x, pz.f, FS); x += larghezza(pz.t, pz.f, FS); });
+                        w.forEach(pz => { scrivi(pz.t, x, pz.f, FS, p.classList.contains('letture') ? GRIGIO_LETTURE : NERO); x += larghezza(pz.t, pz.f, FS); });
                     });
                     y += LH;
                 });
@@ -5772,7 +5786,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     let t = testoPerPdf(p);
                     if (c || np) { const cl = p.cloneNode(true); cl.querySelectorAll('.num-cerchio, .num-par, .linguetta').forEach(x => x.remove()); t = cl.textContent.trim(); }
                     return { el: p, t: scrivibile(t).trim(), interv: p.classList.contains('interv'), h: p.classList.contains('h'), et: p.classList.contains('et'), cit: p.classList.contains('cit'), fonte: p.classList.contains('fonte'), bib: p.classList.contains('bib'),
-                             tit: p.classList.contains('tit1') ? 1 : (p.classList.contains('tit2') ? 2 : 0), hCorpus: p.classList.contains('h-corpus'), hMont: p.classList.contains('h-montaggio'), num: np ? np.textContent.trim() : '', senzaRientro: p.style.textIndent !== '' && parseFloat(p.style.textIndent) === 0,
+                             tit: p.classList.contains('tit1') ? 1 : (p.classList.contains('tit2') ? 2 : 0), hCorpus: p.classList.contains('h-corpus'), hSotto: p.classList.contains('h-sotto'), hMont: p.classList.contains('h-montaggio'), num: np ? np.textContent.trim() : '', senzaRientro: p.style.textIndent !== '' && parseFloat(p.style.textIndent) === 0,
                              cerchio: c ? { n: c.textContent.trim(), intervento: c.classList.contains('intervento') } : null };
                 })
                 .filter(o => o.t.length > 0 || o.cerchio);
@@ -5794,6 +5808,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             voci.forEach((v, idx) => {
                 if (v.bib) { scriviVoceBibliografia(v.el); return; }
                 if (MONT && v.hCorpus) return;
+                if (v.hSotto) {
+                    if (MONT) return;
+                    y += 6; if (y + LH * 3 > MAX_Y) nuovaPagina();
+                    scriviSpaziatoCentrato(scrivibile(v.el ? v.el.textContent : v.t).toUpperCase(), FONT.h, 7, 1.0, GRIGIO_NUM);
+                    y += LH * 1.6; return;
+                }
                 if (MONT && v.hMont) { scriviSpaziatoCentrato('MONTAGGIO', FONT.h, 7.5, 1.2, GRIGIO_NUM); y += LH * 1.6; return; }
                 if (MONT && v.cerchio) {
                     if (fineMargine > y) y = fineMargine;
@@ -5904,11 +5924,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             // Word legge meglio gli stili scritti sugli elementi: corpus in tabella, sigle piccole, testo continuo
             clone.querySelectorAll('table.corpus').forEach(t => { t.setAttribute('width', '100%'); t.setAttribute('style', 'width:100%; border-collapse:collapse; font-size:10.5pt'); });
             clone.querySelectorAll('table.corpus td').forEach(td => {
-                const w = td.classList.contains('c-tit') ? '52%' : (td.classList.contains('c-luogo') ? '22%' : '26%');
+                const w = td.classList.contains('c-tit') ? '74%' : (td.classList.contains('c-luogo') ? '2%' : '24%');
                 td.setAttribute('width', w);
                 td.setAttribute('style', 'padding:2pt 3pt; border-bottom:0.5pt solid #cccccc; vertical-align:top; text-indent:0; text-align:' + (td.classList.contains('c-fr') ? 'right; font-size:9pt; color:#555555' : 'left') + (td.classList.contains('c-luogo') ? '; color:#555555' : ''));
             });
-            clone.querySelectorAll('p.h-corpus, p.h-montaggio').forEach(p => p.setAttribute('style', 'text-align:center; text-indent:0; font-family:Arial; font-size:9pt; letter-spacing:3pt; text-transform:uppercase; margin:18pt 0 8pt 0'));
+            clone.querySelectorAll('p.h-corpus, p.h-montaggio').forEach(p => p.setAttribute('style', 'text-align:center; text-indent:0; font-family:Arial; font-size:9pt; letter-spacing:3pt; text-transform:uppercase; margin:18pt 0 12pt 0'));
+            clone.querySelectorAll('p.h-sotto').forEach(p => p.setAttribute('style', 'text-align:center; text-indent:0; font-family:Arial; font-size:7.5pt; letter-spacing:2pt; text-transform:uppercase; color:#555555; margin:14pt 0 8pt 0'));
+            clone.querySelectorAll('table.corpus.letture td').forEach(td => td.setAttribute('style', (td.getAttribute('style') || '') + '; color:#8a8a8a'));
+            clone.querySelectorAll('p.bib.letture').forEach(p => p.setAttribute('style', (p.getAttribute('style') || '') + '; color:#8a8a8a'));
             clone.querySelectorAll('p.et').forEach(p => p.setAttribute('style', 'margin:8pt 0 1pt 0; text-indent:0; text-align:left; font-weight:normal'));
             clone.querySelectorAll('p.et .num-cerchio').forEach(c => c.setAttribute('style', 'border:none; background:none; font-family:Arial; font-size:7pt; color:#555555; letter-spacing:1.5pt; text-transform:uppercase; font-weight:normal; padding:0'));
             clone.querySelectorAll('p.et .m-fonte').forEach(c => c.setAttribute('style', 'font-size:8.5pt; color:#777777'));

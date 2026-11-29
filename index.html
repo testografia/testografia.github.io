@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 407 (29 novembre 2026)
+    TESTOGRAFIA — versione 408 (29 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -160,6 +160,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 radial-gradient(circle at 50% 50%, rgba(255,255,255,0.6) 0%, transparent 80%);
             background-attachment: fixed;
         }
+
+        /* ---- Telefono: le regole valgono solo con body.telefono (schermo largo meno di 800 px); sul computer non cambia nulla ---- */
+        #barra-telefono, #avviso-telefono { display: none; }
+        body.telefono { height: 100dvh; }
+        body.telefono .btn-focus, body.telefono #divider { display: none !important; }
+        body.telefono #top-bar-left, body.telefono #top-bar-right { width: 100% !important; min-width: 0 !important; margin: 0 !important; border: none; }
+        body.telefono .top-bar-left-center, body.telefono .top-bar-right-center { gap: 10px; }
+        body.telefono .btn-fixed-width { flex: 0 0 auto; width: auto; min-width: 0; padding: 0 12px; }
+        body.telefono .logo-wrapper { flex: 0 0 52px !important; width: 52px !important; }
+        body.telefono .scaffale-wrapper { flex: 0 0 52px; }
+        body.telefono .scaffale-wrapper svg { margin-left: 8px; }
+        body.telefono .btn-esporta-round { margin-right: 14px; }
+        body.telefono #panel-left, body.telefono #panel-right { width: 100% !important; min-width: 0 !important; margin: 0 !important; opacity: 1 !important; flex: 1 1 auto !important; }
+        body.telefono:not(.vista-montaggio) #panel-right, body.telefono:not(.vista-montaggio) #top-bar-right { display: none !important; }
+        body.telefono.vista-montaggio #panel-left, body.telefono.vista-montaggio #top-bar-left { display: none !important; }
+        body.telefono #main-content { margin-bottom: 54px; }
+        body.telefono .foglio-libro { padding: 16px 16px; border-radius: 8px; }
+        body.telefono #panel-right-content { max-width: none; }
+        body.telefono #barra-telefono { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 54px; background: #fff; border-top: 1px solid rgba(0,0,0,0.1); z-index: 900; font-family: var(--font-ui); }
+        #barra-telefono button { flex: 1 1 50%; border: none; background: none; font-family: var(--font-ui); font-size: 0.72em; font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase; color: #999; position: relative; cursor: pointer; }
+        #barra-telefono button.attivo { color: #000; }
+        #barra-telefono button.attivo::after { content: ""; position: absolute; left: 30%; right: 30%; top: 0; height: 2px; background: #000; }
+        #barra-telefono button.nuovo::before { content: ""; position: absolute; top: 14px; margin-left: 4px; width: 6px; height: 6px; border-radius: 50%; background: #000; transform: translateX(calc(50% + 46px)); }
+        /* sul telefono il pulsante per aggiungere non sta sopra la selezione (li' c'e' il menu del telefono) ma in basso, al centro */
+        body.telefono #btn-fluttuante { position: fixed !important; left: 50% !important; top: auto !important; bottom: 70px; transform: translateX(-50%); padding: 12px 22px; font-size: 0.85em; }
+        body.telefono #avviso-telefono { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); background: #000; color: #fff; font-family: var(--font-ui); font-size: 0.75em; padding: 9px 16px; border-radius: 6px; z-index: 950; opacity: 0; transition: opacity 0.3s; pointer-events: none; display: block; }
+        body.telefono #avviso-telefono.visibile { opacity: 1; }
+        #barra-telefono button:focus { outline: none; }
+        body.telefono #version-label { bottom: 58px; }
 
         #version-label { position: fixed; bottom: 5px; left: 10px; font-size: 0.7em; color: #7a6533; z-index: 9999; pointer-events: none; font-family: var(--font-ui); }
 
@@ -865,11 +894,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 407]</div>
+    <div id="version-label">[VERSIONE 408]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
     <button id="btn-fluttuante" onclick="eseguiAzioneFluttuante()">Aggiungi al Montaggio</button>
+
+    <!-- telefono: un riquadro alla volta; le linguette in basso passano dal Leggio al Montaggio -->
+    <nav id="barra-telefono">
+        <button id="tab-leggio" class="attivo" onclick="mostraVistaTelefono('leggio')">Leggio</button>
+        <button id="tab-montaggio" onclick="mostraVistaTelefono('montaggio')">Montaggio</button>
+    </nav>
+    <div id="avviso-telefono">Aggiunto al Montaggio</div>
 
     <div id="top-bar">
         <div id="top-bar-left">
@@ -3718,7 +3754,47 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             } catch (error) { console.error("Errore selezione:", error); }
         });
 
+        // ---- Telefono ----
+        const schermoStretto = window.matchMedia('(max-width: 799px)');
+        function applicaTelefono() {
+            document.body.classList.toggle('telefono', schermoStretto.matches);
+            if (!schermoStretto.matches) document.body.classList.remove('vista-montaggio');
+        }
+        if (schermoStretto.addEventListener) schermoStretto.addEventListener('change', applicaTelefono); else if (schermoStretto.addListener) schermoStretto.addListener(applicaTelefono);
+        applicaTelefono();
+        function mostraVistaTelefono(vista) {
+            const m = vista === 'montaggio';
+            document.body.classList.toggle('vista-montaggio', m);
+            document.getElementById('tab-leggio').classList.toggle('attivo', !m);
+            document.getElementById('tab-montaggio').classList.toggle('attivo', m);
+            if (m) document.getElementById('tab-montaggio').classList.remove('nuovo');
+            const b = document.getElementById('btn-fluttuante'); if (b) b.style.display = 'none';
+        }
+        // con il dito la selezione non produce un «mouseup»: quando la selezione si ferma, si usa lo stesso gestore del mouse
+        let attesaSelezione = null;
+        document.addEventListener('selectionchange', () => {
+            if (!document.body.classList.contains('telefono')) return;
+            clearTimeout(attesaSelezione);
+            attesaSelezione = setTimeout(() => {
+                const att = document.activeElement;
+                let bersaglio = null;
+                if (att && att.id === 'intervento-globale') bersaglio = att;
+                else {
+                    const sel = window.getSelection();
+                    if (!sel || sel.isCollapsed || !sel.anchorNode) return;
+                    bersaglio = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+                }
+                if (bersaglio) bersaglio.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+            }, 450);
+        });
+        function avvisoTelefono() {
+            const a = document.getElementById('avviso-telefono'); if (!a) return;
+            a.classList.add('visibile'); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove('visibile'), 1600);
+            if (!document.body.classList.contains('vista-montaggio')) document.getElementById('tab-montaggio').classList.add('nuovo');
+        }
+
         function eseguiAzioneFluttuante() {
+            if (document.body.classList.contains('telefono') && selezioneCorrente && selezioneCorrente.testo && selezioneCorrente.tipo !== 'intervento') setTimeout(avvisoTelefono, 50);
             const btnFluttuante = document.getElementById('btn-fluttuante');
             btnFluttuante.style.display = 'none';
             window.getSelection().removeAllRanges();

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 412 (30 novembre 2026)
+    TESTOGRAFIA — versione 413 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -953,7 +953,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 412]</div>
+    <div id="version-label">[VERSIONE 413]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -3926,10 +3926,20 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const t = document.getElementById('testa-montaggio-telefono');
             if (t) { t.classList.remove('nuovo'); void t.offsetWidth; t.classList.add('nuovo'); }
         }
+        // tasto Indietro: per le finestre e i testi c'e' gia' la cronologia di Testografia (in fondo al file);
+        // sul telefono vi si aggiunge il montaggio aperto, come un passo che Indietro richiude
+        function sincronizzaIndietro(apre) {
+            if (typeof inCronologia === 'undefined' || inCronologia || !history.state || !history.state.tg) return;
+            if (apre && !history.state.telMontaggio) history.pushState(Object.assign(fotoCronologia(), { telMontaggio: 1 }), '');
+            else if (!apre && history.state.telMontaggio) { ignoraPopstate = true; history.back(); }
+        }
+
         function alternaMontaggioTelefono(apri) {
             if (!document.body.classList.contains('telefono')) return;
             const a = (apri === undefined) ? !document.body.classList.contains('montaggio-aperto') : !!apri;
+            const era = document.body.classList.contains('montaggio-aperto');
             document.body.classList.toggle('montaggio-aperto', a);
+            if (a !== era) sincronizzaIndietro(a);
             const b = document.getElementById('btn-fluttuante'); if (b) b.style.display = 'none';
             aggiornaStrisciaMontaggio();
         }
@@ -6256,8 +6266,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function segnaPassaggio() {
             if (inCronologia || !history.state || !history.state.tg) return;
             const f = fotoCronologia(), st = history.state;
-            if (!st.modale && st.testo === f.testo && st.modo === f.modo) return;
-            if (st.modale) history.replaceState(f, ''); else history.pushState(f, '');
+            if (!st.modale && !st.telMontaggio && st.testo === f.testo && st.modo === f.modo) return;
+            if (st.modale || st.telMontaggio) history.replaceState(f, ''); else history.pushState(f, '');
         }
         FINESTRE_CRONOLOGIA.forEach(id => {
             const el = document.getElementById(id);
@@ -6268,7 +6278,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (ora === aperta) return;
                 aperta = ora;
                 if (inCronologia || !history.state || !history.state.tg) return;
-                if (ora) history.pushState(Object.assign(fotoCronologia(), { modale: id }), '');
+                if (ora) history.pushState(Object.assign(fotoCronologia(), { modale: id }, history.state.telMontaggio ? { telMontaggio: 1 } : {}), '');
                 else if (history.state.modale === id) { ignoraPopstate = true; history.back(); }
             }).observe(el, { attributes: true, attributeFilter: ['style'] });
         });
@@ -6289,6 +6299,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else if (!st.testo) chiudiLeggio();
             }
             if (st.modo && st.modo !== modalitaDestra) cambiaModalitaDestra(st.modo);
+            // telefono: tornando a un passo senza montaggio aperto, il montaggio si richiude (e viceversa)
+            if (document.body.classList.contains('telefono')) {
+                const aperto = document.body.classList.contains('montaggio-aperto');
+                if (aperto !== !!st.telMontaggio) alternaMontaggioTelefono(!!st.telMontaggio);
+            }
             setTimeout(() => { inCronologia = false; }, 0);
         });
 

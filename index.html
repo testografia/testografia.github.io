@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 418 (30 novembre 2026)
+    TESTOGRAFIA — versione 419 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -231,6 +231,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .guida-montaggio { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 34px !important; font-size: 0.85em; font-weight: bold; letter-spacing: 0.16em; color: #000; }
         body.telefono .header-montage { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
         body.telefono #panel-right-content { padding-top: 10px !important; }
+        /* v419: sul telefono si sceglie per frasi, con un tocco; niente selezione del sistema */
+        #aggiungi-frasi-tel { display: none; }
+        body.telefono #testi-container { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+        body.telefono.aggiunta-in-corso #testi-container { -webkit-user-select: text; user-select: text; }
+        body.telefono #testi-container p.testo-originale { cursor: pointer; }
+        ::highlight(frasi-scelte) { background-color: rgba(0, 0, 0, 0.13); }
+        body.telefono.frasi-scelte:not(.montaggio-aperto) #aggiungi-frasi-tel { display: flex; align-items: center; justify-content: center; position: fixed; left: 0; right: 0; bottom: 0; height: 74px; z-index: 850; border: none; border-radius: 14px 14px 0 0; background: #000; color: #fff; font-family: var(--font-ui); font-size: 13px; font-weight: bold; letter-spacing: 0.12em; text-transform: uppercase; }
+        body.telefono .riquadro-ricomponi { display: none !important; }
+        .annulla-tel { display: none; }
+        body.telefono .annulla-tel { display: flex; justify-content: center; margin: 10px 0 4px 0; }
+        body.telefono .annulla-tel button { zoom: 1 !important; display: inline-flex; align-items: center; gap: 6px; border: none; background: none; color: #555; font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.04em; padding: 10px 14px; }
+        body.telefono .annulla-tel svg { width: 16px; height: 16px; }
         /* sul telefono l'interruttore grande Montaggio/Risultato e il nome del montaggio lasciano il posto alle icone: piu' spazio al testo */
         body.telefono .modalita-toggle { display: none !important; }
         body.telefono .riga-modalita { margin-top: 0; }
@@ -983,11 +995,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 418]</div>
+    <div id="version-label">[VERSIONE 419]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
     <button id="btn-fluttuante" onclick="eseguiAzioneFluttuante()">Aggiungi al Montaggio</button>
+    <button id="aggiungi-frasi-tel" onclick="aggiungiFrasiTelefono()">+ Aggiungi al montaggio</button>
 
     <!-- telefono: un riquadro alla volta; le linguette in basso passano dal Leggio al Montaggio -->
     <nav id="barra-telefono">
@@ -2241,6 +2254,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         async function disegnaLeggio() {
             const container = document.getElementById('testi-container');
             if (testoInLettura && document.body.classList.contains('montaggio-aperto')) alternaMontaggioTelefono(false);
+            if (typeof annullaSceltaFrasi === 'function' && sceltaFrasi) annullaSceltaFrasi();
             if (testoInLettura && salvataggioPosizioneAttivo) salvaPosizioneLettura();
             salvataggioPosizioneAttivo = false;
             if (pdfRenderObserver) pdfRenderObserver.disconnect();
@@ -3962,6 +3976,133 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             else if (!apre && history.state.telMontaggio) { ignoraPopstate = true; history.back(); }
         }
 
+        // ---- Telefono: si sceglie per frasi. Un tocco sceglie una frase, un tocco sulla frase vicina allarga la scelta,
+        // un tocco su una frase gia' scelta (all'inizio o alla fine) la toglie. Il senso e' nella frase, non nella parola.
+        const ABBREVIAZIONI = new Set(['p','pp','cfr','ecc','etc','es','sig','sigg','sig.ra','dott','prof','proff','avv','ing','on','mons','fr','s','ss','sant','st','vol','voll','cap','capp','n','nn','nr','art','artt','fig','figg','ed','eds','trad','cit','op','ca','c','cc','v','vv','vd','sec','secc','a.c','d.c','ad','ivi','ibid','id','tav','tab','pag','pagg','lib','f','ff','r','mr','mrs','dr','vs','no','ms','mss']);
+        function nodiTestoDi(p) {
+            const nodi = []; let pos = 0;
+            const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+            let n; while ((n = w.nextNode())) { nodi.push({ n: n, da: pos }); pos += n.data.length; }
+            return { nodi: nodi, testo: nodi.map(x => x.n.data).join('') };
+        }
+        function frasiDi(p) {
+            if (p._frasi && p._frasiTesto === p.textContent) return p._frasi;
+            const t = nodiTestoDi(p).testo;
+            const fini = [];
+            const re = /[.?!…]+[»"”’')\]]*(?=\s|$)/g; let m;
+            while ((m = re.exec(t))) {
+                const fine = m.index + m[0].length;
+                const dopo = t.slice(fine).replace(/^\s+/, '');
+                if (dopo && /^\p{Ll}/u.test(dopo)) continue;                 // dopo il punto una minuscola: non e' la fine della frase
+                if (m[0].charAt(0) === '.' && m[0].length === 1) {
+                    const parola = (t.slice(0, m.index).match(/(\S+)$/) || ['', ''])[1].replace(/^[«"“‘'(\[]+/, '').toLowerCase();
+                    if (ABBREVIAZIONI.has(parola) || /^\p{L}$/u.test(parola) || /^(\p{L}\.)+\p{L}$/u.test(parola)) continue;   // p. 23, ecc., iniziali
+                    if (/^\d+$/.test(parola) && dopo && /^\d/.test(dopo)) continue;
+                }
+                fini.push(fine);
+            }
+            if (!fini.length || fini[fini.length - 1] < t.trimEnd().length) fini.push(t.length);
+            const frasi = []; let ini = 0;
+            fini.forEach(f => { let a = ini; while (a < f && /\s/.test(t[a])) a++; if (f > a) frasi.push([a, f]); ini = f; });
+            p._frasi = frasi; p._frasiTesto = p.textContent;
+            return frasi;
+        }
+        function puntoNelParagrafo(p, off) {
+            const { nodi } = nodiTestoDi(p);
+            for (let i = 0; i < nodi.length; i++) {
+                const x = nodi[i];
+                if (off <= x.da + x.n.data.length) return { n: x.n, o: Math.max(0, off - x.da) };
+            }
+            const u = nodi[nodi.length - 1]; return u ? { n: u.n, o: u.n.data.length } : { n: p, o: 0 };
+        }
+        var sceltaFrasi = null;   // { a: {p, i}, b: {p, i} }: dalla frase a alla frase b, consecutive
+        function paragrafiLeggio() { return Array.from(document.querySelectorAll('#testi-container p.testo-originale')); }
+        function chiaveFrase(f, lista) { return [lista.indexOf(f.p), f.i]; }
+        function confrontaFrasi(x, y, lista) { const a = chiaveFrase(x, lista), b = chiaveFrase(y, lista); return a[0] - b[0] || a[1] - b[1]; }
+        function fraseDopo(f, lista) {
+            if (f.i + 1 < frasiDi(f.p).length) return { p: f.p, i: f.i + 1 };
+            const k = lista.indexOf(f.p); const q = lista[k + 1];
+            return q && frasiDi(q).length ? { p: q, i: 0 } : null;
+        }
+        function fragePrima(f, lista) {
+            if (f.i > 0) return { p: f.p, i: f.i - 1 };
+            const k = lista.indexOf(f.p); const q = lista[k - 1];
+            return q && frasiDi(q).length ? { p: q, i: frasiDi(q).length - 1 } : null;
+        }
+        const stessaFrase = (x, y) => !!x && !!y && x.p === y.p && x.i === y.i;
+        function rangeScelta() {
+            if (!sceltaFrasi) return null;
+            const fa = frasiDi(sceltaFrasi.a.p)[sceltaFrasi.a.i], fb = frasiDi(sceltaFrasi.b.p)[sceltaFrasi.b.i];
+            if (!fa || !fb) return null;
+            const ini = puntoNelParagrafo(sceltaFrasi.a.p, fa[0]), fin = puntoNelParagrafo(sceltaFrasi.b.p, fb[1]);
+            const r = document.createRange(); r.setStart(ini.n, ini.o); r.setEnd(fin.n, fin.o);
+            return r;
+        }
+        function contaFrasiScelte() {
+            if (!sceltaFrasi) return 0;
+            const lista = paragrafiLeggio(); let n = 1, f = sceltaFrasi.a;
+            while (!stessaFrase(f, sceltaFrasi.b) && n < 2000) { f = fraseDopo(f, lista); if (!f) break; n++; }
+            return n;
+        }
+        function mostraSceltaFrasi() {
+            const r = rangeScelta();
+            try { if (window.CSS && CSS.highlights) { if (r) CSS.highlights.set('frasi-scelte', new Highlight(r)); else CSS.highlights.delete('frasi-scelte'); } } catch (e) {}
+            document.body.classList.toggle('frasi-scelte', !!r);
+            const b = document.getElementById('aggiungi-frasi-tel');
+            if (b && r) { const n = contaFrasiScelte(); b.textContent = '+ Aggiungi al montaggio · ' + n + (n === 1 ? ' frase' : ' frasi'); }
+        }
+        function annullaSceltaFrasi() { sceltaFrasi = null; mostraSceltaFrasi(); }
+        function fraseToccata(e, p) {
+            let n = null, o = 0;
+            if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(e.clientX, e.clientY); if (c) { n = c.startContainer; o = c.startOffset; } }
+            else if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(e.clientX, e.clientY); if (c) { n = c.offsetNode; o = c.offset; } }
+            if (!n || !p.contains(n) || n.nodeType !== 3) return null;
+            const { nodi } = nodiTestoDi(p);
+            const x = nodi.find(v => v.n === n); if (!x) return null;
+            const off = x.da + o;
+            const frasi = frasiDi(p);
+            let i = frasi.findIndex(f => off >= f[0] && off < f[1]);
+            if (i < 0) { i = frasi.findIndex(f => off < f[0]); if (i < 0) i = frasi.length - 1; else if (i > 0) i = i - 1; }
+            return i >= 0 ? { p: p, i: i } : null;
+        }
+        document.addEventListener('click', function(e) {
+            if (!document.body.classList.contains('telefono')) return;
+            const p = e.target.closest ? e.target.closest('#testi-container p.testo-originale') : null;
+            if (!p) { if (sceltaFrasi && e.target.closest && e.target.closest('#testi-container') && !e.target.closest('a, button')) annullaSceltaFrasi(); return; }
+            if (e.target.closest('a, button, sup, .nota-ref, [onclick]') && e.target.closest('a, button, sup, .nota-ref, [onclick]') !== p) return;
+            const t = fraseToccata(e, p); if (!t) return;
+            const lista = paragrafiLeggio(), s = sceltaFrasi;
+            if (!s) sceltaFrasi = { a: t, b: t };
+            else if (stessaFrase(t, fraseDopo(s.b, lista))) s.b = t;
+            else if (stessaFrase(t, fragePrima(s.a, lista))) s.a = t;
+            else if (stessaFrase(t, s.a) && stessaFrase(t, s.b)) sceltaFrasi = null;
+            else if (stessaFrase(t, s.a)) s.a = fraseDopo(s.a, lista);
+            else if (stessaFrase(t, s.b)) s.b = fragePrima(s.b, lista);
+            else if (confrontaFrasi(t, s.a, lista) > 0 && confrontaFrasi(t, s.b, lista) < 0) s.b = t;
+            else sceltaFrasi = { a: t, b: t };
+            mostraSceltaFrasi();
+        });
+        // aggiungere vuol dire gia' unire: il frammento entra subito nel testo ricomposto
+        function aggiungiFrasiTelefono() {
+            const r = rangeScelta(); if (!r) return;
+            const p = sceltaFrasi.a.p;
+            document.body.classList.add('aggiunta-in-corso');
+            try {
+                const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+                selezioneCorrente = { testo: '' };
+                p.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+                if (selezioneCorrente && selezioneCorrente.testo) {
+                    eseguiAzioneFluttuante();
+                    if (stato.destriInAttesa && stato.destriInAttesa.length) generaUnita();
+                }
+            } catch (e) { console.warn(e); }
+            try { window.getSelection().removeAllRanges(); } catch (e) {}
+            document.body.classList.remove('aggiunta-in-corso');
+            const b = document.getElementById('btn-fluttuante'); if (b) b.style.display = 'none';
+            annullaSceltaFrasi();
+            setTimeout(aggiornaStrisciaMontaggio, 60);
+        }
+
         function alternaMontaggioTelefono(apri) {
             if (!document.body.classList.contains('telefono')) return;
             const a = (apri === undefined) ? !document.body.classList.contains('montaggio-aperto') : !!apri;
@@ -4819,6 +4960,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                             <span class="label-id">${ricomposto ? 'Testo ricomposto' : 'Testo di partenza'}</span>
                             <div class="testo-accumulato" id="testo-operando-corrente">${htmlBase}</div>
                         </div>
+                        ${stato.catena.length > 0 ? `<div class="annulla-tel"><button onclick="annullaUltimoPassaggio()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>annulla l'ultima aggiunta</button></div>` : ''}
                     </div>
                 `;
             }

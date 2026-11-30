@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 414 (30 novembre 2026)
+    TESTOGRAFIA — versione 415 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -183,7 +183,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono #panel-left { display: block !important; }
         body.telefono #top-bar-left { display: flex !important; }
         body.telefono #panel-right { display: flex !important; position: fixed !important; left: 0; right: 0; bottom: 0; top: auto; height: 74px; width: 100% !important; z-index: 800; background: #fff; border-top: 1px solid rgba(0,0,0,0.12); border-radius: 14px 14px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); transition: height 0.3s ease; flex-direction: column; overflow: hidden; }
-        body.telefono.montaggio-aperto #panel-right { height: 90dvh; }
+        body.telefono.montaggio-aperto #panel-right { height: calc(100dvh - 54px); }
         body.telefono:not(.montaggio-aperto) #panel-right-content { display: none; }
         body.telefono #main-content { margin-bottom: 74px; }
         body.telefono #testa-montaggio-telefono { display: block; flex: 0 0 auto; padding: 7px 18px 8px; cursor: pointer; font-family: var(--font-ui); }
@@ -210,7 +210,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono.montaggio-aperto #testa-montaggio-telefono .riga { display: none; }
         body.telefono.montaggio-aperto #testa-montaggio-telefono { padding-bottom: 4px; }
         body.telefono.montaggio-aperto #testa-montaggio-telefono .maniglia { margin-bottom: 4px; }
-        body.telefono.montaggio-aperto #comandi-montaggio-telefono { justify-content: center; gap: 26px; }
+        body.telefono.montaggio-aperto #comandi-montaggio-telefono { justify-content: center; gap: 10px; }
         #comandi-montaggio-telefono .icona-tel { flex-direction: column; width: auto; height: auto; min-width: 58px; gap: 1px; padding: 3px 6px; }
         #comandi-montaggio-telefono .icona-tel span { font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
         #comandi-montaggio-telefono .icona-tel.attiva { color: #000; background: none; }
@@ -229,6 +229,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono .interventi-header { justify-content: center !important; position: relative; }
         body.telefono .interventi-header .gruppo-interventi { position: absolute !important; left: auto !important; right: 0; top: 50%; transform: translateY(-50%) !important; margin: 0 !important; }
         .guida-montaggio { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 34px !important; font-size: 0.85em; font-weight: bold; letter-spacing: 0.16em; color: #000; }
+        body.telefono .header-montage { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+        body.telefono #panel-right-content { padding-top: 10px !important; }
         /* sul telefono l'interruttore grande Montaggio/Risultato e il nome del montaggio lasciano il posto alle icone: piu' spazio al testo */
         body.telefono .modalita-toggle { display: none !important; }
         body.telefono .riga-modalita { margin-top: 0; }
@@ -979,7 +981,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 414]</div>
+    <div id="version-label">[VERSIONE 415]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1050,7 +1052,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div class="coda" id="striscia-coda"></div>
             </div>
             <div id="comandi-montaggio-telefono">
-                <button class="icona-tel attiva" id="icona-montaggio" onclick="cambiaModalitaDestra('montaggio')" aria-label="Montaggio: le parti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="6" rx="1"/><line x1="12" y1="10.5" x2="12" y2="15.5"/><line x1="9.5" y1="13" x2="14.5" y2="13"/><rect x="4" y="17.5" width="16" height="4" rx="1" stroke-dasharray="2 2"/></svg><span>Montaggio</span></button>
+                <button class="icona-tel attiva" id="icona-montaggio" onclick="cambiaModalitaDestra('montaggio')" aria-label="Montaggio: le parti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 20.5 7.5 20.5 7.5 15 12.5 15 12.5 9.5 17.5 9.5 17.5 4 21.5 4"/></svg><span>Montaggio</span></button>
                 <button class="torna-leggio" onclick="alternaMontaggioTelefono(false)">Leggio</button>
                 <button class="icona-tel" id="icona-risultato" onclick="cambiaModalitaDestra('risultato')" aria-label="Risultato: il testo ricomposto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.5" y="2.5" width="15" height="19" rx="1.2"/><line x1="7.5" y1="7" x2="16.5" y2="7"/><line x1="7.5" y1="10" x2="16.5" y2="10"/><line x1="7.5" y1="13" x2="16.5" y2="13"/><line x1="7.5" y1="16" x2="16.5" y2="16"/><line x1="7.5" y1="19" x2="12.5" y2="19"/></svg><span>Risultato</span></button>
             </div>

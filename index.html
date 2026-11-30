@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 410 (29 novembre 2026)
+    TESTOGRAFIA — versione 411 (29 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -211,6 +211,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono #modale-archivio .montaggio-item .btn-outline { display: none; }
         body.telefono #btn-fluttuante { bottom: 92px; }
         body.telefono #avviso-telefono { bottom: 92px; }
+        /* barra in alto: i pulsanti stanno nello schermo */
+        body.telefono #top-bar-left .btn-carica { font-size: 0.7em; }
+        body.telefono .top-bar-left-center { gap: 8px; padding-right: 8px; }
+        body.telefono .logo-wrapper { flex: 0 0 44px !important; width: 44px !important; }
+        /* nel montaggio aperto il testo e' piu' piccolo: si vede l'insieme */
+        body.telefono .testo-accumulato, body.telefono .testo-montato { font-size: 0.98em; -webkit-hyphens: auto; hyphens: auto; }
+        /* Leggio vuoto: tre righe per cominciare */
+        .guida-telefono { display: none; }
+        body.telefono .guida-telefono { display: block; margin: 28px auto 0; max-width: 300px; font-family: var(--font-ui); font-size: 0.78em; line-height: 1.6; color: #555; text-align: center; }
+        .guida-telefono p { margin: 0 0 10px 0; }
+        .guida-telefono b { color: #000; }
         /* il PDF come testo che scorre */
         .pdf-testo-attesa { text-align: center; font-family: var(--font-ui); font-size: 0.75em; color: #999; padding: 20px 0; }
         body.telefono #barra-telefono { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 54px; background: #fff; border-top: 1px solid rgba(0,0,0,0.1); z-index: 900; font-family: var(--font-ui); }
@@ -929,7 +940,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 410]</div>
+    <div id="version-label">[VERSIONE 411]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -2179,6 +2190,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
         async function disegnaLeggio() {
             const container = document.getElementById('testi-container');
+            if (testoInLettura && document.body.classList.contains('montaggio-aperto')) alternaMontaggioTelefono(false);
             if (testoInLettura && salvataggioPosizioneAttivo) salvaPosizioneLettura();
             salvataggioPosizioneAttivo = false;
             if (pdfRenderObserver) pdfRenderObserver.disconnect();
@@ -2188,6 +2200,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 container.innerHTML = `
                     <div class="empty-desk">
                         <div class="empty-desk-text">leggi<br>scrivi<br><span class="usa-testo">usa il testo</span></div>
+                        <div class="guida-telefono"><p><b>+ Nuovo Testo</b> per caricare un testo, <b>Archivio</b> per riaprirlo</p><p>tieni premuto e seleziona un passo: <b>Aggiungi al Montaggio</b></p><p>tocca la striscia in basso per comporre</p></div>
                     </div>
                 `;
                 return;

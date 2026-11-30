@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 413 (30 novembre 2026)
+    TESTOGRAFIA — versione 414 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -203,6 +203,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #comandi-montaggio-telefono .icona-tel.attiva { color: #000; background: #eee; }
         #comandi-montaggio-telefono button:focus { outline: none; }
         #comandi-montaggio-telefono .torna-leggio { font-family: var(--font-ui); font-size: 11px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid #000; background: #fff; color: #000; border-radius: 4px; padding: 5px 14px; }
+        /* v414: striscia chiusa al centro; aperta resta solo la maniglia; le indicazioni stanno, piccole, nel riquadro Ricomponi */
+        body.telefono #testa-montaggio-telefono .riga { justify-content: center; }
+        body.telefono #testa-montaggio-telefono .conta { display: none; }
+        body.telefono #testa-montaggio-telefono .coda { text-align: center; }
+        body.telefono.montaggio-aperto #testa-montaggio-telefono .riga { display: none; }
+        body.telefono.montaggio-aperto #testa-montaggio-telefono { padding-bottom: 4px; }
+        body.telefono.montaggio-aperto #testa-montaggio-telefono .maniglia { margin-bottom: 4px; }
+        body.telefono.montaggio-aperto #comandi-montaggio-telefono { justify-content: center; gap: 26px; }
+        #comandi-montaggio-telefono .icona-tel { flex-direction: column; width: auto; height: auto; min-width: 58px; gap: 1px; padding: 3px 6px; }
+        #comandi-montaggio-telefono .icona-tel span { font-family: var(--font-ui); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
+        #comandi-montaggio-telefono .icona-tel.attiva { color: #000; background: none; }
+        #comandi-montaggio-telefono .icona-tel.attiva span { font-weight: bold; }
+        body:not(.telefono) .esporta-telefono, .conta-ricomponi { display: none !important; }
+        body.telefono .conta-ricomponi { display: block !important; }
+        body.telefono .conta-ricomponi:empty { display: none !important; }
+        body.telefono .esporta-telefono { display: inline-flex; margin: 0 14px 0 auto; }
+        #comandi-montaggio-telefono .icona-tel, #comandi-montaggio-telefono .icona-tel:focus, #comandi-montaggio-telefono .icona-tel:focus-visible { border: none !important; outline: none !important; box-shadow: none !important; }
+        body.telefono .riquadro-ricomponi { display: flex; flex-direction: column; }
+        body.telefono .riquadro-ricomponi > .riga-unisci { order: -1; margin: 0 0 14px 0 !important; }
+        body.telefono .riquadro-ricomponi > .label-id.center { order: 5; font-size: 0.55em; letter-spacing: 0.2em; color: #999; margin: 12px 0 0 0; }
+        body.telefono .conta-ricomponi { display: block; order: 6; text-align: center; font-family: var(--font-ui); font-size: 0.6em; color: #aaa; margin-top: 3px; }
+        body.telefono .conta-ricomponi:empty { display: none; }
+        body.telefono .block-testo-base > .label-id { text-align: center; }
+        body.telefono .interventi-header { justify-content: center !important; position: relative; }
+        body.telefono .interventi-header .gruppo-interventi { position: absolute !important; left: auto !important; right: 0; top: 50%; transform: translateY(-50%) !important; margin: 0 !important; }
+        .guida-montaggio { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 34px !important; font-size: 0.85em; font-weight: bold; letter-spacing: 0.16em; color: #000; }
         /* sul telefono l'interruttore grande Montaggio/Risultato e il nome del montaggio lasciano il posto alle icone: piu' spazio al testo */
         body.telefono .modalita-toggle { display: none !important; }
         body.telefono .riga-modalita { margin-top: 0; }
@@ -953,7 +979,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 413]</div>
+    <div id="version-label">[VERSIONE 414]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -982,6 +1008,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <button class="btn-carica btn-outline btn-fixed-width" onclick="apriArchivio()">Archivio</button>
                 <button class="btn-carica btn-fixed-width" onclick="apriModale()" id="btn-carica-testo">+ Nuovo Testo</button>
             </div>
+            <button class="btn-esporta-round esporta-telefono" onclick="esportaMontaggio()" aria-label="Esporta">esporta</button>
             <button class="btn-carica btn-focus btn-centro" data-centro="sinistra" onclick="alternaCentro('sinistra')" aria-label="Porta al centro"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="6 9 9 12 6 15"></polyline><line x1="2" y1="12" x2="9" y2="12"></line><polyline points="18 9 15 12 18 15"></polyline><line x1="22" y1="12" x2="15" y2="12"></line></svg></button>
             <button class="btn-carica btn-focus" onclick="toggleFocusMode('left')" id="btn-focus-left">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
@@ -1020,18 +1047,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div id="testa-montaggio-telefono" onclick="alternaMontaggioTelefono()">
                 <div class="maniglia"></div>
                 <div class="riga"><span class="nome" id="striscia-nome">Montaggio</span><span class="conta" id="striscia-conta"></span></div>
-                <div class="coda" id="striscia-coda">Seleziona un passo del testo per cominciare il montaggio</div>
+                <div class="coda" id="striscia-coda"></div>
             </div>
             <div id="comandi-montaggio-telefono">
-                <div class="icone-vista">
-                    <button class="icona-tel attiva" id="icona-montaggio" onclick="cambiaModalitaDestra('montaggio')" aria-label="Montaggio: le parti" data-tooltip="MONTAGGIO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="13" height="4" rx="1"/><rect x="8" y="10" width="13" height="4" rx="1"/><rect x="3" y="16" width="13" height="4" rx="1"/></svg></button>
-                    <button class="icona-tel" id="icona-risultato" onclick="cambiaModalitaDestra('risultato')" aria-label="Risultato: il testo ricomposto" data-tooltip="RISULTATO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></button>
-                </div>
+                <button class="icona-tel attiva" id="icona-montaggio" onclick="cambiaModalitaDestra('montaggio')" aria-label="Montaggio: le parti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="6" rx="1"/><line x1="12" y1="10.5" x2="12" y2="15.5"/><line x1="9.5" y1="13" x2="14.5" y2="13"/><rect x="4" y="17.5" width="16" height="4" rx="1" stroke-dasharray="2 2"/></svg><span>Montaggio</span></button>
                 <button class="torna-leggio" onclick="alternaMontaggioTelefono(false)">Leggio</button>
-                <div class="icone-vista destra">
-                    <button class="icona-tel" onclick="apriModaleNuovoMontaggio()" aria-label="I tuoi montaggi" data-tooltip="MONTAGGI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6l2 2h8v10H4z"/></svg></button>
-                    <button class="icona-tel" onclick="esportaMontaggio()" aria-label="Esporta" data-tooltip="ESPORTA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><polyline points="8 8 12 4 16 8"/><path d="M5 13v6h14v-6"/></svg></button>
-                </div>
+                <button class="icona-tel" id="icona-risultato" onclick="cambiaModalitaDestra('risultato')" aria-label="Risultato: il testo ricomposto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4.5" y="2.5" width="15" height="19" rx="1.2"/><line x1="7.5" y1="7" x2="16.5" y2="7"/><line x1="7.5" y1="10" x2="16.5" y2="10"/><line x1="7.5" y1="13" x2="16.5" y2="13"/><line x1="7.5" y1="16" x2="16.5" y2="16"/><line x1="7.5" y1="19" x2="12.5" y2="19"/></svg><span>Risultato</span></button>
             </div>
             <div id="panel-right-content">
                 <div class="header-montage">
@@ -2222,7 +2243,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 container.innerHTML = `
                     <div class="empty-desk">
                         <div class="empty-desk-text">leggi<br>scrivi<br><span class="usa-testo">usa il testo</span></div>
-                        <div class="guida-telefono"><p><b>+ Nuovo Testo</b> per caricare un testo, <b>Archivio</b> per riaprirlo</p><p>tieni premuto e seleziona un passo: <b>Aggiungi al Montaggio</b></p><p>tocca la striscia in basso per comporre</p></div>
+                        <div class="guida-telefono"><p><b>+ Nuovo Testo</b> per caricare un testo, <b>Archivio</b> per riaprirlo</p><p class="guida-montaggio">IL TUO MONTAGGIO<svg viewBox="0 0 12 22" width="9" height="16" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="1" x2="6" y2="20"/><polyline points="2 16 6 20.5 10 16"/></svg></p></div>
                     </div>
                 `;
                 return;
@@ -3953,10 +3974,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 document.getElementById('striscia-nome').textContent = nome ? nome.textContent : 'Montaggio';
                 const pezzi = (costruisciPezzi().pezzi || []);
                 const attesa = (stato.destriInAttesa || []).length;
-                document.getElementById('striscia-conta').textContent = (pezzi.length ? pezzi.length + (pezzi.length === 1 ? ' parte' : ' parti') : '') + (attesa ? (pezzi.length ? ' · ' : '') + attesa + ' da unire' : '');
+                const conta = (pezzi.length ? pezzi.length + (pezzi.length === 1 ? ' parte' : ' parti') : '') + (attesa ? (pezzi.length ? ' · ' : '') + attesa + ' da unire' : '');
+                document.getElementById('striscia-conta').textContent = conta;
+                document.querySelectorAll('.conta-ricomponi').forEach(el => el.textContent = conta);
                 const ultimoAtt = attesa ? stato.destriInAttesa[attesa - 1].testo : '';
                 const ultimo = String(pulisciTesto(ultimoAtt || (pezzi.length ? pezzi[pezzi.length - 1].testo || '' : ''))).replace(/\s+/g, ' ').trim();
-                document.getElementById('striscia-coda').textContent = ultimo ? '… ' + ultimo.slice(-90) : 'Seleziona un passo del testo per cominciare il montaggio';
+                document.getElementById('striscia-coda').textContent = ultimo ? '… ' + ultimo.slice(-90) : '';
             } catch (e) { console.warn(e); }
         }
 
@@ -4759,16 +4782,17 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (stato.step === 1 && !stato.operandoSinistro && stato.catena.length === 0) {
                 // montaggio vuoto: si vede gia' il riquadro Ricomponi, dove arriveranno i frammenti
                 container.innerHTML = `
-                    <div class="event-wrapper" style="border: 2px solid rgba(0,0,0,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin-top: 20px;">
+                    <div class="event-wrapper riquadro-ricomponi" style="border: 2px solid rgba(0,0,0,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin-top: 20px;">
                         <div class="label-id center">RICOMPONI</div>
                         <div class="montage-block block-destro-vuoto">
                             <div class="label-id" style="position: relative; display: flex; justify-content: center; align-items: center; width: 100%;">
                                 Aggiungi
                             </div>
                         </div>
-                        <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px;">
+                        <div class="riga-unisci" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px;">
                             <button class="btn-genera btn-genera-vuoto" onclick="mostraAvviso('Seleziona prima del testo da aggiungere dalla colonna di sinistra.')">Unisci</button>
                         </div>
+                        <div class="conta-ricomponi"></div>
                     </div>
                 `;
                 return;
@@ -4819,10 +4843,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 let mostraUndo = (stato.catena.length > 0 || stato.destriInAttesa.length > 0);
 
                 container.innerHTML += `
-                    <div class="event-wrapper" style="border: 2px solid rgba(0,0,0,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin-top: 20px;">
+                    <div class="event-wrapper riquadro-ricomponi" style="border: 2px solid rgba(0,0,0,0.15); box-shadow: 0 8px 25px rgba(0,0,0,0.08); margin-top: 20px;">
                         <div class="label-id center">RICOMPONI</div>
                         ${htmlAttesaDestri}
-                        <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px;">
+                        <div class="riga-unisci" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px;">
                             ${btnUnisciHtml}
                             ${mostraUndo ? `
                                 <button class="btn-undo-icon" onclick="annullaUltimoPassaggio()" data-tooltip="ANNULLA">
@@ -4833,6 +4857,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                                 </button>
                             ` : ''}
                         </div>
+                        <div class="conta-ricomponi"></div>
                     </div>
                 `;
             }

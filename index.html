@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 419 (30 novembre 2026)
+    TESTOGRAFIA — versione 420 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -243,6 +243,75 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono .annulla-tel { display: flex; justify-content: center; margin: 10px 0 4px 0; }
         body.telefono .annulla-tel button { zoom: 1 !important; display: inline-flex; align-items: center; gap: 6px; border: none; background: none; color: #555; font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.04em; padding: 10px 14px; }
         body.telefono .annulla-tel svg { width: 16px; height: 16px; }
+        /* ---- v420: sul telefono Testografia e' il luogo dell'ascolto e della voce ---- */
+        #voce { display: none; }
+        body.telefono #top-bar, body.telefono #main-content, body.telefono #aggiungi-frasi-tel, body.telefono #btn-fluttuante { display: none !important; }
+        body.telefono #voce { display: block; position: fixed; inset: 0; background: #fff; z-index: 600; font-family: var(--font-ui); color: #000; overflow: hidden; }
+        #voce .v-schermo { display: none; position: absolute; inset: 0; flex-direction: column; }
+        #voce .v-schermo.attivo { display: flex; }
+        #v-elenco { align-items: center; overflow-y: auto; padding: 8vh 22px 30px; box-sizing: border-box; }
+        #voce .v-logo { width: 170px; height: 68px; }
+        #voce .v-logo svg { width: 100%; height: 100%; }
+        #voce .v-marchio { font-size: 11px; letter-spacing: 0.32em; margin: 10px 0 34px; }
+        #voce .v-apri { display: block; width: 100%; max-width: 340px; box-sizing: border-box; text-align: center; background: #000; color: #fff; border-radius: 10px; padding: 18px 10px; font-size: 13px; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+        #voce .v-nota { font-size: 11px; color: #888; margin: 8px 0 30px; text-align: center; }
+        #v-lista { width: 100%; max-width: 380px; }
+        #voce .v-voce { border-top: 1px solid #e4e4e4; padding: 16px 4px; cursor: pointer; }
+        #voce .v-voce:last-child { border-bottom: 1px solid #e4e4e4; }
+        #voce .v-voce-tit { font-family: var(--font-testo); font-size: 1.25em; line-height: 1.25; }
+        #voce .v-voce-da { font-size: 11px; color: #777; margin: 4px 0 8px; }
+        #voce .v-voce-stato { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #999; margin-top: 7px; }
+        #voce .v-barra { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 8px; flex: 0 0 auto; }
+        #voce .v-indietro { border: none; background: none; font-size: 26px; width: 48px; height: 48px; color: #000; }
+        #voce .v-conta { font-size: 11px; letter-spacing: 0.14em; color: #888; padding-right: 14px; }
+        #voce .v-corpo { flex: 1 1 auto; overflow-y: auto; padding: 4px 24px 20px; }
+        #voce .v-tit { font-family: var(--font-testo); font-size: 1.9em; line-height: 1.15; text-align: center; margin-top: 4px; }
+        #voce .v-da { font-family: var(--font-testo); font-style: italic; color: #555; text-align: center; margin: 8px 0 26px; }
+        #voce .v-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin: 22px 0 12px; }
+        #voce .v-striscia { display: flex; gap: 3px; align-items: stretch; height: 10px; padding: 0 18px; flex: 0 0 auto; }
+        #voce .v-striscia.grande { height: 26px; padding: 0; }
+        #voce .seg { flex: 1 1 0; min-width: 4px; background: #000; border-radius: 2px; position: relative; display: inline-block; }
+        #voce .seg.I { background: #fff; border: 1.5px solid #000; box-sizing: border-box; }
+        #voce .seg.S { background: #d4d4d4; }
+        #voce .v-striscia .seg.fatto::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #000; }
+        #voce .v-striscia .seg.corrente { outline: 2px solid #000; outline-offset: 2px; }
+        #voce .v-striscia .seg.svanito { opacity: 0.25; }
+        #voce .v-legenda { display: flex; justify-content: center; gap: 14px; font-size: 10px; color: #777; margin-top: 12px; flex-wrap: wrap; }
+        #voce .v-legenda i { display: inline-block; width: 14px; height: 8px; margin-right: 5px; vertical-align: -1px; flex: none; }
+        #voce .v-cor { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eee; font-family: var(--font-testo); font-size: 1em; line-height: 1.35; }
+        #voce .v-cor .sig { font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; color: #333; padding-top: 3px; }
+        #voce .v-cor.letture { color: #999; }
+        #voce .v-piede { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 22px 22px; border-top: 1px solid #eee; }
+        #voce .v-btn { display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #000; background: #fff; color: #000; border-radius: 10px; padding: 15px; font-family: var(--font-ui); font-size: 12px; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; }
+        #voce .v-btn-nero { background: #000; color: #fff; }
+        #voce .v-btn:disabled { opacity: 0.3; }
+        #voce .v-pallino { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+        #voce .v-etichetta { flex: 0 0 auto; text-align: center; font-size: 11px; letter-spacing: 0.06em; color: #555; padding: 16px 24px 6px; line-height: 1.5; }
+        #voce .v-etichetta b { display: block; color: #000; letter-spacing: 0.2em; font-size: 10px; margin-bottom: 2px; }
+        #voce .v-testo { flex: 1 1 auto; overflow-y: auto; padding: 10px 24px 20px; font-family: var(--font-testo); font-size: 1.45em; line-height: 1.5; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+        #voce .v-testo.interv { font-style: italic; }
+        #voce .v-testo.sigla { text-align: center; color: #333; }
+        #voce .v-testo p { margin: 0 0 0.6em; }
+        #voce .v-testo-ascolto { font-size: 1.15em; color: #444; }
+        #voce .v-comandi { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 24px; border-top: 1px solid #eee; }
+        #voce .v-centro { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 104px; justify-content: center; }
+        #voce .v-freccia { border: none; background: none; font-size: 40px; width: 56px; height: 72px; color: #000; line-height: 1; }
+        #voce .v-freccia:disabled { color: #ddd; }
+        #voce button { -webkit-tap-highlight-color: transparent; }
+        #voce button:focus, #voce button:focus-visible { outline: none !important; box-shadow: none !important; border-color: inherit; }
+        #voce .v-freccia:focus, #voce .v-freccia:focus-visible { border: none !important; }
+        #voce .v-registra { width: 76px; height: 76px; border-radius: 50%; border: 3px solid #000; background: #fff; display: flex; align-items: center; justify-content: center; padding: 0; }
+        #voce .v-registra span { width: 30px; height: 30px; border-radius: 50%; background: #000; transition: all 0.2s; }
+        #voce .v-registra.in-corso { animation: vPulsa 1.4s ease-in-out infinite; }
+        #voce .v-registra.in-corso span { border-radius: 4px; width: 26px; height: 26px; }
+        @keyframes vPulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,0,0,0.25); } 50% { box-shadow: 0 0 0 12px rgba(0,0,0,0); } }
+        #voce .v-play span { width: 0; height: 0; border-radius: 0; background: none; border-left: 24px solid #000; border-top: 15px solid transparent; border-bottom: 15px solid transparent; margin-left: 6px; }
+        #voce .v-play.in-corso { animation: none; }
+        #voce .v-play.in-corso span { width: 22px; height: 26px; border: none; margin: 0; background: linear-gradient(90deg, #000 0 8px, transparent 8px 14px, #000 14px 22px); border-radius: 0; }
+        #voce .v-tempo { font-size: 11px; letter-spacing: 0.1em; color: #666; min-height: 14px; }
+        #voce .v-dopo { display: none; gap: 18px; }
+        #voce .v-dopo.visibile { display: flex; }
+        #voce .v-dopo button { border: none; background: none; font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.08em; color: #000; text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
         /* sul telefono l'interruttore grande Montaggio/Risultato e il nome del montaggio lasciano il posto alle icone: piu' spazio al testo */
         body.telefono .modalita-toggle { display: none !important; }
         body.telefono .riga-modalita { margin-top: 0; }
@@ -995,7 +1064,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 419]</div>
+    <div id="version-label">[VERSIONE 420]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1056,6 +1125,57 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
     </div>
 
+    <!-- telefono: il luogo dell'ascolto e della voce. Il testo ricomposto sul PC arriva come testografia e qui si legge ad alta voce -->
+    <div id="voce">
+        <div class="v-schermo" id="v-elenco">
+            <div class="v-logo" id="v-logo"></div>
+            <div class="v-marchio">TESTOGRAFIA</div>
+            <label class="v-apri" for="v-file">Apri una testografia</label>
+            <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
+            <div class="v-nota">il file esportato dal PC: PDF, Word, EPUB</div>
+            <div id="v-lista"></div>
+        </div>
+        <div class="v-schermo" id="v-scheda">
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button></div>
+            <div class="v-corpo">
+                <div class="v-tit" id="v-tit"></div>
+                <div class="v-da" id="v-da"></div>
+                <div class="v-h">La ricomposizione</div>
+                <div class="v-striscia grande" id="v-striscia-scheda"></div>
+                <div class="v-legenda"><span><i class="seg F"></i>citazione</span><span><i class="seg I"></i>intervento</span><span><i class="seg S"></i>apertura e chiusura</span></div>
+                <div class="v-h">Corpus</div>
+                <div id="v-corpus"></div>
+            </div>
+            <div class="v-piede">
+                <button class="v-btn v-btn-nero" onclick="voceVai('copione', 0)"><span class="v-pallino"></span>Leggi ad alta voce</button>
+                <button class="v-btn" id="v-btn-ascolta" onclick="voceVai('ascolto')">&#9654;&#xFE0E; Ascolta</button>
+            </div>
+        </div>
+        <div class="v-schermo" id="v-copione">
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-conta" id="v-conta"></div></div>
+            <div class="v-striscia" id="v-striscia-copione"></div>
+            <div class="v-etichetta" id="v-etichetta"></div>
+            <div class="v-testo" id="v-testo"></div>
+            <div class="v-comandi">
+                <button class="v-freccia" onclick="voceSposta(-1)" aria-label="Parte precedente">&#8249;</button>
+                <div class="v-centro">
+                    <button class="v-registra" id="v-registra" onclick="voceRegistra()" aria-label="Registra"><span></span></button>
+                    <div class="v-tempo" id="v-tempo"></div>
+                    <div class="v-dopo" id="v-dopo"><button onclick="voceAscoltaParte()">&#9654;&#xFE0E; ascolta</button><button onclick="voceRegistra()">rifai</button></div>
+                </div>
+                <button class="v-freccia" onclick="voceSposta(1)" aria-label="Parte seguente">&#8250;</button>
+            </div>
+        </div>
+        <div class="v-schermo" id="v-ascolto">
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-conta" id="v-conta-ascolto"></div></div>
+            <div class="v-striscia grande" id="v-striscia-ascolto"></div>
+            <div class="v-etichetta" id="v-etichetta-ascolto"></div>
+            <div class="v-testo v-testo-ascolto" id="v-testo-ascolto"></div>
+            <div class="v-comandi">
+                <div class="v-centro"><button class="v-registra v-play" id="v-play" onclick="voceAlternaAscolto()" aria-label="Ascolta"><span></span></button></div>
+            </div>
+        </div>
+    </div>
     <div id="main-content">
         <div id="panel-left"><div id="testi-container"></div></div>
         <div id="divider"></div>
@@ -3458,7 +3578,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 await caricaDatabase(false);
                 await apriMontaggio(data[0].id);
                 chiudiModaleMontaggi();
-                mostraToast('Montaggio aperto');
+                if (!document.body.classList.contains('telefono')) mostraToast('Montaggio aperto');
             } catch (e) {
                 mostraAvviso('Impossibile aprire il file: ' + e.message);
             }
@@ -3933,7 +4053,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             document.body.classList.toggle('telefono', schermoStretto.matches);
             if (!schermoStretto.matches) document.body.classList.remove('vista-montaggio', 'montaggio-aperto');
             if (prima !== schermoStretto.matches && typeof testoInLettura !== 'undefined' && testoInLettura && testoInLettura.pdf_url) disegnaLeggio();
-            if (schermoStretto.matches) setTimeout(aggiornaStrisciaMontaggio, 0);
+            if (schermoStretto.matches) { setTimeout(aggiornaStrisciaMontaggio, 0); setTimeout(() => { if (typeof voceInizia === 'function') voceInizia(); }, 0); }
         }
         if (schermoStretto.addEventListener) schermoStretto.addEventListener('change', applicaTelefono); else if (schermoStretto.addListener) schermoStretto.addListener(applicaTelefono);
         applicaTelefono();
@@ -6471,6 +6591,237 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else if (history.state.modale === id) { ignoraPopstate = true; history.back(); }
             }).observe(el, { attributes: true, attributeFilter: ['style'] });
         });
+        // ======== Telefono: la voce. Il telefono non ricompone: parte dal testo ricomposto e lo restituisce alla lettura detta ========
+        // Grammatica sonora: ogni giuntura si sente (un breve segno), gli interventi sono in corsivo nel copione (chi legge cambia registro),
+        // le fonti si dicono in apertura e in chiusura; sullo schermo la striscia mostra le parti della ricomposizione, come capitoli.
+        const voce = { id: null, titolo: '', parti: [], reg: {}, k: 0, schermo: 'elenco', registratore: null, flusso: null, audio: null, inAscolto: false, ctx: null, cronometro: null };
+        const voceEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        function voceConStato(s, fn) {
+            const salvato = stato;
+            try { stato = JSON.parse(JSON.stringify(s || statoVuoto())); normalizzaStato(); try { migraStato(); } catch (e) {} return fn(); }
+            finally { stato = salvato; }
+        }
+        function voceAutori(pezzi) {
+            const visti = [];
+            pezzi.filter(p => p.tipo === 'F').forEach(p => { const f = fonteDi(p.fr); const a = f.autore ? nomeCognome(f.autore) : f.titolo; if (a && visti.indexOf(a) < 0) visti.push(a); });
+            return visti;
+        }
+        const voceElenca = l => l.length <= 1 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1];
+        function voceParagrafi(testo) { return htmlTestoDocumento(String(testo || '').replace(TITOLO_RE, '')).map(p => '<p>' + p + '</p>').join(''); }
+        function voceCostruisciParti(titolo, pezzi) {
+            const autori = voceAutori(pezzi);
+            const parti = [{ tipo: 'S', etichetta: 'Apertura', sotto: 'il titolo e gli autori', html: '<p>«' + voceEsc(titolo) + '».</p><p>Una ricomposizione' + (autori.length ? ' da ' + voceEsc(voceElenca(autori)) : '') + '.</p>' }];
+            pezzi.forEach(p => {
+                if (p.tipo === 'F') {
+                    const f = fonteDi(p.fr), pag = descrizionePagina(p.fr);
+                    parti.push({ tipo: 'F', etichetta: 'F' + p.n, sotto: [f.autore ? nomeCognome(f.autore) : '', f.titolo, pag].filter(Boolean).join(' · '), html: voceParagrafi(p.testo) });
+                } else if (p.tipo === 'I') {
+                    const t = String(p.testo || '').match(TITOLO_RE);
+                    parti.push({ tipo: 'I', etichetta: t ? (t[1] === '1' ? 'Titolo' : 'Sottotitolo') : 'Intervento ' + p.n, sotto: 'la voce di chi ha montato', html: voceParagrafi(p.testo) });
+                } else {
+                    parti.push({ tipo: 'F', etichetta: 'Testo ricomposto', sotto: 'una ricomposizione precedente', html: voceParagrafi(p.testo) });
+                }
+            });
+            const usati = [];
+            pezzi.filter(p => p.tipo === 'F').forEach(p => { const f = fonteDi(p.fr); const v = (f.autore ? nomeCognome(f.autore) + ', ' : '') + f.titolo; if (usati.indexOf(v) < 0) usati.push(v); });
+            parti.push({ tipo: 'S', etichetta: 'Chiusura', sotto: 'le fonti', html: '<p>' + (usati.length ? 'I testi della ricomposizione: ' + voceEsc(usati.join('; ')) + '.' : 'Fine.') + '</p><p>Testografia.</p>' });
+            return parti;
+        }
+        function voceStriscia(el, parti, opz) {
+            opz = opz || {};
+            el.innerHTML = parti.map((p, i) => '<i class="seg ' + p.tipo + (opz.reg && opz.reg[i] ? ' fatto' : '') + (opz.corrente === i ? ' corrente' : '') + (opz.svanisci && !(opz.reg && opz.reg[i]) ? ' svanito' : '') + '"' + (opz.clic ? ' onclick="' + opz.clic + '(' + i + ')"' : '') + '></i>').join('');
+        }
+        const voceChiave = k => 'voce/' + voce.id + '/' + k;
+        async function voceRegistrazioni(id, n) {
+            const out = {};
+            for (let k = 0; k < n; k++) { try { const b = await db.leggiFile('voce/' + id + '/' + k); if (b) out[k] = b; } catch (e) {} }
+            return out;
+        }
+
+        async function voceElenco() {
+            if (!document.body.classList.contains('telefono')) return;
+            const logo = document.querySelector('#logo-container svg');
+            const vl = document.getElementById('v-logo'); if (logo && vl && !vl.innerHTML) vl.innerHTML = logo.outerHTML;
+            const { data } = await db.from('montaggi').select('*');
+            const pieni = (data || []).filter(m => m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro)).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+            const lista = document.getElementById('v-lista');
+            if (!pieni.length) { lista.innerHTML = ''; return; }
+            const righe = [];
+            for (const m of pieni) {
+                const pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi);
+                const parti = voceCostruisciParti(m.nome || '', pezzi);
+                const reg = await voceRegistrazioni(m.id, parti.length);
+                const n = Object.keys(reg).length;
+                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-striscia grande v-mini" data-i="' + righe.length + '"></div><div class="v-voce-stato">' + (n === 0 ? 'da leggere' : (n === parti.length ? 'letta ad alta voce' : 'voce: ' + n + ' parti su ' + parti.length)) + '</div></div>');
+                righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
+            }
+            lista.innerHTML = righe.map(r => r.html).join('');
+            lista.querySelectorAll('.v-mini').forEach(el => { const r = righe[Number(el.dataset.i)]; voceStriscia(el, r.parti, { reg: r.reg }); el.style.height = '12px'; });
+        }
+        async function voceApriFile(input) {
+            const prima = currentMontaggioId;
+            await apriProgettoDaFile(input);
+            if (currentMontaggioId && currentMontaggioId !== prima) { await voceElenco(); voceVai('scheda', 0, String(currentMontaggioId)); }
+        }
+        async function voceCarica(id) {
+            const { data: m } = await db.from('montaggi').select('*').eq('id', id).single();
+            if (!m) return false;
+            voce.id = m.id; voce.titolo = m.nome || '';
+            const pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi);
+            voce.pezzi = pezzi;
+            voce.parti = voceCostruisciParti(voce.titolo, pezzi);
+            voce.reg = await voceRegistrazioni(m.id, voce.parti.length);
+            let corpus = [];
+            try { corpus = await voceConStato(m.stato, () => corpusMontaggio(pezzi)); } catch (e) { corpus = []; }
+            voce.corpus = corpus;
+            return true;
+        }
+        function voceDisegnaScheda() {
+            document.getElementById('v-tit').textContent = voce.titolo;
+            const autori = voceAutori(voce.pezzi || []);
+            document.getElementById('v-da').textContent = autori.length ? 'ricomposizione da ' + voceElenca(autori) : 'ricomposizione';
+            voceStriscia(document.getElementById('v-striscia-scheda'), voce.parti, { reg: voce.reg });
+            const riga = (r, letture) => '<div class="v-cor' + (letture ? ' letture' : '') + '"><span>' + (r.autore ? voceEsc(nomeCognome(r.autore)) + ', ' : '') + '<em>' + voceEsc(r.titolo) + '</em></span><span class="sig">' + voceEsc(sigleCompatte(r.fr || [])) + '</span></div>';
+            const usati = (voce.corpus || []).filter(r => r.fr.length), letti = (voce.corpus || []).filter(r => !r.fr.length);
+            document.getElementById('v-corpus').innerHTML = usati.map(r => riga(r, false)).join('') + letti.map(r => riga(r, true)).join('');
+            const n = Object.keys(voce.reg).length;
+            const ba = document.getElementById('v-btn-ascolta');
+            ba.disabled = n === 0;
+            ba.innerHTML = '&#9654;&#xFE0E; Ascolta' + (n && n < voce.parti.length ? ' · ' + n + ' parti su ' + voce.parti.length : '');
+        }
+        function voceDisegnaCopione() {
+            const k = voce.k, p = voce.parti[k];
+            if (!p) return;
+            document.getElementById('v-conta').textContent = (k + 1) + ' / ' + voce.parti.length;
+            voceStriscia(document.getElementById('v-striscia-copione'), voce.parti, { reg: voce.reg, corrente: k, clic: 'voceSalta' });
+            document.getElementById('v-etichetta').innerHTML = '<b>' + voceEsc(p.etichetta.toUpperCase()) + '</b>' + voceEsc(p.sotto || '');
+            const t = document.getElementById('v-testo');
+            t.className = 'v-testo' + (p.tipo === 'I' ? ' interv' : '') + (p.tipo === 'S' ? ' sigla' : '');
+            t.innerHTML = p.html; t.scrollTop = 0;
+            const inCorso = !!(voce.registratore && voce.registratore.state === 'recording');
+            document.getElementById('v-registra').classList.toggle('in-corso', inCorso);
+            document.getElementById('v-dopo').classList.toggle('visibile', !inCorso && !!voce.reg[k]);
+            if (!inCorso) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'registrata' : 'tocca per registrare';
+            const fr = document.querySelectorAll('#v-copione .v-freccia');
+            fr[0].disabled = k === 0; fr[1].disabled = k >= voce.parti.length - 1;
+        }
+        function voceFermaTutto() {
+            if (voce.registratore && voce.registratore.state === 'recording') { voce.annullaRegistrazione = true; voce.registratore.stop(); }
+            if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
+            voce.inAscolto = false;
+            clearInterval(voce.cronometro);
+            if (voce.flusso) { voce.flusso.getTracks().forEach(t => t.stop()); voce.flusso = null; }
+            const pl = document.getElementById('v-play'); if (pl) pl.classList.remove('in-corso');
+        }
+        async function voceMostra(schermo, k, id) {
+            voceFermaTutto();
+            if (id && String(id) !== String(voce.id)) { if (!(await voceCarica(id))) schermo = 'elenco'; }
+            if (schermo !== 'elenco' && !voce.parti.length) schermo = 'elenco';
+            voce.schermo = schermo;
+            if (typeof k === 'number') voce.k = Math.max(0, Math.min(k, voce.parti.length - 1));
+            document.querySelectorAll('#voce .v-schermo').forEach(s => s.classList.toggle('attivo', s.id === 'v-' + schermo));
+            if (schermo === 'elenco') voceElenco();
+            else if (schermo === 'scheda') voceDisegnaScheda();
+            else if (schermo === 'copione') voceDisegnaCopione();
+            else if (schermo === 'ascolto') voceDisegnaAscolto(true);
+        }
+        // ogni schermata e' un passo della cronologia: il tasto Indietro del telefono torna alla precedente
+        function voceVai(schermo, k, id) {
+            history.pushState({ voce: schermo, k: k || 0, id: id || (voce.id != null ? String(voce.id) : null) }, '');
+            voceMostra(schermo, k || 0, id);
+        }
+        window.addEventListener('popstate', e => {
+            if (!document.body.classList.contains('telefono')) return;
+            const s = e.state;
+            if (s && s.voce) voceMostra(s.voce, s.k, s.id); else voceMostra('elenco');
+        });
+        function voceSposta(d) { voceSalta(voce.k + d); }
+        function voceSalta(k) {
+            if (voce.registratore && voce.registratore.state === 'recording') return;
+            if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
+            voce.k = Math.max(0, Math.min(k, voce.parti.length - 1));
+            history.replaceState({ voce: 'copione', k: voce.k, id: String(voce.id) }, '');
+            voceDisegnaCopione();
+        }
+        async function voceRegistra() {
+            if (voce.registratore && voce.registratore.state === 'recording') { voce.registratore.stop(); return; }
+            if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
+            try {
+                if (!voce.flusso) voce.flusso = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+            } catch (e) { mostraAvviso('Per leggere ad alta voce serve il permesso di usare il microfono.'); return; }
+            const k = voce.k, pezzi = [];
+            const rec = new MediaRecorder(voce.flusso);
+            voce.registratore = rec; voce.annullaRegistrazione = false;
+            rec.ondataavailable = ev => { if (ev.data && ev.data.size) pezzi.push(ev.data); };
+            rec.onstop = async () => {
+                clearInterval(voce.cronometro);
+                voce.registratore = null;
+                if (!voce.annullaRegistrazione && pezzi.length) {
+                    const blob = new Blob(pezzi, { type: rec.mimeType || 'audio/webm' });
+                    voce.reg[k] = blob;
+                    try { await db.storage.from('file').upload(voceChiave(k), blob); } catch (e) {}
+                }
+                if (voce.schermo === 'copione') voceDisegnaCopione();
+            };
+            rec.start();
+            const t0 = Date.now();
+            const tempo = document.getElementById('v-tempo');
+            clearInterval(voce.cronometro);
+            voce.cronometro = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tempo.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 250);
+            tempo.textContent = '0:00';
+            voceDisegnaCopione();
+        }
+        function voceAscoltaParte() {
+            const b = voce.reg[voce.k]; if (!b) return;
+            if (voce.audio) { try { voce.audio.pause(); } catch (e) {} }
+            voce.audio = new Audio(URL.createObjectURL(b)); voce.audio.play().catch(() => {});
+        }
+        // il segno della giuntura: un colpo breve e asciutto, come una matita sul foglio, poi un attimo di silenzio
+        function voceGiuntura() {
+            return new Promise(res => {
+                try {
+                    voce.ctx = voce.ctx || new (window.AudioContext || window.webkitAudioContext)();
+                    const c = voce.ctx, n = Math.floor(c.sampleRate * 0.05), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+                    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+                    const src = c.createBufferSource(); src.buffer = buf;
+                    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 1.2;
+                    const g = c.createGain(); g.gain.value = 0.9;
+                    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+                } catch (e) {}
+                setTimeout(res, 650);
+            });
+        }
+        function voceDisegnaAscolto(daCapo) {
+            const fatte = Object.keys(voce.reg).map(Number).sort((a, b) => a - b);
+            if (daCapo) voce.kAscolto = fatte.length ? fatte[0] : 0;
+            const k = voce.kAscolto, p = voce.parti[k] || voce.parti[0];
+            document.getElementById('v-conta-ascolto').textContent = fatte.length ? (fatte.indexOf(k) + 1) + ' / ' + fatte.length : '';
+            voceStriscia(document.getElementById('v-striscia-ascolto'), voce.parti, { reg: voce.reg, corrente: k, svanisci: true });
+            document.getElementById('v-etichetta-ascolto').innerHTML = '<b>' + voceEsc(p.etichetta.toUpperCase()) + '</b>' + voceEsc(p.sotto || '');
+            const t = document.getElementById('v-testo-ascolto');
+            t.className = 'v-testo v-testo-ascolto' + (p.tipo === 'I' ? ' interv' : '') + (p.tipo === 'S' ? ' sigla' : '');
+            t.innerHTML = p.html; t.scrollTop = 0;
+            document.getElementById('v-play').classList.toggle('in-corso', voce.inAscolto);
+        }
+        async function voceAlternaAscolto() {
+            if (voce.inAscolto) { voce.inAscolto = false; if (voce.audio) voce.audio.pause(); voceDisegnaAscolto(false); return; }
+            const fatte = Object.keys(voce.reg).map(Number).sort((a, b) => a - b);
+            if (!fatte.length) return;
+            voce.inAscolto = true; voceDisegnaAscolto(false);
+            if (voce.audio && voce.audio.paused && voce.audio.currentTime > 0 && !voce.audio.ended) { voce.audio.play().catch(() => {}); return; }
+            voceSuonaDa(fatte.indexOf(voce.kAscolto) >= 0 ? fatte.indexOf(voce.kAscolto) : 0);
+        }
+        function voceSuonaDa(i) {
+            const fatte = Object.keys(voce.reg).map(Number).sort((a, b) => a - b);
+            if (!voce.inAscolto || voce.schermo !== 'ascolto') return;
+            if (i >= fatte.length) { voce.inAscolto = false; voce.audio = null; voceDisegnaAscolto(true); return; }
+            voce.kAscolto = fatte[i]; voceDisegnaAscolto(false);
+            const a = new Audio(URL.createObjectURL(voce.reg[fatte[i]]));
+            voce.audio = a;
+            a.onended = async () => { if (!voce.inAscolto) return; if (i + 1 < fatte.length) await voceGiuntura(); voceSuonaDa(i + 1); };
+            a.play().catch(() => { voce.inAscolto = false; voceDisegnaAscolto(false); });
+        }
+        function voceInizia() { if (document.body.classList.contains('telefono') && voce.schermo === 'elenco') voceMostra('elenco'); }
         window.addEventListener('popstate', e => {
             if (ignoraPopstate) { ignoraPopstate = false; return; }
             const st = e.state;

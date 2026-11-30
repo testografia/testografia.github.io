@@ -2,11 +2,11 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 416 (30 novembre 2026)
+    TESTOGRAFIA — versione 417 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
-    Concludi: il testo ricomposto entra nell'Archivio tra i Ricostruiti. Esporta: la testografia (Fonti, Montaggio, Testo ricomposto)
+    Concludi: il testo ricomposto entra nell'Archivio tra i Ricostruiti. Esporta: la testografia (Montaggio con il Corpus, Testo ricomposto)
     in PDF, Word, EPUB o Markdown. Le librerie (JSZip, pdf-lib, pdf.js) sono incorporate in fondo al file.
 -->
     <meta charset="UTF-8">
@@ -983,7 +983,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 416]</div>
+    <div id="version-label">[VERSIONE 417]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -5370,7 +5370,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             let h = '';
             if (corpus && corpus.length) {
                 // due blocchi: i testi da cui vengono i frammenti; poi, in grigio, quelli letti senza prenderne nulla
-                const rigaCorpus = r => '<tr><td class="c-tit">' + (r.autore ? escapeHtmlText(nomeCognome(r.autore)) + ', ' : '') + '<em>' + escapeHtmlText(r.titolo) + '</em>' + (edizioneDi(r.f) ? ', ' + escapeHtmlText(edizioneDi(r.f)) : '') + '</td><td class="c-luogo"></td><td class="c-fr">' + (r.dove || []).map(d => '<span class="c-sigla">' + d.sigla + '</span>' + (d.luogo ? ' ' + d.luogo : '')).join('<br>') + '</td></tr>';
+                const rigaCorpus = r => '<tr><td class="c-tit">' + (r.f ? voceBibliografia(Object.assign({}, r.f, { autore: r.autore, titolo: r.titolo })).html : '<em>' + escapeHtmlText(r.titolo) + '</em>') + '</td><td class="c-luogo"></td><td class="c-fr">' + (r.dove || []).map(d => '<span class="c-sigla">' + d.sigla + '</span>' + (d.luogo ? ' ' + d.luogo : '')).join('<br>') + '</td></tr>';
                 const usati = corpus.filter(r => r.fr.length), letti = corpus.filter(r => !r.fr.length);
                 h += '<p class="h-corpus">Corpus</p>\n';
                 if (usati.length) h += '<p class="h-sotto">Testi della ricomposizione</p>\n<table class="corpus">' + usati.map(rigaCorpus).join('') + '</table>\n';
@@ -5639,7 +5639,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 </head>
 <body>
     <div class="barra-documenti" id="barra-documenti">
-        <button class="tab-doc" data-doc="fonti" onclick="mostraDocumento('fonti')">Fonti</button>
         <button class="tab-doc" data-doc="sequenza" onclick="mostraDocumento('sequenza')">Montaggio</button>
         <button class="tab-doc attivo" data-doc="testo" onclick="mostraDocumento('testo')">Testo ricomposto</button>
     </div>
@@ -5920,8 +5919,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         }
                         const td = tr.querySelectorAll('td');
                         const parole = [];
+                        // la punteggiatura subito dopo il corsivo («Socrate</em>.») resta attaccata: niente spazio prima
+                        let finisceConSpazio = true;
                         const visita = (n, corsivo) => n.childNodes.forEach(c => {
-                            if (c.nodeType === 3) scrivibile(c.textContent).split(' ').forEach(w => { if (w) parole.push({ t: w, f: corsivo ? FONT.i : FONT.r }); });
+                            if (c.nodeType === 3) { const tx = scrivibile(c.textContent); tx.split(' ').forEach((w, i) => { if (w) parole.push({ t: w, f: corsivo ? FONT.i : FONT.r, attacca: i === 0 && parole.length > 0 && !finisceConSpazio && c.textContent.charAt(0).trim() !== '' }); }); if (c.textContent) finisceConSpazio = c.textContent.slice(-1).trim() === ''; }
                             else if (c.nodeType === 1) visita(c, corsivo || c.tagName === 'EM');
                         });
                         visita(td[0], false);
@@ -5929,8 +5930,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         const sp = larghezza(' ', FONT.r, FSC);
                         parole.forEach(w => {
                             const lw = larghezza(w.t, w.f, FSC);
-                            if (righe1[righe1.length - 1].length && usata + sp + lw > W1 - 3) { righe1.push([]); usata = 0; }
-                            usata += (righe1[righe1.length - 1].length ? sp : 0) + lw;
+                            if (righe1[righe1.length - 1].length && !w.attacca && usata + sp + lw > W1 - 3) { righe1.push([]); usata = 0; }
+                            usata += (righe1[righe1.length - 1].length && !w.attacca ? sp : 0) + lw;
                             righe1[righe1.length - 1].push(w);
                         });
                         const righe2 = dividiRighe(scrivibile(td[1].textContent), FONT.r, FSC - 0.5, W2 - 3, W2 - 3);
@@ -5938,7 +5939,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         const n = Math.max(righe1.length, righe2.length, nFr, 1);
                         if (y + n * LHC + 3 > MAX_Y - 40) return;
                         const y0 = y + 1;
-                        righe1.forEach((rr, i) => { let x = ML + 1; rr.forEach((w, k) => { if (k) x += sp; y = y0 + i * LHC; scrivi(w.t, x, w.f, FSC, COL); x += larghezza(w.t, w.f, FSC); }); });
+                        righe1.forEach((rr, i) => { let x = ML + 1; rr.forEach((w, k) => { if (k && !w.attacca) x += sp; y = y0 + i * LHC; scrivi(w.t, x, w.f, FSC, COL); x += larghezza(w.t, w.f, FSC); }); });
                         righe2.forEach((rr, i) => { y = y0 + i * LHC; scrivi(rr, ML + W1, FONT.r, FSC - 0.5, GRIGIO); });
                         const righeFr = td[2].innerHTML.split('<br>').map(x => { const d = document.createElement('div'); d.innerHTML = x; const sg = d.querySelector('.c-sigla'); const sig = sg ? sg.textContent : ''; if (sg) sg.remove(); return { sig: scrivibile(sig), luogo: scrivibile(d.textContent.trim()) }; }).filter(x => x.sig || x.luogo);
                         righeFr.forEach((rf, i) => {

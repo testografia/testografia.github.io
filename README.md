@@ -7,7 +7,7 @@ Testografia è un'applicazione web per leggere e ricomporre testi a partire dai 
 La lettura si muove su due livelli:
 
 - **leggere:** i testi restano integri e formano un corpus secondo i percorsi del lettore; l'**Archivio** raccoglie i testi;
-- **scrivere:** frammenti e interventi del lettore si uniscono in una nuova unità testuale, il **montaggio**, che si esporta come *ricomposizione*, *montaggio* e *fonti* (PDF, Word, EPUB, Markdown). Il montaggio esportato documenta il corpus da cui è nato: i testi della ricomposizione, con il luogo di ogni passo, e le altre letture.
+- **scrivere:** frammenti e interventi del lettore si uniscono in una nuova unità testuale, il **montaggio**, che si esporta come *testo ricomposto* e *montaggio* (PDF, Word, EPUB, Markdown). Il montaggio esportato documenta il corpus da cui è nato: i testi della ricomposizione, con il luogo di ogni passo, e le altre letture.
 
 ## Come si usa
 

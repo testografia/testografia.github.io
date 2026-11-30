@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 417 (30 novembre 2026)
+    TESTOGRAFIA — versione 418 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -983,7 +983,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 417]</div>
+    <div id="version-label">[VERSIONE 418]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -5580,7 +5580,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         .modal-row input, .modal-row select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; font-family: inherit; color: #000; width: 100%; box-sizing: border-box; background-color: #fff; accent-color: #000; }
         select option { background-color: #fff; color: #000; }
         select option:checked, select option:hover { background-color: #000 !important; color: #fff !important; }
-        .modal-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        .modal-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
         .modal-btn { padding: 6px 18px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; }
         .modal-btn.cancel { background: #fff; border-color: #ccc; color: #333; }
         .modal-btn.cancel:hover { background: #f0f0f0; border-color: #999; }
@@ -5626,6 +5626,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             .barra-documenti { gap: 6px; flex-wrap: nowrap; margin-bottom: 22px; }
             .tab-doc { padding: 6px 8px; font-size: 12px; flex: 0 1 auto; min-width: 0; }
             .btn-salva-unico { white-space: nowrap; }
+            /* Salva con nome: la finestra sta sempre nello schermo, anche con i caratteri di sistema grandi */
+            .modal-salva { width: 86vw; max-width: 340px; box-sizing: border-box; padding: 16px 14px; }
+            .modal-row .nome-field input { min-width: 0; }
+            .modal-buttons { flex-wrap: nowrap; }
+            /* le linguette dei numeri di pagina uscivano dallo schermo e facevano scorrere la pagina di lato */
+            .linguetta { display: none !important; }
+            .modal-btn { flex: 1 1 0; min-width: 0; padding: 8px 6px; white-space: nowrap; }
             h1, p.h-corpus, p.h-montaggio, p.h-sotto, .tipo-schermo { -webkit-hyphens: none; hyphens: none; overflow-wrap: normal; }
             p.h-corpus, p.h-montaggio { letter-spacing: 0.16em; }
             p.h-sotto { letter-spacing: 0.1em; }

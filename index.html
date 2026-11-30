@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 415 (30 novembre 2026)
+    TESTOGRAFIA — versione 416 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -707,6 +707,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         
         .usa-testo { font-size: 0.8em; }
+        body.telefono .empty-desk { padding-top: 5vh; }
+        body.telefono .empty-desk-text { font-size: 2em; }
         /* video di presentazione: si apre dal logo; finestra piccola, comandi sotto l'immagine (non coprono le didascalie) */
         .logo-wrapper.con-video { pointer-events: auto; cursor: pointer; }
         .logo-wrapper .occhio-video { display: none; }
@@ -981,7 +983,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 415]</div>
+    <div id="version-label">[VERSIONE 416]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1221,7 +1223,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="modale-contenuto modale-promozione-container">
             <span class="modale-chiudi" onclick="chiudiModalePromozione()">&times;</span>
             <div class="modale-montaggio-titolo">Concludi questo montaggio</div>
-            <input type="text" id="promozione-titolo" class="modale-input" placeholder="Titolo del testo ricomposto">
+            <input type="text" id="promozione-titolo" class="modale-input" placeholder="Titolo del testo ricomposto" oninput="document.getElementById('promozione-manca').style.display='none'">
+            <div id="promozione-manca" style="display:none; font-family: var(--font-ui); font-size: 0.75em; color: #000; text-align: center; margin-top: 8px;">Scrivi il titolo del testo ricomposto</div>
             <div class="modale-bottoni-row" style="margin-top: 15px;">
                 <button class="btn-modale-bn btn-annulla-modal" onclick="chiudiModalePromozione()">Annulla</button>
                 <button class="btn-modale-bn btn-salva-modal" onclick="confermaPromozione()">Concludi</button>
@@ -2019,8 +2022,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             const n = (currentMontaggioNome || '').trim();
             document.getElementById('promozione-titolo').value = (n && n !== NOME_PROVVISORIO) ? n : '';
+            document.getElementById('promozione-manca').style.display = 'none';
             document.getElementById('modale-promozione').style.display = 'flex';
-            setTimeout(() => document.getElementById('promozione-titolo').focus(), 100);
+            if (!document.body.classList.contains('telefono') || !document.getElementById('promozione-titolo').value) setTimeout(() => document.getElementById('promozione-titolo').focus(), 100);
         }
 
         function chiudiModalePromozione() {
@@ -2030,6 +2034,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         async function confermaPromozione() {
             const titolo = document.getElementById('promozione-titolo').value.trim();
             if (!titolo) {
+                document.getElementById('promozione-manca').style.display = 'block';
                 document.getElementById('promozione-titolo').focus();
                 return;
             }
@@ -5483,6 +5488,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             });
 
             let paragrafiHtml = '';
+            let primaMaiuscola = false;
+            // la prima lettera del testo ricomposto e' sempre maiuscola (anche se il frammento comincia a meta' frase)
+            const maiuscolaIniziale = h => h.replace(/^((?:<[^>]*>|[\s«"“‘'(\[—–-])*)(\p{Ll})/u, (m, pre, l) => pre + l.toLocaleUpperCase('it'));
             // i titoli dell'autore diventano titoli
             let dopoTitolo = true;
             const iniziPezzi = firmeInizioPezzi();
@@ -5491,6 +5499,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (t) { paragrafiHtml += '<p class="tit' + t[1] + '">' + p.replace(TITOLO_RE, '') + '</p>\n'; dopoTitolo = true; return; }
                 const style = (dopoTitolo || iniziPezzi.has(firmaParagrafo(paragrafiRaw[k]))) ? 'text-indent: 0;' : 'text-indent: 1.5em;';
                 dopoTitolo = false;
+                if (!primaMaiuscola) { p = maiuscolaIniziale(p); primaMaiuscola = true; }
                 paragrafiHtml += '<p style="' + style + '">' + p + '</p>\n';
             });
 
@@ -5541,6 +5550,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         body { font-family: "EB Garamond", Georgia, serif; font-size: 19px; line-height: 32px; color: #1a1a1a; background-color: #ffffff; max-width: 800px; margin: 0 auto; padding: 40px 20px; text-align: justify; }
         h1 { font-size: 28px; font-weight: normal; text-align: center; margin: 0 0 0.4em 0; letter-spacing: 0.05em; }
         h1 + p { margin-top: 60px; }
+        .tipo-schermo { text-align: center; font-style: italic; color: #666; font-size: 0.8em; margin: -0.2em 0 0 0; }
+        .tipo-schermo + p, .tipo-schermo + p.tit1, .tipo-schermo + p.tit2 { margin-top: 1.9em !important; }
         /* titoli dell'autore */
         p.tit1, p.tit2 { text-indent: 0 !important; text-align: left; font-weight: 600; line-height: 1.3; }
         p.tit1 { font-size: 1.35em; margin: 1.8em 0 0.7em 0; }
@@ -5603,7 +5614,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         sup.marca-f { font-size: 0.55em; vertical-align: super; line-height: 0; color: #888; padding-right: 2px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
         body.senza-marche sup.marca-f { display: none; }
         .barra-documenti { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 34px 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.2; text-indent: 0; }
-        .tab-doc { padding: 8px 16px; border: 1px solid #000; border-radius: 6px; background: #fff; color: #000; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .tab-doc { white-space: nowrap; padding: 8px 16px; border: 1px solid #000; border-radius: 6px; background: #fff; color: #000; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .tab-doc.attivo { background: #000; color: #fff; }
         /* Testo ricomposto: una linguetta col numero di pagina ogni 1800 caratteri, a sinistra del testo (solo a schermo) */
         #testo-esportato { position: relative; }
@@ -5613,24 +5624,27 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             body { font-size: 17px; line-height: 27px; padding: 14px 16px 40px 16px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }
             .logo-export { position: static; display: block; width: 90px; height: 36px; margin: 0 auto 12px auto; }
             .barra-documenti { gap: 6px; flex-wrap: nowrap; margin-bottom: 22px; }
-            .tab-doc { padding: 6px 9px; font-size: 12px; }
+            .tab-doc { padding: 6px 8px; font-size: 12px; flex: 0 1 auto; min-width: 0; }
+            .btn-salva-unico { white-space: nowrap; }
+            h1, p.h-corpus, p.h-montaggio, p.h-sotto, .tipo-schermo { -webkit-hyphens: none; hyphens: none; overflow-wrap: normal; }
+            p.h-corpus, p.h-montaggio { letter-spacing: 0.16em; }
+            p.h-sotto { letter-spacing: 0.1em; }
             h1 { font-size: 23px; }
             table.corpus { font-size: 0.82em; }
         }
         .linguetta { position: absolute; left: calc(100% + 26px); width: 0; height: 0; text-indent: 0; }
         .linguetta::before { content: attr(data-pag); position: absolute; top: 3px; left: 0; min-width: 20px; height: 26px; padding: 0 3px; box-sizing: border-box; background: #fff; color: #000; border: 1px solid #000; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; line-height: 24px; text-align: center; border-radius: 2px; letter-spacing: 0; }
-        @media print { body { padding: 0; margin: 0; font-size: 12pt; max-width: 100%; } .export-footer, .modal-overlay, .barra-documenti, .logo-export, .linguetta { display: none !important; } }
+        @media print { body { padding: 0; margin: 0; font-size: 12pt; max-width: 100%; } .export-footer, .modal-overlay, .barra-documenti, .logo-export, .linguetta, .tipo-schermo { display: none !important; } }
     </style>
 </head>
 <body>
-    <div class="logo-export" aria-hidden="true"><svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 56.76 34.50" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg></div>
     <div class="barra-documenti" id="barra-documenti">
         <button class="tab-doc" data-doc="fonti" onclick="mostraDocumento('fonti')">Fonti</button>
         <button class="tab-doc" data-doc="sequenza" onclick="mostraDocumento('sequenza')">Montaggio</button>
         <button class="tab-doc attivo" data-doc="testo" onclick="mostraDocumento('testo')">Testo ricomposto</button>
     </div>
     <div id="testo-esportato">
-        <h1>${titoloHtml}</h1>
+        <h1>${titoloHtml}</h1><div class="tipo-schermo">Ricomposizione</div>
         ${autoreHtml ? '<div class="author">' + autoreHtml + '</div>' : ''}
         ${paragrafiHtml}
     </div>
@@ -5678,7 +5692,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             titoloBase = d.titolo;
             autoreBase = d.sottotitolo || '';
             const box = document.getElementById('testo-esportato');
-            box.innerHTML = '<h1>' + d.titoloHtml + '</h1>' + (d.sottotitoloHtml ? '<div class="author">' + d.sottotitoloHtml + '</div>' : '') + d.html;
+            box.innerHTML = '<h1>' + d.titoloHtml + '</h1>' + (chiave === 'testo' ? '<div class="tipo-schermo">Ricomposizione</div>' : '') + (d.sottotitoloHtml ? '<div class="author">' + d.sottotitoloHtml + '</div>' : '') + d.html;
             const vecchie = document.getElementById('endnotes-container');
             if (vecchie) vecchie.remove();
             if (chiave === 'testo' && NOTE_HTML) {
@@ -5870,7 +5884,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             y = PH - 48;
             scriviSpaziatoCentrato('TESTOGRAFIA', FONT.h, 8, 1.0, NERO);
-            disegnaLogo(PW / 2, PH - 43, 16);
 
             // ---- prima pagina del testo: titolo e, sotto, il tipo di documento ----
             nuovaPagina();
@@ -5941,7 +5954,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         y += 2.5;
                     });
                 }
-                disegnaLogo(PW / 2, PH - 62, 14);
                 nuovaPagina();
             }
 
@@ -6136,7 +6148,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const node = document.getElementById("testo-esportato");
             const clone = node.cloneNode(true);
             clone.querySelectorAll("p").forEach(p => p.removeAttribute("style"));
-            clone.querySelectorAll('.num-par, .linguetta').forEach(d => d.remove());
+            clone.querySelectorAll('.num-par, .linguetta, .tipo-schermo').forEach(d => d.remove());
             if (document.body.classList.contains('senza-marche')) clone.querySelectorAll('.marca-f').forEach(s => s.remove());
             // Word legge meglio gli stili scritti sugli elementi: corpus in tabella, sigle piccole, testo continuo
             clone.querySelectorAll('table.corpus').forEach(t => { t.setAttribute('width', '100%'); t.setAttribute('style', 'width:100%; border-collapse:collapse; font-size:10.5pt'); });
@@ -6231,7 +6243,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const autoreDiv = autoreBase ? '<div class="author">' + escXml(autoreBase) + '</div>\\n' : "";
             const testoXhtml = '<?xml version="1.0" encoding="UTF-8"?>\\n<!DOCTYPE html>\\n<html xmlns="http://www.w3.org/1999/xhtml">\\n<head><title>' + escXml(titoloBase) + '</title>\\n<style>' + epubCss + ' ' + STILE_COPERTINA.split('pt').join('px') + '</style>\\n</head>\\n<body>\\n<h1>' + escXml(titoloBase) + '</h1>\\n<p class="tipo-doc">' + escXml(TIPI_DOC[docCorrente] || '') + '</p>\\n' + autoreDiv + htmlParagrafi + endnotesXhtml + '\\n</body>\\n</html>';
             zip.file("OEBPS/testo.xhtml", testoXhtml);
-            zip.file("OEBPS/copertina.xhtml", '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + escXml(titoloBase) + '</title><style>body { font-family: Georgia, "EB Garamond", serif; margin: 5%; } ' + STILE_COPERTINA.split('pt').join('px') + '</style></head><body>' + htmlCopertina(true) + '</body></html>');
+            zip.file("OEBPS/copertina.xhtml", '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + escXml(titoloBase) + '</title><style>body { font-family: Georgia, "EB Garamond", serif; margin: 5%; } ' + STILE_COPERTINA.split('pt').join('px') + '</style></head><body>' + htmlCopertina(false) + '</body></html>');
             zip.file("META-INF/testografia-montaggio.json", MONTAGGIO_TESTO);
             const content = await zip.generateAsync({ type: "blob" });
             const url = URL.createObjectURL(content);

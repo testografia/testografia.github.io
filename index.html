@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 440 (30 novembre 2026)
+    TESTOGRAFIA — versione 441 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -527,6 +527,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .cp-nav .v-registra.cp-rec { width: 44px !important; height: 44px !important; border: none !important; border-radius: 50%; background: #A8352C; color: #fff; font-family: var(--font-ui); font-size: 10px; font-weight: bold; letter-spacing: 0.08em; display: flex; align-items: center; justify-content: center; }
         #voce .cp-nav .v-registra.cp-rec.in-corso { animation: rcPulsa 1.4s ease-in-out infinite; }
         #voce .cp-nav .v-registra.cp-rec span { display: none; }
+        /* v441: pagine da girare; testo piu' piccolo; solo REC e Salva */
+        #voce #cp-gobbo { display: none !important; }
+        #v-copione .v-barra { height: 28px !important; }
+        #v-copione .v-testo { padding: 0 20px 55vh !important; font-size: 1em !important; line-height: 1.5 !important; overflow-y: hidden !important; }
+        #v-copione .v-testo-intero .ed-parte { margin-bottom: 0.7em; }
+        #v-copione .v-testo-intero .ed-parte + .ed-parte::before { margin-bottom: 0.7em; }
+        #voce #cp-pagina { font-family: var(--font-ui); font-size: 9px; color: #999; text-align: right; padding-right: 8px; }
+        #voce .cp-piede { padding: 4px 12px 6px !important; gap: 4px !important; }
+        #voce .cp-nav { justify-content: center !important; gap: 22px; min-height: 34px !important; }
+        #voce .cp-nav .v-registra.cp-rec { width: 34px !important; height: 34px !important; font-size: 8.5px !important; }
+        #voce .cp-nav .cp-salva { flex: 0 0 auto; width: auto; padding: 5px 16px !important; font-size: 9px !important; }
+        #voce .cp-play { width: 24px !important; height: 24px !important; flex: 0 0 24px !important; }
+        #voce .cp-ora { font-size: 8.5px !important; min-width: 58px; text-align: right; }
         #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
@@ -1350,7 +1363,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 440]</div>
+    <div id="version-label">[VERSIONE 441]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1452,10 +1465,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
         </div>
         <div class="v-schermo" id="v-copione">
-            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit" id="v-conta"></div><div class="v-conta"></div></div>
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit" id="v-conta"></div><div class="v-conta" id="cp-pagina"></div></div>
             <div class="v-striscia" id="v-striscia-copione"></div>
             <div class="v-etichetta" id="v-etichetta"></div>
-            <div class="v-testo" id="v-testo" onclick="gobboTocco()"></div>
+            <div class="v-testo" id="v-testo" onclick="paginaTocco(event)"></div>
             <div class="cp-gobbo" id="cp-gobbo"><button onclick="gobboVelocita(-2)" aria-label="Piu' lento">&minus;</button><span id="cp-gobbo-stato"></span><button onclick="gobboVelocita(2)" aria-label="Piu' veloce">+</button></div>
             <div class="cp-piede">
                 <div class="cp-salvata" id="v-tempo"></div>
@@ -1465,13 +1478,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <span class="cp-ora" id="cp-ora">0:00</span>
                 </div>
                 <div class="cp-azioni" id="v-dopo">
-                    <button class="cp-azione" id="cp-cancella" onclick="cpCancella()">Cancella</button>
-                    <button class="cp-azione" id="cp-riprendi" onclick="cpRiprendi()">Continua</button>
-                    <button class="cp-azione cp-salva" onclick="cpSalva()">Salva</button>
+                    <button class="cp-azione" id="cp-cancella" onclick="cpCancella()" style="display:none">Cancella</button>
+                    <button class="cp-azione" id="cp-riprendi" onclick="cpRiprendi()" style="display:none">Continua</button>
                 </div>
                 <div class="cp-nav">
                     <button class="v-freccia" onclick="voceSposta(-1)">&#8249; parte precedente</button>
                     <button class="v-registra cp-rec" id="v-registra" onclick="voceRegistra()" aria-label="Registra">REC</button>
+                    <button class="cp-azione cp-salva" id="cp-salva" onclick="cpSalva()">Salva</button>
                     <button class="v-freccia" onclick="voceSposta(1)">parte seguente &#8250;</button>
                 </div>
             </div>
@@ -7076,6 +7089,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             document.getElementById('v-dopo').classList.toggle('visibile', ha);
             document.getElementById('cp-player').classList.toggle('visibile', ha);
             document.getElementById('v-registra').style.display = '';
+            document.getElementById('cp-salva').style.display = ha ? '' : 'none';
+            setTimeout(paginaIndica, 0);
             document.getElementById('v-tempo').textContent = '';
             if (ha) { if (cp.durata[k] == null) cpDurata(k).then(() => { if (voce.k === k) { cp.pos = cp.durata[k]; cpAggiornaPlayer(); } }); else cpAggiornaPlayer(); }
             document.querySelectorAll('#v-copione .v-freccia').forEach(b => { b.style.visibility = 'hidden'; });
@@ -7674,12 +7689,30 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             gobbo.raf = requestAnimationFrame(gobboPasso);
         }
         function gobboAvvia(daCapo) {
+            gobbo.attivo = false; return;   // v441: il testo non scorre da solo; chi legge gira la pagina
             gobbo.attivo = true; gobbo.pausa = false; gobbo.ultimo = 0; gobbo.resto = 0;
             const el = document.getElementById('v-testo'); if (daCapo !== false) el.scrollTop = 0;
             setTimeout(() => { if (gobbo.attivo) gobbo.raf = requestAnimationFrame(gobboPasso); }, 1500);   // un attimo per cominciare
             gobboDisegna();
         }
         function gobboFerma() { gobbo.attivo = false; cancelAnimationFrame(gobbo.raf); gobboDisegna(); }
+        // v441: le pagine. Un tocco nella parte bassa del testo gira la pagina, un tocco in alto torna indietro
+        function paginaTocco(e) {
+            const el = document.getElementById('v-testo'), r = el.getBoundingClientRect();
+            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
+            const indietro = (e.clientY - r.top) < r.height * 0.3;
+            el.scrollTo({ top: Math.max(0, el.scrollTop + (indietro ? -passo : passo)), behavior: 'smooth' });
+            setTimeout(paginaIndica, 350);
+        }
+        document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('v-testo'); if (el) el.addEventListener('scroll', () => paginaIndica(), { passive: true }); });
+        setTimeout(() => { const el = document.getElementById('v-testo'); if (el && !el._pag) { el._pag = 1; el.addEventListener('scroll', () => paginaIndica(), { passive: true }); } }, 0);
+        function paginaIndica() {
+            const el = document.getElementById('v-testo'), out = document.getElementById('cp-pagina'); if (!el || !out) return;
+            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(1, el.clientHeight - lh * 1.2);
+            const alto = el.scrollHeight - el.clientHeight * 0.55;
+            const tot = Math.max(1, Math.ceil(alto / passo)), ora = Math.min(tot, Math.floor((el.scrollTop + 2) / passo) + 1);
+            out.textContent = tot > 1 ? ora + ' / ' + tot : '';
+        }
         function gobboTocco() {
             if (!gobbo.attivo) return;
             gobbo.pausa = !gobbo.pausa; gobbo.ultimo = 0;

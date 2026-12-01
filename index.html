@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 422 (30 novembre 2026)
+    TESTOGRAFIA — versione 423 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -235,6 +235,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #aggiungi-frasi-tel { display: none; }
         body.telefono #testi-container { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
         body.telefono.aggiunta-in-corso #testi-container { -webkit-user-select: text; user-select: text; }
+        body.telefono #testi-container *, body.telefono #testi-container p.testo-originale { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }
+        body.telefono.aggiunta-in-corso #testi-container *, body.telefono.aggiunta-in-corso #testi-container p.testo-originale { -webkit-user-select: text !important; user-select: text !important; }
         body.telefono #testi-container p.testo-originale { cursor: pointer; }
         ::highlight(frasi-scelte) { background-color: rgba(0, 0, 0, 0.13); }
         body.telefono.frasi-scelte:not(.montaggio-aperto) #aggiungi-frasi-tel { display: flex; align-items: center; justify-content: center; position: fixed; left: 0; right: 0; bottom: 0; height: 74px; z-index: 850; border: none; border-radius: 14px 14px 0 0; background: #000; color: #fff; font-family: var(--font-ui); font-size: 13px; font-weight: bold; letter-spacing: 0.12em; text-transform: uppercase; }
@@ -253,7 +255,50 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         body.telefono.voce-montaggio #vm-indietro { display: inline-flex; align-items: center; justify-content: center; border: none; background: none; font-size: 26px; width: 44px; height: 44px; color: #000; margin-right: 4px; }
         body.telefono.voce-montaggio .vm-guida { display: block; margin-top: 18px !important; }
         body.telefono.voce-montaggio #vm-barra { display: flex; flex-direction: column; position: fixed; left: 0; right: 0; bottom: 0; z-index: 850; background: #fff; border-top: 1px solid #ddd; border-radius: 14px 14px 0 0; box-shadow: 0 -6px 20px rgba(0,0,0,0.08); padding: 10px 14px 16px; font-family: var(--font-ui); }
-        body.telefono.voce-montaggio #testi-container, body.telefono.voce-montaggio #panel-left { padding-bottom: 190px !important; }
+        body.telefono.voce-montaggio #testi-container, body.telefono.voce-montaggio #panel-left { padding-bottom: 130px !important; }
+        /* v423: nel leggio si raccoglie; la striscia porta alla Raccolta, dove si da' voce alle parti */
+        body.telefono.voce-montaggio #vm-barra { padding: 8px 12px 12px; gap: 8px; }
+        #vm-raccogli { align-self: center; border: none; border-radius: 22px; background: #000; color: #fff; font-family: var(--font-ui); font-size: 12px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; padding: 11px 22px; white-space: nowrap; }
+        #vm-raccolta { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; letter-spacing: 0.06em; color: #444; padding: 8px 4px; cursor: pointer; }
+        #vm-raccolta b { color: #000; letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; }
+        #vm-raccolta .vm-freccia { font-size: 20px; line-height: 1; color: #000; }
+        #vm-raccolta.vuota { color: #888; cursor: default; }
+        #vm-raccolta.vuota .vm-freccia { display: none; }
+        #vm-raccolta.nuovo { animation: vmNuovo 0.9s ease-out; }
+        @keyframes vmNuovo { 0% { background: #e8e8e8; } 100% { background: transparent; } }
+        #voce .v-motto { font-family: var(--font-testo); font-style: italic; font-size: 1.05em; color: #444; margin: -24px 0 30px; }
+        #voce .rc-titolo { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; }
+        #rc-lista { flex: 1 1 auto; overflow-y: auto; padding: 4px 16px 16px; background: #f4f2ee; }
+        .rc-scheda { background: #fff; border-radius: 10px; padding: 12px 16px 10px; margin: 10px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 2px solid transparent; }
+        .rc-scheda.rc-S { background: #fafafa; }
+        .rc-scheda.rc-I { border-left: 4px solid #000; }
+        .rc-scheda.in-ascolto { border-color: #000; }
+        .rc-scheda.registra { border-color: #C8201E; }
+        .rc-fonte { font-size: 10px; letter-spacing: 0.08em; color: #666; margin-bottom: 6px; text-transform: none; }
+        .rc-scheda.rc-I .rc-fonte, .rc-scheda.rc-S .rc-fonte { text-transform: uppercase; letter-spacing: 0.16em; color: #000; font-size: 9.5px; }
+        .rc-testo { font-family: var(--font-testo); font-size: 1.12em; line-height: 1.45; text-align: justify; -webkit-hyphens: auto; hyphens: auto; color: #111; }
+        .rc-testo p { margin: 0 0 0.4em; }
+        .rc-scheda.rc-S .rc-testo { text-align: center; color: #444; font-size: 1em; }
+        .rc-avoce { font-style: italic; color: #555; text-align: left !important; }
+        .rc-comandi { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+        .rc-rec { display: inline-flex; align-items: center; gap: 7px; border: none; border-radius: 18px; background: #C8201E; color: #fff; font-family: var(--font-ui); font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 14px; white-space: nowrap; }
+        .rc-rec i { width: 9px; height: 9px; border-radius: 50%; background: #fff; display: inline-block; }
+        .rc-rec.in-corso { animation: rcPulsa 1.4s ease-in-out infinite; }
+        .rc-rec.in-corso i { border-radius: 2px; }
+        .rc-rec:disabled { opacity: 0.3; }
+        @keyframes rcPulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,32,30,0.35); } 50% { box-shadow: 0 0 0 9px rgba(200,32,30,0); } }
+        .rc-link { border: none; background: none; font-family: var(--font-ui); font-size: 12px; color: #000; text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; white-space: nowrap; }
+        .rc-ok { margin-right: auto; font-size: 10px; letter-spacing: 0.08em; color: #C8201E; text-transform: uppercase; white-space: nowrap; }
+        #rc-barra { flex: 0 0 auto; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #ddd; padding: 6px 8px 10px; background: #fff; }
+        .rc-tasto { display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: none; color: #000; font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 6px; min-width: 84px; white-space: nowrap; }
+        .rc-tasto i { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; box-sizing: border-box; }
+        .rc-tasto i.rc-pallino { border-color: #C8201E; position: relative; }
+        .rc-tasto i.rc-pallino::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #C8201E; }
+        .rc-tasto.in-corso i.rc-pallino { background: #C8201E; animation: rcPulsa 1.4s ease-in-out infinite; }
+        .rc-tasto.in-corso i.rc-pallino::after { background: #fff; border-radius: 2px; width: 10px; height: 10px; }
+        .rc-tasto.in-corso i.rc-play { background: #000; color: #fff; }
+        .rc-tasto:disabled { opacity: 0.25; }
+        .rc-tasto:focus, .rc-tasto:focus-visible, .rc-rec:focus, .rc-link:focus, #vm-raccogli:focus { outline: none !important; }
         #vm-barra .v-striscia { display: flex; gap: 3px; height: 14px; padding: 0; margin-bottom: 4px; }
         #vm-barra .v-striscia:empty { display: none; }
         #vm-barra .seg { flex: 1 1 0; min-width: 6px; max-width: 60px; background: #000; border-radius: 2px; position: relative; }
@@ -1103,21 +1148,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 422]</div>
+    <div id="version-label">[VERSIONE 423]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
     <button id="btn-fluttuante" onclick="eseguiAzioneFluttuante()">Aggiungi al Montaggio</button>
     <button id="aggiungi-frasi-tel" onclick="aggiungiFrasiTelefono()">+ Aggiungi al montaggio</button>
     <div id="vm-barra">
-        <div class="v-striscia" id="vm-striscia"></div>
-        <div id="vm-stato"></div>
-        <div id="vm-segmento"><button onclick="vmAscoltaSegmento()">&#9654;&#xFE0E; ascolta</button><button onclick="vmRifaiSegmento()">rifai</button><button onclick="vmEliminaSegmento()">elimina</button></div>
-        <div id="vm-comandi">
-            <button class="vm-lato" id="vm-intervieni" onclick="vmIntervieni()"><span class="vm-icona">&#10022;</span>Intervieni</button>
-            <button id="vm-registra" onclick="vmCita()" aria-label="Leggi ad alta voce le frasi scelte"><span></span></button>
-            <button class="vm-lato" id="vm-ascolta" onclick="vmAscoltaTutto()"><span class="vm-icona">&#9654;&#xFE0E;</span>Ascolta</button>
-        </div>
+        <button id="vm-raccogli" onclick="vmRaccogli()" style="display:none">+ Raccogli</button>
+        <div id="vm-raccolta" onclick="vmApriRaccolta()"><span id="vm-raccolta-txt"></span><span class="vm-freccia">&#8250;</span></div>
     </div>
 
     <!-- telefono: un riquadro alla volta; le linguette in basso passano dal Leggio al Montaggio -->
@@ -1180,6 +1219,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="v-schermo" id="v-elenco">
             <div class="v-logo" id="v-logo"></div>
             <div class="v-marchio">TESTOGRAFIA</div>
+            <div class="v-motto">Dai voce al testo</div>
             <button class="v-apri" onclick="vmLeggio()">Leggio</button>
             <label class="v-apri v-apri-chiaro" for="v-file">+ Nuova Testografia</label>
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
@@ -1197,7 +1237,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div id="v-corpus"></div>
             </div>
             <div class="v-piede">
-                <button class="v-btn v-btn-nero" id="v-btn-monta" onclick="voceVai('leggio')"><span class="v-pallino"></span>Leggi e monta</button>
+                <button class="v-btn v-btn-nero" id="v-btn-monta" onclick="voceVai('leggio')">Leggio</button>
+                <button class="v-btn" id="v-btn-raccolta" onclick="voceVai('raccolta')">Raccolta · dai voce</button>
                 <button class="v-btn" id="v-btn-copione" onclick="voceVai('copione', 0)">Leggi ad alta voce</button>
                 <button class="v-btn" id="v-btn-ascolta" onclick="voceVai('ascolto')">&#9654;&#xFE0E; Ascolta</button>
             </div>
@@ -1215,6 +1256,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <div class="v-dopo" id="v-dopo"><button onclick="voceAscoltaParte()">&#9654;&#xFE0E; ascolta</button><button onclick="voceRegistra()">rifai</button></div>
                 </div>
                 <button class="v-freccia" onclick="voceSposta(1)" aria-label="Parte seguente">&#8250;</button>
+            </div>
+        </div>
+        <div class="v-schermo" id="v-raccolta">
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="rc-titolo">Raccolta</div><div class="v-conta" id="rc-conta"></div></div>
+            <div id="rc-lista"></div>
+            <div id="rc-barra">
+                <button class="rc-tasto" id="rc-interventi" onclick="rcIntervento()"><i class="rc-pallino"></i><span>I tuoi interventi</span></button>
+                <button class="rc-tasto" id="rc-leggio" onclick="history.back()"><i class="rc-libro">&#8592;</i><span>Leggio</span></button>
+                <button class="rc-tasto" id="rc-tutto" onclick="rcAscoltaTutto()"><i class="rc-play">&#9654;&#xFE0E;</i><span>Ascolta tutto</span></button>
             </div>
         </div>
         <div class="v-schermo" id="v-ascolto">
@@ -2436,7 +2486,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 container.innerHTML = `
                     <div class="empty-desk">
                         <div class="empty-desk-text">leggi<br>scrivi<br><span class="usa-testo">usa il testo</span></div>
-                        <div class="guida-telefono"><p><b>+ Nuovo Testo</b> per caricare un testo, <b>Archivio</b> per riaprirlo</p><p class="vm-guida">tocca le frasi, poi leggile ad alta voce</p><p class="guida-montaggio">IL TUO MONTAGGIO<svg viewBox="0 0 12 22" width="9" height="16" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="1" x2="6" y2="20"/><polyline points="2 16 6 20.5 10 16"/></svg></p></div>
+                        <div class="guida-telefono"><p><b>+ Nuovo Testo</b> per caricare un testo, <b>Archivio</b> per riaprirlo</p><p class="vm-guida">tocca le frasi che ti interessano e raccoglile</p><p class="guida-montaggio">IL TUO MONTAGGIO<svg viewBox="0 0 12 22" width="9" height="16" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="1" x2="6" y2="20"/><polyline points="2 16 6 20.5 10 16"/></svg></p></div>
                     </div>
                 `;
                 return;
@@ -6725,7 +6775,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi), m.id); }
                 const reg = await voceRegistrazioni(parti);
                 const n = Object.keys(reg).length;
-                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' + (m.tipo === 'voce' ? 'composta sul telefono, leggendo ad alta voce · ' : 'composta sul PC · ') + (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte letta' : ' parti lette') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + ' parti lette su ' + parti.length))) + '</div></div>');
+                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' + (m.tipo === 'voce' ? 'composta sul telefono · ' : 'composta sul PC · ') + (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + ' parti lette su ' + parti.length))) + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
             lista.innerHTML = '<div class="v-lista-h">Le tue testografie</div>' + righe.map(r => r.html).join('');
@@ -6759,8 +6809,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (voce.tipo === 'voce') vt.innerHTML = '<input class="v-titolo-campo" id="v-titolo-campo" value="' + voceEsc(voce.titolo).replace(/"/g, '&quot;') + '" placeholder="Titolo" onchange="vmRinomina(this.value)">';
             else vt.textContent = voce.titolo;
             document.getElementById('v-btn-monta').style.display = voce.tipo === 'voce' ? '' : 'none';
+            document.getElementById('v-btn-raccolta').style.display = voce.tipo === 'voce' && (voce.segmenti || []).length ? '' : 'none';
             document.getElementById('v-btn-copione').className = 'v-btn' + (voce.tipo === 'voce' ? '' : ' v-btn-nero');
-            document.getElementById('v-btn-copione').innerHTML = voce.tipo === 'voce' ? 'Copione: apertura, parti, chiusura' : '<span class="v-pallino"></span>Leggi ad alta voce';
+            document.getElementById('v-btn-copione').innerHTML = '<span class="v-pallino"></span>Leggi ad alta voce';
+            document.getElementById('v-btn-copione').style.display = voce.tipo === 'voce' ? 'none' : '';
             const autori = voceAutori(voce.pezzi || []);
             document.getElementById('v-da').textContent = autori.length ? 'ricomposizione da ' + voceElenca(autori) : (voce.tipo === 'voce' ? 'testografia a voce: tocca «Leggi e monta» per cominciare' : 'ricomposizione');
             voceStriscia(document.getElementById('v-striscia-scheda'), voce.parti, { reg: voce.reg });
@@ -6792,7 +6844,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function voceFermaTutto() {
             if (voce.registratore && voce.registratore.state === 'recording') { voce.annullaRegistrazione = true; voce.registratore.stop(); }
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
-            voce.inAscolto = false;
+            voce.inAscolto = false; if (typeof rc !== 'undefined') { rc.ascolto = false; rc.kAscolto = -1; }
             clearInterval(voce.cronometro);
             if (voce.flusso) { voce.flusso.getTracks().forEach(t => t.stop()); voce.flusso = null; }
             const pl = document.getElementById('v-play'); if (pl) pl.classList.remove('in-corso');
@@ -6811,6 +6863,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             else if (schermo === 'scheda') voceDisegnaScheda();
             else if (schermo === 'copione') voceDisegnaCopione();
             else if (schermo === 'ascolto') voceDisegnaAscolto(true);
+            else if (schermo === 'raccolta') { rc.k = -1; rcDisegna(); }
         }
         // ogni schermata e' un passo della cronologia: il tasto Indietro del telefono torna alla precedente
         function voceVai(schermo, k, id) {
@@ -6960,33 +7013,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             });
             document.body.classList.remove('voce-montaggio');
         }
-        function vmDisegnaBarra() {
-            if (!document.body.classList.contains('voce-montaggio')) return;
-            const segs = voce.segmenti || [];
-            let nF = 0, nI = 0;
-            document.getElementById('vm-striscia').innerHTML = segs.map((g, i) => '<i class="seg ' + g.tipo + (i === vm.sel ? ' corrente' : '') + '" onclick="vmScegliSegmento(' + i + ')"></i>').join('');
-            const inCorso = !!(voce.registratore && voce.registratore.state === 'recording');
-            const st = document.getElementById('vm-stato');
-            const scelte = (typeof contaFrasiScelte === 'function' && sceltaFrasi) ? contaFrasiScelte() : 0;
-            if (inCorso) st.innerHTML = '<b id="vm-tempo">0:00</b> · ' + (vm.tipo === 'I' ? 'parla: il tuo intervento' : 'leggi ad alta voce' + (vm.rifai ? ' di nuovo' : ' le frasi grigie')) + ' · tocca per fermare';
-            else if (vm.sel >= 0 && segs[vm.sel]) {
-                const g = segs[vm.sel];
-                segs.slice(0, vm.sel + 1).forEach(x => { if (x.tipo === 'F') nF++; else nI++; });
-                if (g.tipo === 'F') { const f = fonteDi(g.fr), pg = descrizionePagina(g.fr); st.innerHTML = '<b>F' + nF + '</b> · ' + voceEsc([f.autore ? nomeCognome(f.autore) : '', f.titolo, pg].filter(Boolean).join(' · ')); }
-                else st.innerHTML = '<b>Intervento ' + nI + '</b> · a voce' + (g.durata ? ' · ' + durataTesto(g.durata) : '');
-            }
-            else if (scelte) st.innerHTML = '<b>' + scelte + (scelte === 1 ? ' frase scelta' : ' frasi scelte') + '</b> · premi il cerchio e leggile';
-            else if (!testoInLettura) st.textContent = 'apri un testo: + Nuovo Testo o Archivio';
-            else st.textContent = 'tocca le frasi da leggere ad alta voce';
-            document.getElementById('vm-segmento').classList.toggle('visibile', !inCorso && vm.sel >= 0 && !!segs[vm.sel]);
-            const reg = document.getElementById('vm-registra');
-            reg.classList.toggle('in-corso', inCorso && vm.tipo === 'F');
-            reg.disabled = !(inCorso ? vm.tipo === 'F' : scelte > 0);
-            const iv = document.getElementById('vm-intervieni');
-            iv.classList.toggle('in-corso', inCorso && vm.tipo === 'I');
-            iv.disabled = inCorso && vm.tipo !== 'I';
-            document.getElementById('vm-ascolta').disabled = inCorso || !segs.length;
-        }
         // le frasi scelte diventano un frammento: testo, fonte, pagina, come sul PC
         function vmCatturaScelta() {
             const r = rangeScelta(); if (!r) return null;
@@ -7002,8 +7028,22 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             try { window.getSelection().removeAllRanges(); } catch (e) {}
             document.body.classList.remove('aggiunta-in-corso');
             const b = document.getElementById('btn-fluttuante'); if (b) b.style.display = 'none';
-            if (fr) { fr.id = Date.now(); fr.testo = pulisciTesto(fr.testo); }
+            if (fr) { fr.id = Date.now(); const t = testoDelleFrasiScelte(); fr.testo = t || pulisciTesto(fr.testo); }
             return fr;
+        }
+        // il testo delle frasi scelte, paragrafo per paragrafo: senza i segnapagina che stanno in mezzo
+        function testoDelleFrasiScelte() {
+            if (!sceltaFrasi) return '';
+            const lista = paragrafiLeggio(), per = [];
+            let f = sceltaFrasi.a, giri = 0;
+            while (f && giri++ < 5000) {
+                const fr = frasiDi(f.p)[f.i];
+                let u = per[per.length - 1];
+                if (!u || u.p !== f.p) { u = { p: f.p, da: fr[0], a: fr[1] }; per.push(u); } else u.a = fr[1];
+                if (stessaFrase(f, sceltaFrasi.b)) break;
+                f = fraseDopo(f, lista);
+            }
+            return per.map(u => nodiTestoDi(u.p).testo.slice(u.da, u.a).replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
         }
         async function vmAvviaRegistrazione(tipo, alTermine) {
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
@@ -7076,6 +7116,136 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             vmDisegnaBarra();
         }
         function vmAscoltaTutto() { if ((voce.segmenti || []).length) voceVai('ascolto'); }
+        // ======== v423: due momenti, come le due meta' dello schermo del PC ========
+        // Leggio: leggo e raccolgo (solo gli occhi, niente microfono). Raccolta: vedo le parti raccolte e do loro voce, una per una.
+        const ROSSO = '#C8201E';
+        function vmDisegnaBarra() {
+            if (!document.body.classList.contains('voce-montaggio')) return;
+            const segs = voce.segmenti || [];
+            const scelte = (typeof contaFrasiScelte === 'function' && sceltaFrasi) ? contaFrasiScelte() : 0;
+            const b = document.getElementById('vm-raccogli');
+            b.style.display = scelte ? '' : 'none';
+            b.textContent = '+ Raccogli · ' + scelte + (scelte === 1 ? ' frase' : ' frasi');
+            const n = segs.length, conVoce = voce.parti.filter((p, k) => p.seg && voce.reg[k]).length;
+            document.getElementById('vm-raccolta-txt').innerHTML = n ? '<b>Raccolta</b> · ' + n + (n === 1 ? ' parte' : ' parti') + (conVoce ? ' · ' + conVoce + ' con la voce' : '') : (testoInLettura ? 'tocca le frasi che ti interessano' : 'apri un testo: + Nuovo Testo o Archivio');
+            document.getElementById('vm-raccolta').classList.toggle('vuota', !n);
+        }
+        async function vmRaccogli() {
+            const fr = vmCatturaScelta();
+            if (!fr) { vmDisegnaBarra(); return; }
+            voce.segmenti = (voce.segmenti || []).concat([{ id: Date.now().toString(36), tipo: 'F', testo: fr.testo, fr: fr }]);
+            annullaSceltaFrasi();
+            voceRicalcolaParti();
+            voce.reg = await voceRegistrazioni(voce.parti);
+            await vmSalva();
+            vmDisegnaBarra();
+            const r = document.getElementById('vm-raccolta'); r.classList.remove('nuovo'); void r.offsetWidth; r.classList.add('nuovo');
+        }
+        function vmApriRaccolta() { if ((voce.segmenti || []).length) voceVai('raccolta'); }
+
+        const rc = { k: -1, ascolto: false, kAscolto: -1 };
+        function rcInCorso() { return !!(voce.registratore && voce.registratore.state === 'recording'); }
+        function rcDisegna(scorri) {
+            const lista = document.getElementById('rc-lista');
+            if (!lista) return;
+            let nF = 0;
+            const inCorso = rcInCorso();
+            lista.innerHTML = voce.parti.map((p, k) => {
+                const reg = voce.reg[k], registro = inCorso && rc.k === k;
+                let fonte, testo;
+                if (p.tipo === 'S') { fonte = k === 0 ? 'Apertura · da dire all\'inizio' : 'Chiusura · le fonti, da dire alla fine'; testo = p.html; }
+                else if (p.tipo === 'I') { fonte = 'Il tuo intervento'; testo = '<p class="rc-avoce">la tua voce' + (p.seg && p.seg.durata ? ' · ' + durataTesto(p.seg.durata) : '') + '</p>'; }
+                else { nF++; fonte = 'F' + nF + ' · ' + voceEsc(p.sotto || ''); testo = p.html; }
+                let comandi;
+                if (registro) comandi = '<button class="rc-rec in-corso" onclick="rcRegistra(' + k + ')"><i></i><span class="rc-tempo">0:00</span> · fermati</button>';
+                else if (reg) comandi = '<span class="rc-ok">con la voce' + (p.seg && p.seg.durata ? ' · ' + durataTesto(p.seg.durata) : '') + '</span><button class="rc-link" onclick="rcAscolta(' + k + ')">&#9654;&#xFE0E; ascolta</button><button class="rc-link" onclick="rcRegistra(' + k + ')">rifai</button>' + (p.seg ? '<button class="rc-link" onclick="rcElimina(' + k + ')">elimina</button>' : '');
+                else comandi = '<button class="rc-rec" onclick="rcRegistra(' + k + ')"' + (inCorso ? ' disabled' : '') + '><i></i>Dai voce</button>' + (p.seg ? '<button class="rc-link" onclick="rcElimina(' + k + ')">elimina</button>' : '');
+                return '<div class="rc-scheda rc-' + p.tipo + (reg ? ' con-voce' : '') + (rc.ascolto && rc.kAscolto === k ? ' in-ascolto' : '') + (registro ? ' registra' : '') + '" id="rc-' + k + '"><div class="rc-fonte">' + fonte + '</div><div class="rc-testo">' + testo + '</div><div class="rc-comandi">' + comandi + '</div></div>';
+            }).join('');
+            const n = (voce.segmenti || []).length, conVoce = voce.parti.filter((p, k) => voce.reg[k]).length;
+            document.getElementById('rc-conta').textContent = n + (n === 1 ? ' parte' : ' parti');
+            const iv = document.getElementById('rc-interventi');
+            iv.classList.toggle('in-corso', inCorso && rc.k === -2);
+            iv.disabled = inCorso && rc.k !== -2;
+            iv.querySelector('span').textContent = inCorso && rc.k === -2 ? 'fermati' : 'I tuoi interventi';
+            const at = document.getElementById('rc-tutto');
+            at.disabled = inCorso || !conVoce;
+            at.querySelector('span').textContent = rc.ascolto ? 'pausa' : 'Ascolta tutto';
+            at.classList.toggle('in-corso', rc.ascolto);
+            document.getElementById('rc-leggio').disabled = inCorso;
+            if (scorri !== undefined && scorri >= 0) { const el = document.getElementById('rc-' + scorri); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        }
+        async function rcAvvia(k, alTermine) {
+            rcFermaAscolto();
+            try { if (!voce.flusso) voce.flusso = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+            catch (e) { mostraAvviso('Per dare voce al testo serve il permesso di usare il microfono.'); return; }
+            const pezzi = [], rec = new MediaRecorder(voce.flusso), t0 = Date.now();
+            voce.registratore = rec; voce.annullaRegistrazione = false; rc.k = k;
+            rec.ondataavailable = ev => { if (ev.data && ev.data.size) pezzi.push(ev.data); };
+            rec.onstop = async () => {
+                clearInterval(voce.cronometro); voce.registratore = null;
+                if (!voce.annullaRegistrazione && pezzi.length) await alTermine(new Blob(pezzi, { type: rec.mimeType || 'audio/webm' }), (Date.now() - t0) / 1000);
+                rc.k = -1;
+                if (voce.schermo === 'raccolta') rcDisegna();
+            };
+            rec.start();
+            rcDisegna();
+            clearInterval(voce.cronometro);
+            voce.cronometro = setInterval(() => { const el = document.querySelector('#rc-lista .rc-tempo'); if (el) el.textContent = durataTesto(Math.floor((Date.now() - t0) / 1000)); }, 250);
+        }
+        async function rcRegistra(k) {
+            if (rcInCorso()) { if (rc.k === k) voce.registratore.stop(); return; }
+            const p = voce.parti[k]; if (!p) return;
+            const id = p.seg ? p.seg.id : null;
+            await rcAvvia(k, async (blob, dur) => {
+                const q = id ? voce.parti.find(x => x.seg && x.seg.id === id) : voce.parti[k];
+                if (!q) return;
+                try { await db.storage.from('file').upload(q.chiave, blob); } catch (e) {}
+                if (q.seg) q.seg.durata = dur;
+                voceRicalcolaParti(); voce.reg = await voceRegistrazioni(voce.parti); await vmSalva();
+            });
+        }
+        async function rcIntervento() {
+            if (rcInCorso()) { if (rc.k === -2) voce.registratore.stop(); return; }
+            await rcAvvia(-2, async (blob, dur) => {
+                await vmAggiungiSegmento({ id: Date.now().toString(36), tipo: 'I', durata: dur }, blob);
+                setTimeout(() => { const el = document.getElementById('rc-' + (voce.parti.length - 2)); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50);
+            });
+        }
+        async function rcElimina(k) {
+            const p = voce.parti[k]; if (!p || !p.seg || rcInCorso()) return;
+            voce.segmenti = voce.segmenti.filter(x => x !== p.seg);
+            try { await db.storage.from('file').remove([p.chiave]); } catch (e) {}
+            voceRicalcolaParti(); voce.reg = await voceRegistrazioni(voce.parti); await vmSalva();
+            if (!voce.segmenti.length) { history.back(); return; }
+            rcDisegna();
+        }
+        function rcAscolta(k) {
+            const b = voce.reg[k]; if (!b) return;
+            rcFermaAscolto();
+            voce.audio = new Audio(URL.createObjectURL(b)); voce.audio.play().catch(() => {});
+        }
+        function rcFermaAscolto() {
+            rc.ascolto = false; rc.kAscolto = -1;
+            if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
+        }
+        // Ascolta tutto: le parti con la voce, in fila; a ogni giuntura il segno sonoro; la scheda in ascolto si illumina
+        function rcAscoltaTutto() {
+            if (rc.ascolto) { rcFermaAscolto(); rcDisegna(); return; }
+            const fatte = voce.parti.map((p, k) => voce.reg[k] ? k : -1).filter(k => k >= 0);
+            if (!fatte.length) return;
+            rcFermaAscolto(); rc.ascolto = true;
+            const suona = i => {
+                if (!rc.ascolto || voce.schermo !== 'raccolta') return;
+                if (i >= fatte.length) { rcFermaAscolto(); rcDisegna(); return; }
+                rc.kAscolto = fatte[i]; rcDisegna(fatte[i]);
+                const a = new Audio(URL.createObjectURL(voce.reg[fatte[i]]));
+                voce.audio = a;
+                a.onended = async () => { if (!rc.ascolto) return; if (i + 1 < fatte.length) await voceGiuntura(); suona(i + 1); };
+                a.play().catch(() => { rcFermaAscolto(); rcDisegna(); });
+            };
+            suona(0);
+        }
         function voceInizia() { if (document.body.classList.contains('telefono') && voce.schermo === 'elenco') voceMostra('elenco'); }
         window.addEventListener('popstate', e => {
             if (ignoraPopstate) { ignoraPopstate = false; return; }

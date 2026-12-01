@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 426 (30 novembre 2026)
+    TESTOGRAFIA — versione 428 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -276,7 +276,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .rc-scheda.rc-S { background: #fafafa; }
         .rc-scheda.rc-I { border-left: 4px solid #000; }
         .rc-scheda.in-ascolto { border-color: #000; }
-        .rc-scheda.registra { border-color: #C8201E; }
+        .rc-scheda.registra { border-color: #A8352C; }
         .rc-fonte { font-size: 10px; letter-spacing: 0.08em; color: #666; margin-bottom: 6px; text-transform: none; }
         .rc-scheda.rc-I .rc-fonte, .rc-scheda.rc-S .rc-fonte { text-transform: uppercase; letter-spacing: 0.16em; color: #000; font-size: 9.5px; }
         .rc-testo { font-family: var(--font-testo); font-size: 1.12em; line-height: 1.45; text-align: justify; -webkit-hyphens: auto; hyphens: auto; color: #111; }
@@ -284,20 +284,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .rc-scheda.rc-S .rc-testo { text-align: center; color: #444; font-size: 1em; }
         .rc-avoce { font-style: italic; color: #555; text-align: left !important; }
         .rc-comandi { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
-        .rc-rec { display: inline-flex; align-items: center; gap: 7px; border: none; border-radius: 18px; background: #C8201E; color: #fff; font-family: var(--font-ui); font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 14px; white-space: nowrap; }
+        .rc-rec { display: inline-flex; align-items: center; gap: 7px; border: none; border-radius: 18px; background: #A8352C; color: #fff; font-family: var(--font-ui); font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 14px; white-space: nowrap; }
         .rc-rec i { width: 9px; height: 9px; border-radius: 50%; background: #fff; display: inline-block; }
         .rc-rec.in-corso { animation: rcPulsa 1.4s ease-in-out infinite; }
         .rc-rec.in-corso i { border-radius: 2px; }
         .rc-rec:disabled { opacity: 0.3; }
-        @keyframes rcPulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,32,30,0.35); } 50% { box-shadow: 0 0 0 9px rgba(200,32,30,0); } }
+        @keyframes rcPulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,53,44,0.35); } 50% { box-shadow: 0 0 0 9px rgba(168,53,44,0); } }
         .rc-link { border: none; background: none; font-family: var(--font-ui); font-size: 12px; color: #000; text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; white-space: nowrap; }
-        .rc-ok { margin-right: auto; font-size: 10px; letter-spacing: 0.08em; color: #C8201E; text-transform: uppercase; white-space: nowrap; }
+        .rc-ok { margin-right: auto; font-size: 10px; letter-spacing: 0.08em; color: #A8352C; text-transform: uppercase; white-space: nowrap; }
         #rc-barra { flex: 0 0 auto; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #ddd; padding: 6px 8px 10px; background: #fff; }
         .rc-tasto { display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: none; color: #000; font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 6px; min-width: 84px; white-space: nowrap; }
         .rc-tasto i { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; box-sizing: border-box; }
-        .rc-tasto i.rc-pallino { border-color: #C8201E; position: relative; }
-        .rc-tasto i.rc-pallino::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #C8201E; }
-        .rc-tasto.in-corso i.rc-pallino { background: #C8201E; animation: rcPulsa 1.4s ease-in-out infinite; }
+        .rc-tasto i.rc-pallino { border-color: #A8352C; position: relative; }
+        .rc-tasto i.rc-pallino::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #A8352C; }
+        .rc-tasto.in-corso i.rc-pallino { background: #A8352C; animation: rcPulsa 1.4s ease-in-out infinite; }
         .rc-tasto.in-corso i.rc-pallino::after { background: #fff; border-radius: 2px; width: 10px; height: 10px; }
         .rc-tasto.in-corso i.rc-play { background: #000; color: #fff; }
         .rc-tasto:disabled { opacity: 0.25; }
@@ -365,13 +365,67 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .ed-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin: 34px 0 10px; }
         #voce .ed-piede { flex: 0 0 auto; display: flex; justify-content: center; gap: 22px; padding: 8px 12px 12px; border-top: 1px solid #eee; }
         #voce .ed-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #000; background: #fff; color: #000; border-radius: 16px; padding: 7px 14px; font-family: var(--font-ui); font-size: 10px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
-        #voce .ed-btn.ed-voce { background: #C8201E; border-color: #C8201E; color: #fff; }
+        #voce .ed-btn.ed-voce { background: #A8352C; border-color: #A8352C; color: #fff; }
         #voce .ed-btn.ed-voce i { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
         #voce .ed-btn:focus, #voce .ed-btn:focus-visible { outline: none; }
         #voce #v-copione .v-striscia, #voce #v-ascolto .v-striscia { display: none !important; }
-        #voce .v-registra:not(.v-play) { border-color: #C8201E; }
-        #voce .v-registra:not(.v-play) span { background: #C8201E; }
+        #voce .v-registra:not(.v-play) { border-color: #A8352C; }
+        #voce .v-registra:not(.v-play) span { background: #A8352C; }
         #voce .v-registra.in-corso:not(.v-play) { animation: rcPulsa 1.4s ease-in-out infinite; }
+        /* v427: la prima schermata da' spazio all'elenco; edizione e copione danno spazio al testo */
+        #v-elenco { padding: 16px 18px 24px !important; align-items: stretch !important; }
+        #voce .v-testata { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 14px; }
+        #voce .v-testata .v-logo { width: 120px; height: 48px; margin: 0 -22px; }
+        #voce .v-testata-txt { text-align: left; }
+        #voce .v-testata .v-marchio { margin: 0; font-size: 10px; letter-spacing: 0.3em; }
+        #voce .v-testata .v-motto { margin: 2px 0 0; font-size: 0.9em; color: #A8352C; }
+        #voce .v-apri { align-self: center; max-width: 210px; padding: 8px 10px; font-size: 10px; background: #A8352C; border-color: #A8352C; }
+        #voce .v-cerca { align-self: center; width: 100%; max-width: 360px; box-sizing: border-box; margin-top: 14px; border: none; border-bottom: 1px solid #ccc; padding: 6px 2px; font-family: var(--font-ui); font-size: 13px; outline: none; background: transparent; }
+        #v-lista { max-width: none !important; }
+        #v-lista:not(:empty) { margin-top: 18px !important; }
+        #voce #v-lista .v-lista-h { color: #A8352C; text-align: left; margin-bottom: 6px; }
+        #voce .v-voce { padding: 12px 2px; }
+        #voce .v-voce-tit { font-size: 1.3em; }
+        #voce .v-voce-stato { color: #A8352C; }
+        #v-scheda .v-barra, #v-copione .v-barra { height: 38px; }
+        #voce .v-indietro { font-size: 20px; width: 40px; height: 38px; }
+        #voce .ed-corpo { padding: 0 20px 24px; }
+        #voce .ed-tit { font-size: 1.45em; margin-top: 0; }
+        #voce .ed-da { margin: 4px 0 18px; font-size: 0.85em; }
+        #voce .ed-piede { padding: 6px 10px 8px; gap: 16px; }
+        #voce .ed-btn { padding: 5px 12px; font-size: 9px; border-radius: 14px; }
+        #voce .ed-btn.ed-voce i { width: 6px; height: 6px; }
+        #voce .v-etichetta { padding: 4px 18px 2px; font-size: 10px; color: #777; }
+        #voce .v-etichetta b { display: inline !important; margin: 0 !important; font-size: 9.5px; color: #A8352C; }
+        #voce .v-testo { font-size: 1.12em; line-height: 1.5; padding: 6px 20px 14px; }
+        #voce .cp-piede { flex: 0 0 auto; border-top: 1px solid #eee; padding: 6px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        #voce .cp-salvata { font-size: 10px; letter-spacing: 0.06em; color: #777; min-height: 13px; }
+        #voce .cp-salvata b, #voce .cp-salvata.ok { color: #A8352C; }
+        #voce .cp-player { display: none; width: 100%; max-width: 380px; align-items: center; gap: 10px; }
+        #voce .cp-player.visibile { display: flex; }
+        #voce .cp-play { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; border: 1.5px solid #000; background: #fff; color: #000; font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0; }
+        #voce .cp-barra { flex: 1 1 auto; accent-color: #A8352C; height: 4px; }
+        #voce .cp-ora { font-size: 10px; color: #555; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #voce .cp-azioni { display: none; gap: 12px; width: 100%; max-width: 380px; }
+        #voce .cp-azioni.visibile { display: flex; }
+        #voce .cp-azione { flex: 1 1 0; border: 1px solid #000; background: #fff; color: #000; border-radius: 16px; padding: 8px 6px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.06em; white-space: nowrap; }
+        #voce .cp-azione#cp-riprendi { border-color: #A8352C; color: #fff; background: #A8352C; }
+        #voce .cp-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 400px; min-height: 40px; }
+        #voce .cp-nav .v-freccia { width: auto; height: auto; font-size: 10px; letter-spacing: 0.04em; color: #333; padding: 8px 4px; font-family: var(--font-ui); white-space: nowrap; }
+        #voce .cp-nav .v-freccia:disabled { color: #ccc; }
+        #voce .cp-nav .v-registra { width: 38px; height: 38px; border-width: 2px; }
+        #voce .cp-nav .v-registra span { width: 15px; height: 15px; }
+        #voce .cp-nav .v-registra.in-corso span { width: 12px; height: 12px; }
+        #voce button:focus, #voce button:focus-visible, #voce .cp-barra:focus { outline: none !important; }
+        /* v428: esportare la lettura */
+        #voce .esp { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.35); align-items: center; justify-content: center; z-index: 5; }
+        #voce .esp.aperto { display: flex; }
+        #voce .esp-box { background: #fff; border-radius: 12px; padding: 18px 18px 12px; width: 82%; max-width: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 9px; text-align: center; }
+        #voce .esp-tit { font-family: var(--font-testo); font-size: 1.25em; }
+        #voce .esp-info { font-size: 10.5px; color: #666; line-height: 1.4; margin-bottom: 4px; word-break: break-word; }
+        #voce .esp-btn { border: 1px solid #000; background: #fff; color: #000; border-radius: 16px; padding: 9px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+        #voce .esp-btn.esp-rosso { background: #A8352C; border-color: #A8352C; color: #fff; }
+        #voce .esp-chiudi { border: none; background: none; font-family: var(--font-ui); font-size: 11px; color: #555; text-decoration: underline; padding: 6px; }
         #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
@@ -1195,7 +1249,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 426]</div>
+    <div id="version-label">[VERSIONE 428]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1264,10 +1318,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- telefono: il luogo dell'ascolto e della voce. Il testo ricomposto sul PC arriva come testografia e qui si legge ad alta voce -->
     <div id="voce">
         <div class="v-schermo" id="v-elenco">
-            <div class="v-logo" id="v-logo"></div>
-            <div class="v-marchio">TESTOGRAFIA</div>
-            <div class="v-motto">Dai voce al testo</div>
+            <div class="v-testata">
+                <div class="v-logo" id="v-logo"></div>
+                <div class="v-testata-txt"><div class="v-marchio">TESTOGRAFIA</div><div class="v-motto">Dai voce al testo</div></div>
+            </div>
             <label class="v-apri" for="v-file">+ Nuova Testografia</label>
+            <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <div id="v-lista"></div>
         </div>
@@ -1281,8 +1337,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div id="v-corpus"></div>
             </div>
             <div class="ed-piede">
-                <button class="ed-btn ed-voce" id="v-btn-copione" onclick="voceVai('copione', 0)"><i></i>Leggi ad alta voce</button>
+                <button class="ed-btn ed-voce" id="v-btn-copione" onclick="voceVai('copione', 0)"><i></i>La tua voce</button>
                 <button class="ed-btn" id="v-btn-ascolta" onclick="voceVai('ascolto')">&#9654;&#xFE0E; Ascolta</button>
+                <button class="ed-btn" id="v-btn-esporta" onclick="voceEsportaAudio()">&#8595; Esporta</button>
+            </div>
+            <div class="esp" id="v-esporta" onclick="if (event.target === this) espChiudi()">
+                <div class="esp-box">
+                    <div class="esp-tit">La lettura è pronta</div>
+                    <div class="esp-info" id="esp-info"></div>
+                    <button class="esp-btn esp-rosso" id="esp-condividi" onclick="espCondividi()">Condividi</button>
+                    <button class="esp-btn" onclick="espSalva()">Salva nel telefono</button>
+                    <button class="esp-chiudi" onclick="espChiudi()">chiudi</button>
+                </div>
             </div>
         </div>
         <div class="v-schermo" id="v-copione">
@@ -1290,14 +1356,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="v-striscia" id="v-striscia-copione"></div>
             <div class="v-etichetta" id="v-etichetta"></div>
             <div class="v-testo" id="v-testo"></div>
-            <div class="v-comandi">
-                <button class="v-freccia" onclick="voceSposta(-1)" aria-label="Parte precedente">&#8249;</button>
-                <div class="v-centro">
-                    <button class="v-registra" id="v-registra" onclick="voceRegistra()" aria-label="Registra"><span></span></button>
-                    <div class="v-tempo" id="v-tempo"></div>
-                    <div class="v-dopo" id="v-dopo"><button onclick="voceAscoltaParte()">&#9654;&#xFE0E; ascolta</button><button onclick="voceRegistra()">rifai</button></div>
+            <div class="cp-piede">
+                <div class="cp-salvata" id="v-tempo"></div>
+                <div class="cp-player" id="cp-player">
+                    <button class="cp-play" id="cp-play" onclick="cpPlay()" aria-label="Ascolta">&#9654;&#xFE0E;</button>
+                    <input type="range" class="cp-barra" id="cp-barra" min="0" max="1" step="0.1" value="0" oninput="cpSposta(this.value)">
+                    <span class="cp-ora" id="cp-ora">0:00</span>
                 </div>
-                <button class="v-freccia" onclick="voceSposta(1)" aria-label="Parte seguente">&#8250;</button>
+                <div class="cp-azioni" id="v-dopo">
+                    <button class="cp-azione" onclick="cpRifai()">Rifai tutto</button>
+                    <button class="cp-azione" id="cp-riprendi" onclick="cpRiprendi()">Continua</button>
+                </div>
+                <div class="cp-nav">
+                    <button class="v-freccia" onclick="voceSposta(-1)">&#8249; parte precedente</button>
+                    <button class="v-registra" id="v-registra" onclick="voceRegistra()" aria-label="Registra"><span></span></button>
+                    <button class="v-freccia" onclick="voceSposta(1)">parte seguente &#8250;</button>
+                </div>
             </div>
         </div>
         <div class="v-schermo" id="v-raccolta">
@@ -6820,7 +6894,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' +  (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + ' parti lette su ' + parti.length))) + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
-            lista.innerHTML = '<div class="v-lista-h">La tua biblioteca</div>' + righe.map(r => r.html).join('');
+            lista.innerHTML = '<div class="v-lista-h">Ricomposizioni</div>' + righe.map(r => r.html).join('');
+            document.getElementById('v-cerca').style.display = righe.length > 5 ? '' : 'none';
+            voceFiltra(document.getElementById('v-cerca').value);
+        }
+        function voceFiltra(q) {
+            q = (q || '').trim().toLowerCase();
+            document.querySelectorAll('#v-lista .v-voce').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
         }
         async function voceApriFile(input) {
             const prima = currentMontaggioId;
@@ -6866,6 +6946,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const n = Object.keys(voce.reg).length;
             const ba = document.getElementById('v-btn-ascolta');
             ba.style.display = n ? '' : 'none';
+            document.getElementById('v-btn-esporta').style.display = n ? '' : 'none';
             document.getElementById('v-stato-voce').textContent = n ? (n === voce.parti.length ? 'letta ad alta voce' : 'voce: ' + n + ' parti su ' + voce.parti.length) : '';
             document.getElementById('ed-corpo').scrollTop = 0;
         }
@@ -6874,14 +6955,18 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (!p) return;
             document.getElementById('v-conta').textContent = (k + 1) + ' / ' + voce.parti.length;
             voceStriscia(document.getElementById('v-striscia-copione'), voce.parti, { reg: voce.reg, corrente: k, clic: 'voceSalta' });
-            document.getElementById('v-etichetta').innerHTML = '<b>' + voceEsc(p.etichetta.toUpperCase()) + '</b>' + voceEsc(p.sotto || '');
+            document.getElementById('v-etichetta').innerHTML = '<b>' + voceEsc(p.etichetta.toUpperCase()) + '</b> · ' + voceEsc(p.tipo === 'I' ? 'intervento di chi ha ricomposto' : (p.sotto || ''));
             const t = document.getElementById('v-testo');
             t.className = 'v-testo' + (p.tipo === 'I' ? ' interv' : '') + (p.tipo === 'S' ? ' sigla' : '');
             t.innerHTML = p.html; t.scrollTop = 0;
             const inCorso = !!(voce.registratore && voce.registratore.state === 'recording');
             document.getElementById('v-registra').classList.toggle('in-corso', inCorso);
-            document.getElementById('v-dopo').classList.toggle('visibile', !inCorso && !!voce.reg[k]);
-            if (!inCorso) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'registrata' : 'tocca per registrare';
+            const ha = !inCorso && !!voce.reg[k];
+            document.getElementById('v-dopo').classList.toggle('visibile', ha);
+            document.getElementById('cp-player').classList.toggle('visibile', ha);
+            document.getElementById('v-registra').style.display = ha ? 'none' : '';
+            if (!inCorso && !document.getElementById('v-tempo').classList.contains('ok')) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'lettura salvata' : 'tocca il cerchio e leggi';
+            if (ha) { if (cp.durata[k] == null) cpDurata(k).then(() => { if (voce.k === k) { cp.pos = cp.durata[k]; cpAggiornaPlayer(); } }); else cpAggiornaPlayer(); }
             const fr = document.querySelectorAll('#v-copione .v-freccia');
             fr[0].disabled = k === 0; fr[1].disabled = k >= voce.parti.length - 1;
         }
@@ -6925,12 +7010,17 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function voceSalta(k) {
             if (voce.registratore && voce.registratore.state === 'recording') return;
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
+            cpFermaRiproduzione();
             voce.k = Math.max(0, Math.min(k, voce.parti.length - 1));
+            cp.pos = cp.durata[voce.k] || 0;
             history.replaceState({ voce: 'copione', k: voce.k, id: String(voce.id) }, '');
             voceDisegnaCopione();
         }
-        async function voceRegistra() {
+        async function voceRegistra(daAzione) {
             if (voce.registratore && voce.registratore.state === 'recording') { voce.registratore.stop(); return; }
+            if (!daAzione) cp.riprendiDa = null;
+            if (!daAzione && voce.reg[voce.k]) return;   // la parte ha gia' la sua lettura: si rifa' o si riprende con i pulsanti
+            cpFermaRiproduzione();
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
             try {
                 if (!voce.flusso) voce.flusso = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -6943,21 +7033,26 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 clearInterval(voce.cronometro);
                 voce.registratore = null;
                 if (!voce.annullaRegistrazione && pezzi.length) {
-                    const blob = new Blob(pezzi, { type: rec.mimeType || 'audio/webm' });
-                    voce.reg[k] = blob;
+                    let blob = new Blob(pezzi, { type: rec.mimeType || 'audio/webm' });
+                    if (cp.riprendiDa != null && voce.reg[k]) { try { blob = await cpUnisci(voce.reg[k], cp.riprendiDa, blob); } catch (e) { console.warn(e); } }
+                    cp.riprendiDa = null;
+                    voce.reg[k] = blob; delete cp.durata[k];
+                    if (voce.audio && voce.audio._k === k) voce.audio = null;
                     try { await db.storage.from('file').upload(voceChiave(k), blob); } catch (e) {}
+                    voceProteggiSpazio();
                     if (voce.parti[k] && voce.parti[k].seg) { voce.parti[k].seg.durata = (Date.now() - t0) / 1000; vmSalva(); }
                 }
-                if (voce.schermo === 'copione') voceDisegnaCopione();
+                if (voce.schermo === 'copione') { await cpDurata(k); cp.pos = cp.durata[k] || 0; voceDisegnaCopione(); voceSalvataMostra(); }
             };
             rec.start();
             const t0 = Date.now();
             const tempo = document.getElementById('v-tempo');
             clearInterval(voce.cronometro);
             voce.cronometro = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); tempo.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 250);
-            tempo.textContent = '0:00';
+            tempo.textContent = cp.riprendiDa != null ? 'riprendo da ' + durataTesto(Math.floor(cp.riprendiDa)) + '…' : '0:00';
             voceDisegnaCopione();
         }
+        function voceSalvataMostra() { const t = document.getElementById('v-tempo'); t.innerHTML = '<b>&#10003; lettura salvata</b>'; t.classList.add('ok'); setTimeout(() => t.classList.remove('ok'), 2500); }
         function voceAscoltaParte() {
             const b = voce.reg[voce.k]; if (!b) return;
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} }
@@ -7162,7 +7257,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function vmAscoltaTutto() { if ((voce.segmenti || []).length) voceVai('ascolto'); }
         // ======== v423: due momenti, come le due meta' dello schermo del PC ========
         // Leggio: leggo e raccolgo (solo gli occhi, niente microfono). Raccolta: vedo le parti raccolte e do loro voce, una per una.
-        const ROSSO = '#C8201E';
+        const ROSSO = '#A8352C';
         function vmDisegnaBarra() {
             if (!document.body.classList.contains('voce-montaggio')) return;
             const segs = voce.segmenti || [];
@@ -7327,6 +7422,116 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 await voceApriFile({ files: [file], value: '' });
             } catch (e) { console.warn(e); mostraAvviso('Non riesco ad aprire la testografia condivisa.'); }
         }
+        // ======== v427: la lettura di una parte si salva da sola; si riascolta, si rifa' tutta o si riprende da un punto ========
+        const cp = { durata: {}, pos: 0, inRiproduzione: false, riprendiDa: null };
+        async function cpDecodifica(blob) {
+            voce.ctx = voce.ctx || new (window.AudioContext || window.webkitAudioContext)();
+            return await voce.ctx.decodeAudioData(await blob.arrayBuffer());
+        }
+        async function cpDurata(k) {
+            if (cp.durata[k] != null) return cp.durata[k];
+            try { const b = await cpDecodifica(voce.reg[k]); cp.durata[k] = b.duration; } catch (e) { cp.durata[k] = 0; }
+            return cp.durata[k];
+        }
+        // dalla registrazione buona (fino al punto scelto) e dal seguito nuovo, un'unica registrazione (WAV mono, 24 kHz)
+        async function cpUnisci(vecchia, fino, nuova) {
+            const a = await cpDecodifica(vecchia), b = await cpDecodifica(nuova);
+            const sr = a.sampleRate, na = Math.min(a.length, Math.floor(fino * sr));
+            const misto = (buf, n) => { const out = new Float32Array(n); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) out[i] += d[i] / buf.numberOfChannels; } return out; };
+            const da = misto(a, na), db_ = misto(b, b.length);
+            const tutto = new Float32Array(da.length + db_.length); tutto.set(da, 0); tutto.set(db_, da.length);
+            return cpWav(tutto, sr, 24000);
+        }
+        function cpWav(campioni, srDa, srA) {
+            const passo = srDa / srA, n = Math.floor(campioni.length / passo);
+            const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+            const scrivi = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+            scrivi(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); scrivi(8, 'WAVE'); scrivi(12, 'fmt ');
+            v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, srA, true); v.setUint32(28, srA * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+            scrivi(36, 'data'); v.setUint32(40, n * 2, true);
+            for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, campioni[Math.floor(i * passo)])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+            return new Blob([buf], { type: 'audio/wav' });
+        }
+        function cpFermaRiproduzione() {
+            if (voce.audio) { try { voce.audio.pause(); } catch (e) {} }
+            cp.inRiproduzione = false;
+            const b = document.getElementById('cp-play'); if (b) b.innerHTML = '&#9654;&#xFE0E;';
+        }
+        function cpAggiornaPlayer() {
+            const d = cp.durata[voce.k] || 0;
+            const r = document.getElementById('cp-barra'); if (!r) return;
+            r.max = d || 1; r.value = Math.min(cp.pos, d || 1);
+            document.getElementById('cp-ora').textContent = durataTesto(Math.floor(cp.pos)) + ' / ' + durataTesto(Math.round(d));
+            const fine = !d || cp.pos >= d - 0.3;
+            document.getElementById('cp-riprendi').textContent = fine ? 'Continua' : 'Riprendi da ' + durataTesto(Math.floor(cp.pos));
+        }
+        function cpPlay() {
+            const b = voce.reg[voce.k]; if (!b) return;
+            if (cp.inRiproduzione) { cpFermaRiproduzione(); return; }
+            if (!voce.audio || voce.audio._k !== voce.k) { voce.audio = new Audio(URL.createObjectURL(b)); voce.audio._k = voce.k; }
+            const a = voce.audio;
+            const d = cp.durata[voce.k] || 0;
+            if (cp.pos >= d - 0.3) cp.pos = 0;
+            try { a.currentTime = cp.pos; } catch (e) {}
+            a.ontimeupdate = () => { cp.pos = a.currentTime; cpAggiornaPlayer(); };
+            a.onended = () => { cp.pos = cp.durata[voce.k] || a.currentTime; cpFermaRiproduzione(); cpAggiornaPlayer(); };
+            a.play().then(() => { cp.inRiproduzione = true; document.getElementById('cp-play').innerHTML = '&#10074;&#10074;'; }).catch(() => {});
+        }
+        function cpSposta(v) {
+            cp.pos = Number(v);
+            if (voce.audio && voce.audio._k === voce.k) { try { voce.audio.currentTime = cp.pos; } catch (e) {} }
+            cpAggiornaPlayer();
+        }
+        // riprendere da un punto: si tiene la lettura fino a li', e si registra il seguito
+        function cpRiprendi() {
+            cpFermaRiproduzione();
+            const d = cp.durata[voce.k] || 0;
+            cp.riprendiDa = Math.min(cp.pos, d);
+            voceRegistra(true);
+        }
+        function cpRifai() { cpFermaRiproduzione(); cp.riprendiDa = null; voceRegistra(true); }
+        // ======== v428: esportare la lettura. Tutte le parti lette, in ordine, con il segno a ogni giuntura: un unico file audio ========
+        const esp = { blob: null, nome: '' };
+        async function voceEsportaAudio() {
+            const fatte = voce.parti.map((p, k) => voce.reg[k] ? k : -1).filter(k => k >= 0);
+            if (!fatte.length) return;
+            const btn = document.getElementById('v-btn-esporta'); btn.disabled = true; btn.textContent = 'preparo…';
+            try {
+                const SR = 22050, pezzi = [];
+                const silenzio = sec => new Float32Array(Math.floor(SR * sec));
+                const giuntura = () => { const n = Math.floor(SR * 0.05), d = new Float32Array(n); let prec = 0; for (let i = 0; i < n; i++) { const x = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); d[i] = (x - prec) * 0.45; prec = x; } return d; };
+                pezzi.push(silenzio(0.4));
+                for (let i = 0; i < fatte.length; i++) {
+                    const buf = await cpDecodifica(voce.reg[fatte[i]]);
+                    const passo = buf.sampleRate / SR, n = Math.floor(buf.length / passo), out = new Float32Array(n);
+                    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let j = 0; j < n; j++) out[j] += d[Math.floor(j * passo)] / buf.numberOfChannels; }
+                    pezzi.push(out);
+                    if (i + 1 < fatte.length) { pezzi.push(silenzio(0.25)); pezzi.push(giuntura()); pezzi.push(silenzio(0.55)); }
+                }
+                pezzi.push(silenzio(0.6));
+                const tot = pezzi.reduce((a, p) => a + p.length, 0), tutto = new Float32Array(tot);
+                let o = 0; pezzi.forEach(p => { tutto.set(p, o); o += p.length; });
+                esp.blob = cpWav(tutto, SR, SR);
+                esp.nome = (voce.titolo || 'testografia').replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' - lettura.wav';
+                const sec = tot / SR;
+                document.getElementById('esp-info').textContent = durataTesto(Math.round(sec)) + ' · ' + fatte.length + (fatte.length === 1 ? ' parte' : ' parti') + (fatte.length < voce.parti.length ? ' su ' + voce.parti.length + ' (le parti non lette restano fuori)' : '') + ' · ' + (esp.blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
+                const puoCondividere = !!(navigator.canShare && navigator.canShare({ files: [new File([esp.blob], esp.nome, { type: 'audio/wav' })] }));
+                document.getElementById('esp-condividi').style.display = puoCondividere ? '' : 'none';
+                document.getElementById('v-esporta').classList.add('aperto');
+            } catch (e) { console.warn(e); mostraAvviso('Non riesco a preparare il file audio.'); }
+            btn.disabled = false; btn.innerHTML = '&#8595; Esporta';
+        }
+        async function espCondividi() {
+            try { await navigator.share({ files: [new File([esp.blob], esp.nome, { type: 'audio/wav' })], title: voce.titolo }); } catch (e) {}
+        }
+        function espSalva() {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(esp.blob); a.download = esp.nome;
+            document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+            document.getElementById('esp-info').textContent = 'Salvato nella cartella Download: ' + esp.nome;
+        }
+        function espChiudi() { document.getElementById('v-esporta').classList.remove('aperto'); }
+        // lo spazio di Testografia nel browser: da non cancellare quando manca memoria
+        function voceProteggiSpazio() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
         function voceInizia() { if (document.body.classList.contains('telefono') && voce.schermo === 'elenco') { voceMostra('elenco'); apriCondivisa(); } }
         window.addEventListener('popstate', e => {
             if (ignoraPopstate) { ignoraPopstate = false; return; }

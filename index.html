@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 429 (30 novembre 2026)
+    TESTOGRAFIA — versione 431 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -426,6 +426,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .esp-btn { border: 1px solid #000; background: #fff; color: #000; border-radius: 16px; padding: 9px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
         #voce .esp-btn.esp-rosso { background: #A8352C; border-color: #A8352C; color: #fff; }
         #voce .esp-chiudi { border: none; background: none; font-family: var(--font-ui); font-size: 11px; color: #555; text-decoration: underline; padding: 6px; }
+        /* v430: la prima schermata: pulsante piccolo, l'elenco numerato con l'incipit di ogni ricomposizione */
+        #voce .v-apri { max-width: 140px !important; padding: 5px 8px !important; font-size: 9px !important; border-radius: 6px; background: #000 !important; border-color: #000 !important; }
+        #v-lista:not(:empty) { margin-top: 30px !important; }
+        #voce #v-lista .v-lista-h { color: #000 !important; text-align: center !important; margin-bottom: 10px; }
+        #voce .v-voce { display: flex; gap: 12px; align-items: flex-start; padding: 12px 10px !important; border: none !important; border-radius: 6px; }
+        #voce .v-voce:nth-of-type(even) { background: #f4f2ee; }
+        #voce .v-voce .v-voce-stato, #voce .v-voce .v-voce-da { display: none !important; }
+        #voce .v-voce-num { flex: 0 0 auto; font-family: var(--font-ui); font-size: 11px; font-weight: bold; min-width: 18px; text-align: right; padding-top: 2px; color: #000; }
+        #voce .v-voce-corpo { flex: 1 1 auto; min-width: 0; }
+        #voce .v-voce-tit { font-family: var(--font-ui) !important; font-size: 10px !important; letter-spacing: 0.1em; text-transform: uppercase; color: #333; margin-bottom: 3px; }
+        #voce .v-voce-incipit { font-family: var(--font-testo); font-size: 1.05em; line-height: 1.4; color: #111; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+        #voce .v-motto.v-motto-elenco { align-self: center; text-align: center; margin: 30px 0 0; font-size: 1.05em; color: #A8352C; }
+        #v-lista:not(:empty) { margin-top: 12px !important; }
+        #voce .v-voce:nth-of-type(odd) { background: #f4f2ee; }
+        #voce .v-voce:nth-of-type(even) { background: transparent; }
         #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
@@ -1249,7 +1264,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 429]</div>
+    <div id="version-label">[VERSIONE 431]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1320,9 +1335,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="v-schermo" id="v-elenco">
             <div class="v-testata">
                 <div class="v-logo" id="v-logo"></div>
-                <div class="v-testata-txt"><div class="v-marchio">TESTOGRAFIA</div><div class="v-motto">Dai voce al testo</div></div>
+                <div class="v-testata-txt"><div class="v-marchio">TESTOGRAFIA</div></div>
             </div>
-            <label class="v-apri" for="v-file">+ Nuova Testografia</label>
+            <label class="v-apri" for="v-file">+ Testografia</label>
+            <div class="v-motto v-motto-elenco">Dai voce al testo</div>
             <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <div id="v-lista"></div>
@@ -6885,16 +6901,22 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const lista = document.getElementById('v-lista');
             if (!pieni.length) { lista.innerHTML = ''; return; }
             const righe = [];
+            // ogni ricomposizione ha il suo numero, nell'ordine in cui e' arrivata sul telefono
+            const numero = {};
+            pieni.slice().sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')) || (Number(a.id) - Number(b.id))).forEach((m, i) => { numero[m.id] = i + 1; });
             for (const m of pieni) {
                 let pezzi, parti;
                 if (m.tipo === 'voce') { const v = { id: m.id, titolo: m.nome, segmenti: m.segmenti || [] }; parti = vmParti(v); pezzi = v.pezzi; }
                 else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi).filter(p => p.tipo !== 'S'), m.id); }
                 const reg = await voceRegistrazioni(parti);
                 const n = Object.keys(reg).length;
-                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' +  (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + (n === 1 ? ' parte letta su ' : ' parti lette su ') + parti.length))) + '</div></div>');
+                const incipit = (parti.find(p => !/^(Titolo|Sottotitolo)$/.test(p.etichetta)) || {}).html || '';
+                const div = document.createElement('div'); div.innerHTML = incipit;
+                let inizio = div.textContent.replace(/\s+/g, ' ').trim(); inizio = inizio.charAt(0).toLocaleUpperCase('it') + inizio.slice(1);
+                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-num">' + numero[m.id] + '</div><div class="v-voce-corpo"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-incipit">' + voceEsc(inizio) + '</div></div><div class="v-voce-da" hidden>' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' +  (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + (n === 1 ? ' parte letta su ' : ' parti lette su ') + parti.length))) + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
-            lista.innerHTML = '<div class="v-lista-h">Ricomposizioni</div>' + righe.map(r => r.html).join('');
+            lista.innerHTML = righe.map(r => r.html).join('');
             document.getElementById('v-cerca').style.display = righe.length > 5 ? '' : 'none';
             voceFiltra(document.getElementById('v-cerca').value);
         }

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 441 (30 novembre 2026)
+    TESTOGRAFIA — versione 444 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -1363,7 +1363,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 441]</div>
+    <div id="version-label">[VERSIONE 444]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1484,7 +1484,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div class="cp-nav">
                     <button class="v-freccia" onclick="voceSposta(-1)">&#8249; parte precedente</button>
                     <button class="v-registra cp-rec" id="v-registra" onclick="voceRegistra()" aria-label="Registra">REC</button>
-                    <button class="cp-azione cp-salva" id="cp-salva" onclick="cpSalva()">Salva</button>
+                    <button class="cp-azione cp-salva" id="cp-salva" onclick="cpSalva()">Fine</button>
                     <button class="v-freccia" onclick="voceSposta(1)">parte seguente &#8250;</button>
                 </div>
             </div>
@@ -7628,7 +7628,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         async function cpSalva() {
             cpFermaRiproduzione();
             if (voce.reg.L) { try { await db.storage.from('file').upload(voceChiave('L'), voce.reg.L); } catch (e) {} voceProteggiSpazio(); }
-            mostraToast('Lettura salvata');
             voceVai('scheda');
         }
         function cpRifai() { cpFermaRiproduzione(); cp.riprendiDa = null; voceRegistra(true); }
@@ -7700,15 +7699,31 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function paginaTocco(e) {
             const el = document.getElementById('v-testo'), r = el.getBoundingClientRect();
             const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
-            const indietro = (e.clientY - r.top) < r.height * 0.3;
-            el.scrollTo({ top: Math.max(0, el.scrollTop + (indietro ? -passo : passo)), behavior: 'smooth' });
-            setTimeout(paginaIndica, 350);
+            if (Date.now() - paginaSfoglio < 500) return;   // il tocco che chiude uno sfoglio non conta
+            paginaGira(1);
         }
+        // v442: un tocco ovunque gira la pagina in avanti; far scorrere il dito verso destra torna indietro (verso sinistra va avanti)
+        let paginaSfoglio = 0, paginaX = null, paginaY = null;
+        function paginaGira(verso) {
+            const el = document.getElementById('v-testo');
+            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
+            el.scrollTo({ top: Math.max(0, el.scrollTop + verso * passo), behavior: 'smooth' });
+        }
+        setTimeout(() => {
+            const el = document.getElementById('v-testo'); if (!el) return;
+            el.addEventListener('touchstart', ev => { const t = ev.touches[0]; paginaX = t.clientX; paginaY = t.clientY; }, { passive: true });
+            el.addEventListener('touchend', ev => {
+                if (paginaX == null) return;
+                const t = ev.changedTouches[0], dx = t.clientX - paginaX, dy = t.clientY - paginaY;
+                paginaX = null;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { paginaSfoglio = Date.now(); paginaGira(dx > 0 ? -1 : 1); }
+            }, { passive: true });
+        }, 0);
         document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('v-testo'); if (el) el.addEventListener('scroll', () => paginaIndica(), { passive: true }); });
         setTimeout(() => { const el = document.getElementById('v-testo'); if (el && !el._pag) { el._pag = 1; el.addEventListener('scroll', () => paginaIndica(), { passive: true }); } }, 0);
         function paginaIndica() {
             const el = document.getElementById('v-testo'), out = document.getElementById('cp-pagina'); if (!el || !out) return;
-            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(1, el.clientHeight - lh * 1.2);
+            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
             const alto = el.scrollHeight - el.clientHeight * 0.55;
             const tot = Math.max(1, Math.ceil(alto / passo)), ora = Math.min(tot, Math.floor((el.scrollTop + 2) / passo) + 1);
             out.textContent = tot > 1 ? ora + ' / ' + tot : '';

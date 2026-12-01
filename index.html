@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 423 (30 novembre 2026)
+    TESTOGRAFIA — versione 424 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -298,6 +298,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .rc-tasto.in-corso i.rc-pallino::after { background: #fff; border-radius: 2px; width: 10px; height: 10px; }
         .rc-tasto.in-corso i.rc-play { background: #000; color: #fff; }
         .rc-tasto:disabled { opacity: 0.25; }
+        /* v424: barre piu' basse, schede in evidenza, il testo da leggere al centro */
+        #v-raccolta .v-barra { height: 40px; }
+        #v-raccolta .v-indietro { font-size: 20px; width: 40px; height: 40px; }
+        #voce .rc-titolo { font-size: 10px; letter-spacing: 0.26em; }
+        #rc-lista { background: #efece6; padding: 2px 10px 12px; }
+        .rc-scheda { padding: 12px 14px 8px; margin: 8px 0; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+        .rc-fonte { font-size: 9px; letter-spacing: 0.06em; color: #888; margin-bottom: 4px; }
+        .rc-testo { font-size: 1.22em; line-height: 1.42; color: #000; }
+        .rc-comandi { justify-content: center; gap: 14px; margin-top: 6px; }
+        .rc-rec { font-size: 8px; padding: 4px 10px; gap: 5px; border-radius: 12px; letter-spacing: 0.1em; }
+        .rc-rec i { width: 6px; height: 6px; }
+        .rc-link { font-size: 10px; padding: 2px; }
+        .rc-ok { margin-right: 0; font-size: 9px; }
+        #rc-barra { padding: 4px 6px 6px; }
+        .rc-tasto { flex: 1 1 0; min-width: 0; font-size: 7.5px; letter-spacing: 0.08em; gap: 2px; padding: 2px; }
+        .rc-tasto i { width: 22px; height: 22px; font-size: 10px; border-width: 1.2px; }
+        .rc-tasto i.rc-pallino::after { width: 9px; height: 9px; }
+        .rc-tasto.in-corso i.rc-pallino::after { width: 7px; height: 7px; }
+        body.telefono.voce-montaggio #vm-barra { padding: 5px 10px 7px; gap: 5px; }
+        #vm-raccolta { padding: 4px; font-size: 10px; }
+        #vm-raccolta b { font-size: 9.5px; }
+        #vm-raccogli { font-size: 10px; padding: 8px 16px; }
+        body.telefono.voce-montaggio #testi-container, body.telefono.voce-montaggio #panel-left { padding-bottom: 90px !important; }
         .rc-tasto:focus, .rc-tasto:focus-visible, .rc-rec:focus, .rc-link:focus, #vm-raccogli:focus { outline: none !important; }
         #vm-barra .v-striscia { display: flex; gap: 3px; height: 14px; padding: 0; margin-bottom: 4px; }
         #vm-barra .v-striscia:empty { display: none; }
@@ -1148,7 +1171,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 423]</div>
+    <div id="version-label">[VERSIONE 424]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1259,12 +1282,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
         </div>
         <div class="v-schermo" id="v-raccolta">
-            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="rc-titolo">Raccolta</div><div class="v-conta" id="rc-conta"></div></div>
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="rc-titolo">Ricomposizione</div><div class="v-conta" id="rc-conta"></div></div>
             <div id="rc-lista"></div>
             <div id="rc-barra">
-                <button class="rc-tasto" id="rc-interventi" onclick="rcIntervento()"><i class="rc-pallino"></i><span>I tuoi interventi</span></button>
+                <button class="rc-tasto" id="rc-interventi" onclick="rcIntervento()"><i class="rc-pallino"></i><span>Interventi</span></button>
                 <button class="rc-tasto" id="rc-leggio" onclick="history.back()"><i class="rc-libro">&#8592;</i><span>Leggio</span></button>
-                <button class="rc-tasto" id="rc-tutto" onclick="rcAscoltaTutto()"><i class="rc-play">&#9654;&#xFE0E;</i><span>Ascolta tutto</span></button>
+                <button class="rc-tasto" id="rc-tutto" onclick="rcAscoltaTutto()"><i class="rc-play">&#9654;&#xFE0E;</i><span>Ascolta</span></button>
             </div>
         </div>
         <div class="v-schermo" id="v-ascolto">
@@ -7127,7 +7150,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             b.style.display = scelte ? '' : 'none';
             b.textContent = '+ Raccogli · ' + scelte + (scelte === 1 ? ' frase' : ' frasi');
             const n = segs.length, conVoce = voce.parti.filter((p, k) => p.seg && voce.reg[k]).length;
-            document.getElementById('vm-raccolta-txt').innerHTML = n ? '<b>Raccolta</b> · ' + n + (n === 1 ? ' parte' : ' parti') + (conVoce ? ' · ' + conVoce + ' con la voce' : '') : (testoInLettura ? 'tocca le frasi che ti interessano' : 'apri un testo: + Nuovo Testo o Archivio');
+            document.getElementById('vm-raccolta-txt').innerHTML = n ? '<b>Ricomposizione</b> · ' + n + (n === 1 ? ' parte' : ' parti') : (testoInLettura ? 'tocca le frasi che ti interessano' : 'apri un testo: + Nuovo Testo o Archivio');
             document.getElementById('vm-raccolta').classList.toggle('vuota', !n);
         }
         async function vmRaccogli() {
@@ -7151,26 +7174,27 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             let nF = 0;
             const inCorso = rcInCorso();
             lista.innerHTML = voce.parti.map((p, k) => {
+                if (p.tipo === 'S') return '';
                 const reg = voce.reg[k], registro = inCorso && rc.k === k;
                 let fonte, testo;
                 if (p.tipo === 'S') { fonte = k === 0 ? 'Apertura · da dire all\'inizio' : 'Chiusura · le fonti, da dire alla fine'; testo = p.html; }
-                else if (p.tipo === 'I') { fonte = 'Il tuo intervento'; testo = '<p class="rc-avoce">la tua voce' + (p.seg && p.seg.durata ? ' · ' + durataTesto(p.seg.durata) : '') + '</p>'; }
+                else if (p.tipo === 'I') { fonte = 'Il tuo intervento'; testo = '<p class="rc-avoce">la tua voce</p>'; }
                 else { nF++; fonte = 'F' + nF + ' · ' + voceEsc(p.sotto || ''); testo = p.html; }
                 let comandi;
-                if (registro) comandi = '<button class="rc-rec in-corso" onclick="rcRegistra(' + k + ')"><i></i><span class="rc-tempo">0:00</span> · fermati</button>';
-                else if (reg) comandi = '<span class="rc-ok">con la voce' + (p.seg && p.seg.durata ? ' · ' + durataTesto(p.seg.durata) : '') + '</span><button class="rc-link" onclick="rcAscolta(' + k + ')">&#9654;&#xFE0E; ascolta</button><button class="rc-link" onclick="rcRegistra(' + k + ')">rifai</button>' + (p.seg ? '<button class="rc-link" onclick="rcElimina(' + k + ')">elimina</button>' : '');
-                else comandi = '<button class="rc-rec" onclick="rcRegistra(' + k + ')"' + (inCorso ? ' disabled' : '') + '><i></i>Dai voce</button>' + (p.seg ? '<button class="rc-link" onclick="rcElimina(' + k + ')">elimina</button>' : '');
+                if (registro) comandi = '<button class="rc-rec in-corso" onclick="rcRegistra(' + k + ')"><i></i><span class="rc-tempo">0:00</span></button>';
+                else if (reg) comandi = '<span class="rc-ok">&#9679; ' + (p.seg && p.seg.durata ? durataTesto(p.seg.durata) : '') + '</span><button class="rc-link" onclick="rcAscolta(' + k + ')">&#9654;&#xFE0E; ascolta</button><button class="rc-link" onclick="rcRegistra(' + k + ')">rifai</button>' + (p.seg ? '<button class="rc-link" onclick="rcElimina(' + k + ')">elimina</button>' : '');
+                else comandi = '<button class="rc-rec" onclick="rcRegistra(' + k + ')"' + (inCorso ? ' disabled' : '') + '><i></i>Voce</button>' + (p.seg ? '<button class="rc-link" onclick="rcElimina(' + k + ')">elimina</button>' : '');
                 return '<div class="rc-scheda rc-' + p.tipo + (reg ? ' con-voce' : '') + (rc.ascolto && rc.kAscolto === k ? ' in-ascolto' : '') + (registro ? ' registra' : '') + '" id="rc-' + k + '"><div class="rc-fonte">' + fonte + '</div><div class="rc-testo">' + testo + '</div><div class="rc-comandi">' + comandi + '</div></div>';
             }).join('');
             const n = (voce.segmenti || []).length, conVoce = voce.parti.filter((p, k) => voce.reg[k]).length;
-            document.getElementById('rc-conta').textContent = n + (n === 1 ? ' parte' : ' parti');
+            document.getElementById('rc-conta').textContent = '';
             const iv = document.getElementById('rc-interventi');
             iv.classList.toggle('in-corso', inCorso && rc.k === -2);
             iv.disabled = inCorso && rc.k !== -2;
-            iv.querySelector('span').textContent = inCorso && rc.k === -2 ? 'fermati' : 'I tuoi interventi';
+            iv.querySelector('span').textContent = inCorso && rc.k === -2 ? 'fermati' : 'Interventi';
             const at = document.getElementById('rc-tutto');
             at.disabled = inCorso || !conVoce;
-            at.querySelector('span').textContent = rc.ascolto ? 'pausa' : 'Ascolta tutto';
+            at.querySelector('span').textContent = rc.ascolto ? 'pausa' : 'Ascolta';
             at.classList.toggle('in-corso', rc.ascolto);
             document.getElementById('rc-leggio').disabled = inCorso;
             if (scorri !== undefined && scorri >= 0) { const el = document.getElementById('rc-' + scorri); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }

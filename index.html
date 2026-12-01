@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 435 (30 novembre 2026)
+    TESTOGRAFIA — versione 436 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -485,6 +485,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .v-scegli-piede { padding: 34px 0 40px !important; }
         #voce .v-scegli { width: 54px !important; height: 54px !important; flex: 0 0 54px !important; }
         #voce .v-scegli svg { width: 26px; height: 26px; }
+        /* v436: piu' spazio al testo; tasti dentro la pagina; il gobbo */
+        #v-scheda .v-barra, #v-copione .v-barra { height: 34px !important; padding: 0 6px; }
+        #voce .v-barra-tit { flex: 1 1 auto; min-width: 0; text-align: center; font-family: var(--font-testo); font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+        #v-copione .v-barra-tit { font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #A8352C; }
+        #voce .v-barra .v-conta { width: 40px; flex: 0 0 40px; }
+        #voce .ed-corpo { padding: 8px 20px 20px !important; }
+        #voce .ed-piede { position: static !important; transform: none !important; left: auto; bottom: auto; border-radius: 0 !important; box-shadow: none !important; border-top: 1px solid #e8e8e8 !important; padding: 5px 10px 6px !important; gap: 34px !important; justify-content: center; width: 100%; box-sizing: border-box; }
+        #voce .ed-tondo i { width: 30px !important; height: 30px !important; font-size: 11px !important; }
+        #voce .ed-tondo.ed-rec i { width: 40px !important; height: 40px !important; font-size: 10px !important; }
+        #voce .ed-tondo { font-size: 7.5px !important; }
+        #voce .v-etichetta { padding: 2px 18px 0 !important; font-size: 10px !important; text-align: left; }
+        #voce .v-testo { padding: 6px 20px 50vh !important; scroll-behavior: auto; }
+        #voce .v-testo.in-gobbo { cursor: pointer; }
+        #voce .cp-gobbo { display: none; align-items: center; justify-content: center; gap: 12px; font-size: 10px; color: #777; padding: 4px 0; border-top: 1px solid #eee; }
+        #voce .cp-gobbo.visibile { display: flex; }
+        #voce .cp-gobbo button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #bbb; background: #fff; font-size: 15px; line-height: 1; color: #000; padding: 0; }
         #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
@@ -1308,7 +1324,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 435]</div>
+    <div id="version-label">[VERSIONE 436]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1387,9 +1403,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="v-scegli-piede"><label class="v-scegli" for="v-file" aria-label="Scegli un testo da leggere ad alta voce"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></label></div>
         </div>
         <div class="v-schermo" id="v-scheda">
-            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-conta" id="v-stato-voce"></div></div>
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit" id="v-tit"></div><div class="v-conta" id="v-stato-voce"></div></div>
             <div class="v-corpo ed-corpo" id="ed-corpo">
-                <div class="ed-tit" id="v-tit"></div>
                 <div class="ed-da" id="v-da"></div>
                 <div class="ed-testo" id="ed-testo"></div>
                 <div class="ed-h">Corpus</div>
@@ -1411,10 +1426,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
         </div>
         <div class="v-schermo" id="v-copione">
-            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-conta" id="v-conta"></div></div>
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit" id="v-conta"></div><div class="v-conta"></div></div>
             <div class="v-striscia" id="v-striscia-copione"></div>
             <div class="v-etichetta" id="v-etichetta"></div>
-            <div class="v-testo" id="v-testo"></div>
+            <div class="v-testo" id="v-testo" onclick="gobboTocco()"></div>
+            <div class="cp-gobbo" id="cp-gobbo"><button onclick="gobboVelocita(-2)" aria-label="Piu' lento">&minus;</button><span id="cp-gobbo-stato"></span><button onclick="gobboVelocita(2)" aria-label="Piu' veloce">+</button></div>
             <div class="cp-piede">
                 <div class="cp-salvata" id="v-tempo"></div>
                 <div class="cp-player" id="cp-player">
@@ -7019,9 +7035,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function voceDisegnaCopione() {
             const k = voce.k, p = voce.parti[k];
             if (!p) return;
-            document.getElementById('v-conta').textContent = (k + 1) + ' / ' + voce.parti.length;
+            document.getElementById('v-conta').textContent = 'Parte ' + (k + 1) + ' di ' + voce.parti.length;
             voceStriscia(document.getElementById('v-striscia-copione'), voce.parti, { reg: voce.reg, corrente: k, clic: 'voceSalta' });
-            document.getElementById('v-etichetta').innerHTML = '<b>' + voceEsc(p.etichetta.toUpperCase()) + '</b> · ' + voceEsc(p.tipo === 'I' ? 'intervento di chi ha ricomposto' : (p.sotto || ''));
+ document.getElementById('v-etichetta').innerHTML = (p.tipo === 'I' ? 'il tuo intervento' : 'frammento da ' + voceEsc(p.sotto || ''));
             const t = document.getElementById('v-testo');
             t.className = 'v-testo' + (p.tipo === 'I' ? ' interv' : '') + (p.tipo === 'S' ? ' sigla' : '');
             t.innerHTML = p.html; t.scrollTop = 0;
@@ -7031,12 +7047,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             document.getElementById('v-dopo').classList.toggle('visibile', ha);
             document.getElementById('cp-player').classList.toggle('visibile', ha);
             document.getElementById('v-registra').style.display = ha ? 'none' : '';
-            if (!inCorso && !document.getElementById('v-tempo').classList.contains('ok')) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'lettura salvata' : 'tocca il cerchio e leggi';
+            if (!inCorso && !document.getElementById('v-tempo').classList.contains('ok')) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'lettura salvata' : 'tocca il cerchio e leggi questa parte; poi passa alla seguente';
             if (ha) { if (cp.durata[k] == null) cpDurata(k).then(() => { if (voce.k === k) { cp.pos = cp.durata[k]; cpAggiornaPlayer(); } }); else cpAggiornaPlayer(); }
             const fr = document.querySelectorAll('#v-copione .v-freccia');
             fr[0].disabled = k === 0; fr[1].disabled = k >= voce.parti.length - 1;
         }
         function voceFermaTutto() {
+            if (typeof gobboFerma === 'function') { gobboFerma(); schermoAcceso(false); }
             if (voce.registratore && voce.registratore.state === 'recording') { voce.annullaRegistrazione = true; voce.registratore.stop(); }
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
             voce.inAscolto = false; if (typeof rc !== 'undefined') { rc.ascolto = false; rc.kAscolto = -1; }
@@ -7098,6 +7115,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             rec.onstop = async () => {
                 clearInterval(voce.cronometro);
                 voce.registratore = null;
+                gobboFerma(); schermoAcceso(false);
                 if (!voce.annullaRegistrazione && pezzi.length) {
                     let blob = new Blob(pezzi, { type: rec.mimeType || 'audio/webm' });
                     if (cp.riprendiDa != null && voce.reg[k]) { try { blob = await cpUnisci(voce.reg[k], cp.riprendiDa, blob); } catch (e) { console.warn(e); } }
@@ -7111,6 +7129,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (voce.schermo === 'copione') { await cpDurata(k); cp.pos = cp.durata[k] || 0; voceDisegnaCopione(); voceSalvataMostra(); }
             };
             rec.start();
+            gobboAvvia(); schermoAcceso(true);
             const t0 = Date.now();
             const tempo = document.getElementById('v-tempo');
             clearInterval(voce.cronometro);
@@ -7598,6 +7617,41 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function espChiudi() { document.getElementById('v-esporta').classList.remove('aperto'); }
         // lo spazio di Testografia nel browser: da non cancellare quando manca memoria
         function voceProteggiSpazio() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
+        // ======== v436: mentre si legge ad alta voce il testo sale da solo, come un gobbo; lo schermo resta acceso ========
+        const gobbo = { attivo: false, pausa: false, ultimo: 0, raf: 0, righe: Number(localStorage.getItem('gobbo_righe')) || 16, resto: 0, blocco: null };
+        function gobboPasso(t) {
+            if (!gobbo.attivo) return;
+            const el = document.getElementById('v-testo');
+            if (gobbo.ultimo && !gobbo.pausa) {
+                const lh = parseFloat(getComputedStyle(el).lineHeight) || 26;
+                gobbo.resto += (t - gobbo.ultimo) / 1000 * lh * gobbo.righe / 60;
+                const intero = Math.floor(gobbo.resto);
+                if (intero > 0) { el.scrollTop += intero; gobbo.resto -= intero; }
+            }
+            gobbo.ultimo = t;
+            gobbo.raf = requestAnimationFrame(gobboPasso);
+        }
+        function gobboAvvia() {
+            gobbo.attivo = true; gobbo.pausa = false; gobbo.ultimo = 0; gobbo.resto = 0;
+            const el = document.getElementById('v-testo'); el.scrollTop = 0;
+            setTimeout(() => { if (gobbo.attivo) gobbo.raf = requestAnimationFrame(gobboPasso); }, 1500);   // un attimo per cominciare
+            gobboDisegna();
+        }
+        function gobboFerma() { gobbo.attivo = false; cancelAnimationFrame(gobbo.raf); gobboDisegna(); }
+        function gobboTocco() { if (!gobbo.attivo) return; gobbo.pausa = !gobbo.pausa; gobbo.ultimo = 0; gobboDisegna(); }
+        function gobboVelocita(d) { gobbo.righe = Math.max(6, Math.min(40, gobbo.righe + d)); try { localStorage.setItem('gobbo_righe', gobbo.righe); } catch (e) {} gobboDisegna(); }
+        function gobboDisegna() {
+            const g = document.getElementById('cp-gobbo'); if (!g) return;
+            g.classList.toggle('visibile', gobbo.attivo);
+            document.getElementById('cp-gobbo-stato').textContent = gobbo.pausa ? 'fermo · tocca il testo per ripartire' : 'il testo sale da solo · tocca per fermarlo';
+            document.getElementById('v-testo').classList.toggle('in-gobbo', gobbo.attivo);
+        }
+        async function schermoAcceso(si) {
+            try {
+                if (si && 'wakeLock' in navigator && !gobbo.blocco) { gobbo.blocco = await navigator.wakeLock.request('screen'); gobbo.blocco.addEventListener('release', () => { gobbo.blocco = null; }); }
+                if (!si && gobbo.blocco) { await gobbo.blocco.release(); gobbo.blocco = null; }
+            } catch (e) {}
+        }
         function voceInizia() { if (document.body.classList.contains('telefono') && voce.schermo === 'elenco') { voceMostra('elenco'); apriCondivisa(); } }
         window.addEventListener('popstate', e => {
             if (ignoraPopstate) { ignoraPopstate = false; return; }

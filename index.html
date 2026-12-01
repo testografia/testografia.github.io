@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 425 (30 novembre 2026)
+    TESTOGRAFIA — versione 426 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -352,6 +352,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .v-segno { display: inline-block; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid #999; color: #666; border-radius: 3px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-family: var(--font-ui); }
         #voce .v-apri.v-apri-chiaro { background: #fff; color: #000; border: 1px solid #000; margin-top: 10px; }
         #v-lista:not(:empty) { margin-top: 34px; }
+        /* v426: l'edizione tascabile della testografia */
+        #voce .ed-corpo { padding: 6px 26px 30px; }
+        #voce .ed-tit { font-family: var(--font-testo); font-size: 1.7em; line-height: 1.15; text-align: center; margin-top: 6px; }
+        #voce .ed-da { font-family: var(--font-testo); font-style: italic; color: #666; text-align: center; margin: 8px 0 30px; font-size: 0.95em; }
+        #voce .ed-testo { font-family: var(--font-testo); font-size: 1.2em; line-height: 1.55; text-align: justify; -webkit-hyphens: auto; hyphens: auto; color: #111; }
+        #voce .ed-testo p { margin: 0 0 0.5em; }
+        #voce .ed-parte { margin-bottom: 0.9em; position: relative; }
+        #voce .ed-I { font-style: italic; }
+        #voce .ed-titoletto { text-align: center; font-size: 1.05em; margin: 1.2em 0 0.8em; }
+        #voce .ed-sigla { font-family: var(--font-ui); font-style: normal; font-size: 8.5px; letter-spacing: 0.08em; color: #999; display: block; margin-bottom: 1px; }
+        #voce .ed-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin: 34px 0 10px; }
+        #voce .ed-piede { flex: 0 0 auto; display: flex; justify-content: center; gap: 22px; padding: 8px 12px 12px; border-top: 1px solid #eee; }
+        #voce .ed-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #000; background: #fff; color: #000; border-radius: 16px; padding: 7px 14px; font-family: var(--font-ui); font-size: 10px; font-weight: bold; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+        #voce .ed-btn.ed-voce { background: #C8201E; border-color: #C8201E; color: #fff; }
+        #voce .ed-btn.ed-voce i { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+        #voce .ed-btn:focus, #voce .ed-btn:focus-visible { outline: none; }
+        #voce #v-copione .v-striscia, #voce #v-ascolto .v-striscia { display: none !important; }
+        #voce .v-registra:not(.v-play) { border-color: #C8201E; }
+        #voce .v-registra:not(.v-play) span { background: #C8201E; }
+        #voce .v-registra.in-corso:not(.v-play) { animation: rcPulsa 1.4s ease-in-out infinite; }
         #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
@@ -1175,7 +1195,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 425]</div>
+    <div id="version-label">[VERSIONE 426]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1247,28 +1267,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="v-logo" id="v-logo"></div>
             <div class="v-marchio">TESTOGRAFIA</div>
             <div class="v-motto">Dai voce al testo</div>
-            <button class="v-apri" onclick="vmLeggio()">Leggio</button>
-            <label class="v-apri v-apri-chiaro" for="v-file">+ Nuova Testografia</label>
-            <button class="v-installa" id="v-installa" style="display:none" onclick="installaApp()">installa Testografia sul telefono</button>
+            <label class="v-apri" for="v-file">+ Nuova Testografia</label>
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <div id="v-lista"></div>
         </div>
         <div class="v-schermo" id="v-scheda">
-            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button></div>
-            <div class="v-corpo">
-                <div class="v-tit" id="v-tit"></div>
-                <div class="v-da" id="v-da"></div>
-                <div class="v-h">La ricomposizione</div>
-                <div class="v-striscia grande" id="v-striscia-scheda"></div>
-                <div class="v-legenda"><span><i class="seg F"></i>citazione</span><span><i class="seg I"></i>intervento</span><span><i class="seg S"></i>apertura e chiusura</span></div>
-                <div class="v-h">Corpus</div>
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-conta" id="v-stato-voce"></div></div>
+            <div class="v-corpo ed-corpo" id="ed-corpo">
+                <div class="ed-tit" id="v-tit"></div>
+                <div class="ed-da" id="v-da"></div>
+                <div class="ed-testo" id="ed-testo"></div>
+                <div class="ed-h">Corpus</div>
                 <div id="v-corpus"></div>
             </div>
-            <div class="v-piede">
-                <button class="v-btn v-btn-nero" id="v-btn-monta" onclick="voceVai('leggio')">Leggio</button>
-                <button class="v-btn" id="v-btn-raccolta" onclick="voceVai('raccolta')">Raccolta · dai voce</button>
-                <button class="v-btn" id="v-btn-copione" onclick="voceVai('copione', 0)">Leggi ad alta voce</button>
-                <button class="v-btn" id="v-btn-ascolta" onclick="voceVai('ascolto')">&#9654;&#xFE0E; Ascolta</button>
+            <div class="ed-piede">
+                <button class="ed-btn ed-voce" id="v-btn-copione" onclick="voceVai('copione', 0)"><i></i>Leggi ad alta voce</button>
+                <button class="ed-btn" id="v-btn-ascolta" onclick="voceVai('ascolto')">&#9654;&#xFE0E; Ascolta</button>
             </div>
         </div>
         <div class="v-schermo" id="v-copione">
@@ -6793,20 +6807,20 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const logo = document.querySelector('#logo-container svg');
             const vl = document.getElementById('v-logo'); if (logo && vl && !vl.innerHTML) vl.innerHTML = logo.outerHTML;
             const { data } = await db.from('montaggi').select('*');
-            const pieni = (data || []).filter(m => m.tipo === 'voce' || (m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro))).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+            const pieni = (data || []).filter(m => m.tipo !== 'voce' && (m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro))).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
             const lista = document.getElementById('v-lista');
             if (!pieni.length) { lista.innerHTML = ''; return; }
             const righe = [];
             for (const m of pieni) {
                 let pezzi, parti;
                 if (m.tipo === 'voce') { const v = { id: m.id, titolo: m.nome, segmenti: m.segmenti || [] }; parti = vmParti(v); pezzi = v.pezzi; }
-                else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi), m.id); }
+                else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi).filter(p => p.tipo !== 'S'), m.id); }
                 const reg = await voceRegistrazioni(parti);
                 const n = Object.keys(reg).length;
-                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' + (m.tipo === 'voce' ? 'composta sul telefono · ' : 'composta sul PC · ') + (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + ' parti lette su ' + parti.length))) + '</div></div>');
+                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' +  (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + ' parti lette su ' + parti.length))) + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
-            lista.innerHTML = '<div class="v-lista-h">Le tue testografie</div>' + righe.map(r => r.html).join('');
+            lista.innerHTML = '<div class="v-lista-h">La tua biblioteca</div>' + righe.map(r => r.html).join('');
         }
         async function voceApriFile(input) {
             const prima = currentMontaggioId;
@@ -6825,7 +6839,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             const pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi);
             voce.pezzi = pezzi;
-            voce.parti = conChiaviPC(voceCostruisciParti(voce.titolo, pezzi), m.id);
+            voce.parti = conChiaviPC(voceCostruisciParti(voce.titolo, pezzi).filter(p => p.tipo !== 'S'), m.id);
             voce.reg = await voceRegistrazioni(voce.parti);
             let corpus = [];
             try { corpus = await voceConStato(m.stato, () => corpusMontaggio(pezzi)); } catch (e) { corpus = []; }
@@ -6833,25 +6847,27 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             return true;
         }
         function voceDisegnaScheda() {
-            const vt = document.getElementById('v-tit');
-            if (voce.tipo === 'voce') vt.innerHTML = '<input class="v-titolo-campo" id="v-titolo-campo" value="' + voceEsc(voce.titolo).replace(/"/g, '&quot;') + '" placeholder="Titolo" onchange="vmRinomina(this.value)">';
-            else vt.textContent = voce.titolo;
-            document.getElementById('v-btn-monta').style.display = voce.tipo === 'voce' ? '' : 'none';
-            document.getElementById('v-btn-raccolta').style.display = voce.tipo === 'voce' && (voce.segmenti || []).length ? '' : 'none';
-            document.getElementById('v-btn-copione').className = 'v-btn' + (voce.tipo === 'voce' ? '' : ' v-btn-nero');
-            document.getElementById('v-btn-copione').innerHTML = '<span class="v-pallino"></span>Leggi ad alta voce';
-            document.getElementById('v-btn-copione').style.display = voce.tipo === 'voce' ? 'none' : '';
+            document.getElementById('v-tit').textContent = voce.titolo;
             const autori = voceAutori(voce.pezzi || []);
-            document.getElementById('v-da').textContent = autori.length ? 'ricomposizione da ' + voceElenca(autori) : (voce.tipo === 'voce' ? 'testografia a voce: tocca «Leggi e monta» per cominciare' : 'ricomposizione');
-            voceStriscia(document.getElementById('v-striscia-scheda'), voce.parti, { reg: voce.reg });
-            const riga = (r, letture) => '<div class="v-cor' + (letture ? ' letture' : '') + '"><span>' + (r.autore ? voceEsc(nomeCognome(r.autore)) + ', ' : '') + '<em>' + voceEsc(r.titolo) + '</em></span><span class="sig">' + voceEsc(sigleCompatte(r.fr || [])) + '</span></div>';
-            if (voce.tipo === 'voce') voce.corpus = vmCorpus();
+            document.getElementById('v-da').textContent = autori.length ? 'ricomposizione da ' + voceElenca(autori) : 'ricomposizione';
+            // il testo ricomposto per intero; ogni frammento porta la sua sigla, piccola; gli interventi in corsivo
+            let primo = true;
+            document.getElementById('ed-testo').innerHTML = voce.parti.map(p => {
+                let html = p.html;
+                if (primo && p.tipo !== 'I') html = html.replace(/^(<p>(?:<[^>]*>|[\s«"“‘'(\[—–-])*)(\p{Ll})/u, (m, pre, l) => pre + l.toLocaleUpperCase('it'));
+                primo = false;
+                const tit = /^(Titolo|Sottotitolo)$/.test(p.etichetta);
+                if (tit) return '<div class="ed-parte ed-titoletto">' + html + '</div>';
+                return '<div class="ed-parte ed-' + p.tipo + '">' + (p.tipo === 'F' && /^F\d/.test(p.etichetta) ? '<span class="ed-sigla">' + voceEsc(p.etichetta) + '</span>' : '') + html + '</div>';
+            }).join('');
+            const riga = (r, letture) => '<div class="v-cor' + (letture ? ' letture' : '') + '"><span>' + (r.autore ? voceEsc(nomeCognome(r.autore)) + ', ' : '') + '<em>' + voceEsc(r.titolo) + '</em>' + (edizioneDi(r.f || {}) ? ', ' + voceEsc(edizioneDi(r.f)) : '') + '</span><span class="sig">' + voceEsc(sigleCompatte(r.fr || [])) + '</span></div>';
             const usati = (voce.corpus || []).filter(r => r.fr.length), letti = (voce.corpus || []).filter(r => !r.fr.length);
             document.getElementById('v-corpus').innerHTML = usati.map(r => riga(r, false)).join('') + letti.map(r => riga(r, true)).join('');
             const n = Object.keys(voce.reg).length;
             const ba = document.getElementById('v-btn-ascolta');
-            ba.disabled = n === 0;
-            ba.innerHTML = '&#9654;&#xFE0E; Ascolta' + (n && n < voce.parti.length ? ' · ' + n + ' parti su ' + voce.parti.length : '');
+            ba.style.display = n ? '' : 'none';
+            document.getElementById('v-stato-voce').textContent = n ? (n === voce.parti.length ? 'letta ad alta voce' : 'voce: ' + n + ' parti su ' + voce.parti.length) : '';
+            document.getElementById('ed-corpo').scrollTop = 0;
         }
         function voceDisegnaCopione() {
             const k = voce.k, p = voce.parti[k];

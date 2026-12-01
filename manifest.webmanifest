@@ -9,9 +9,18 @@
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icona-512-maschera.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ],
   "share_target": {
     "action": "./condividi",
@@ -20,7 +29,20 @@
     "params": {
       "title": "titolo",
       "files": [
-        { "name": "testografia", "accept": ["application/pdf", ".pdf", "application/msword", ".doc", "application/epub+zip", ".epub", "text/markdown", ".md", "application/octet-stream"] }
+        {
+          "name": "testografia",
+          "accept": [
+            "application/pdf",
+            ".pdf",
+            "application/msword",
+            ".doc",
+            "application/epub+zip",
+            ".epub",
+            "text/markdown",
+            ".md",
+            "application/octet-stream"
+          ]
+        }
       ]
     }
   }

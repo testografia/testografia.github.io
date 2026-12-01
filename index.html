@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 424 (30 novembre 2026)
+    TESTOGRAFIA — versione 425 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -12,6 +12,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Testografia</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" href="icona-192.png">
 
     <!-- I caratteri sono dentro il file (licenza SIL Open Font License): Testografia non si collega a nessun indirizzo -->
     <!--
@@ -349,6 +352,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .v-segno { display: inline-block; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid #999; color: #666; border-radius: 3px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-family: var(--font-ui); }
         #voce .v-apri.v-apri-chiaro { background: #fff; color: #000; border: 1px solid #000; margin-top: 10px; }
         #v-lista:not(:empty) { margin-top: 34px; }
+        #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
         body.telefono .barra-leggio .btn-elimina-testo { width: 22px; height: 22px; flex: 0 0 22px; font-size: 0.95em; }
@@ -1171,7 +1175,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 424]</div>
+    <div id="version-label">[VERSIONE 425]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1245,6 +1249,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="v-motto">Dai voce al testo</div>
             <button class="v-apri" onclick="vmLeggio()">Leggio</button>
             <label class="v-apri v-apri-chiaro" for="v-file">+ Nuova Testografia</label>
+            <button class="v-installa" id="v-installa" style="display:none" onclick="installaApp()">installa Testografia sul telefono</button>
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <div id="v-lista"></div>
         </div>
@@ -7270,7 +7275,43 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             };
             suona(0);
         }
-        function voceInizia() { if (document.body.classList.contains('telefono') && voce.schermo === 'elenco') voceMostra('elenco'); }
+        // ======== v425: Testografia come app installabile sul telefono ========
+        // Installata, compare tra le app del pulsante «Condividi»: la testografia ricevuta (es. su WhatsApp) si apre direttamente.
+        // Il service worker (sw.js) conserva anche una copia dell'app, che cosi' si apre senza rete.
+        let richiestaInstallazione = null;
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            navigator.serviceWorker.register('sw.js').catch(e => console.warn('service worker', e));
+        }
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault(); richiestaInstallazione = e;
+            const b = document.getElementById('v-installa'); if (b) b.style.display = '';
+        });
+        window.addEventListener('appinstalled', () => { richiestaInstallazione = null; const b = document.getElementById('v-installa'); if (b) b.style.display = 'none'; });
+        async function installaApp() {
+            if (!richiestaInstallazione) return;
+            richiestaInstallazione.prompt();
+            try { await richiestaInstallazione.userChoice; } catch (e) {}
+            richiestaInstallazione = null;
+            const b = document.getElementById('v-installa'); if (b) b.style.display = 'none';
+        }
+        // la testografia arrivata da «Condividi»: il service worker l'ha messa da parte, qui la si apre
+        async function apriCondivisa() {
+            const q = new URLSearchParams(location.search);
+            if (!q.has('condiviso')) return;
+            history.replaceState(history.state, '', location.pathname);
+            try {
+                const cache = await caches.open('testografia-condivisi');
+                const risposta = await cache.match('/condiviso');
+                if (!risposta) return;
+                const nome = decodeURIComponent(risposta.headers.get('X-Nome') || 'testografia.pdf');
+                const blob = await risposta.blob();
+                await cache.delete('/condiviso');
+                const file = new File([blob], nome, { type: blob.type });
+                await window.databasePronto;
+                await voceApriFile({ files: [file], value: '' });
+            } catch (e) { console.warn(e); mostraAvviso('Non riesco ad aprire la testografia condivisa.'); }
+        }
+        function voceInizia() { if (document.body.classList.contains('telefono') && voce.schermo === 'elenco') { voceMostra('elenco'); apriCondivisa(); } }
         window.addEventListener('popstate', e => {
             if (ignoraPopstate) { ignoraPopstate = false; return; }
             const st = e.state;
@@ -7296,7 +7337,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             setTimeout(() => { inCronologia = false; }, 0);
         });
 
-        caricaDatabase();
+        window.databasePronto = caricaDatabase();
     </script>
 </body>
 </html>

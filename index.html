@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 436 (30 novembre 2026)
+    TESTOGRAFIA — versione 438 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -501,6 +501,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .cp-gobbo { display: none; align-items: center; justify-content: center; gap: 12px; font-size: 10px; color: #777; padding: 4px 0; border-top: 1px solid #eee; }
         #voce .cp-gobbo.visibile { display: flex; }
         #voce .cp-gobbo button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #bbb; background: #fff; font-size: 15px; line-height: 1; color: #000; padding: 0; }
+        #v-copione .v-etichetta { display: none !important; }
+        #voce .cp-salvata:empty { display: none; }
+        #voce .v-testo-intero { text-align: justify; }
+        #voce .v-testo-intero .ed-parte { margin-bottom: 0.9em; }
+        #voce .v-testo-intero .ed-I { font-style: italic; }
+        #voce .v-testo-intero .ed-parte + .ed-parte::before { content: ''; display: block; width: 18px; height: 1px; background: #A8352C; margin: 0 auto 0.9em; opacity: 0.8; }
+        #v-copione .cp-nav { justify-content: center !important; }
+        #v-copione .cp-nav .v-freccia { display: none; }
+        #v-copione .v-barra-tit { font-family: var(--font-testo) !important; font-size: 1.05em !important; letter-spacing: 0 !important; text-transform: none !important; color: #000 !important; }
         #voce .v-installa { border: none; background: none; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.06em; color: #555; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; padding: 6px; }
         #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
         body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
@@ -1324,7 +1333,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 436]</div>
+    <div id="version-label">[VERSIONE 438]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -6925,7 +6934,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             opz = opz || {};
             el.innerHTML = parti.map((p, i) => '<i class="seg ' + p.tipo + (opz.reg && opz.reg[i] ? ' fatto' : '') + (opz.corrente === i ? ' corrente' : '') + (opz.svanisci && !(opz.reg && opz.reg[i]) ? ' svanito' : '') + '"' + (opz.clic ? ' onclick="' + opz.clic + '(' + i + ')"' : '') + '></i>').join('');
         }
-        const voceChiave = k => voce.parti[k].chiave;
+        const voceChiave = k => k === 'L' ? 'voce/' + voce.id + '/intera' : voce.parti[k].chiave;   // 'L': la lettura intera
         async function voceRegistrazioni(parti) {
             const out = {};
             for (let k = 0; k < parti.length; k++) { try { const b = await db.leggiFile(parti[k].chiave); if (b) out[k] = b; } catch (e) {} }
@@ -7002,7 +7011,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi);
             voce.pezzi = pezzi;
             voce.parti = conChiaviPC(voceCostruisciParti(voce.titolo, pezzi).filter(p => p.tipo !== 'S'), m.id);
-            voce.reg = await voceRegistrazioni(voce.parti);
+            voce.reg = {};
+            try { const b = await db.leggiFile('voce/' + m.id + '/intera'); if (b) voce.reg.L = b; } catch (e) {}
             let corpus = [];
             try { corpus = await voceConStato(m.stato, () => corpusMontaggio(pezzi)); } catch (e) { corpus = []; }
             voce.corpus = corpus;
@@ -7025,7 +7035,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const riga = (r, letture) => '<div class="v-cor' + (letture ? ' letture' : '') + '"><span>' + (r.autore ? voceEsc(nomeCognome(r.autore)) + ', ' : '') + '<em>' + voceEsc(r.titolo) + '</em>' + (edizioneDi(r.f || {}) ? ', ' + voceEsc(edizioneDi(r.f)) : '') + '</span><span class="sig">' + voceEsc(sigleCompatte(r.fr || [])) + '</span></div>';
             const usati = (voce.corpus || []).filter(r => r.fr.length), letti = (voce.corpus || []).filter(r => !r.fr.length);
             document.getElementById('v-corpus').innerHTML = usati.map(r => riga(r, false)).join('') + letti.map(r => riga(r, true)).join('');
-            const n = Object.keys(voce.reg).length;
+            const n = voce.reg.L ? 1 : 0;
             const ba = document.getElementById('v-btn-ascolta');
             ba.disabled = !n;
             document.getElementById('v-btn-esporta').disabled = !n;
@@ -7033,28 +7043,27 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             document.getElementById('ed-corpo').scrollTop = 0;
         }
         function voceDisegnaCopione() {
-            const k = voce.k, p = voce.parti[k];
-            if (!p) return;
-            document.getElementById('v-conta').textContent = 'Parte ' + (k + 1) + ' di ' + voce.parti.length;
-            voceStriscia(document.getElementById('v-striscia-copione'), voce.parti, { reg: voce.reg, corrente: k, clic: 'voceSalta' });
- document.getElementById('v-etichetta').innerHTML = (p.tipo === 'I' ? 'il tuo intervento' : 'frammento da ' + voceEsc(p.sotto || ''));
+            // la ricomposizione si legge intera, di seguito: le pause le decide chi legge
+            voce.k = 'L'; const k = 'L';
+            document.getElementById('v-conta').textContent = voce.titolo;
             const t = document.getElementById('v-testo');
-            t.className = 'v-testo' + (p.tipo === 'I' ? ' interv' : '') + (p.tipo === 'S' ? ' sigla' : '');
-            t.innerHTML = p.html; t.scrollTop = 0;
-            const inCorso = !!(voce.registratore && voce.registratore.state === 'recording');
+            if (t.dataset.id !== String(voce.id)) {
+                if (!document.getElementById('ed-testo').innerHTML) voceDisegnaScheda();
+                t.className = 'v-testo v-testo-intero'; t.innerHTML = document.getElementById('ed-testo').innerHTML; t.dataset.id = String(voce.id); t.scrollTop = 0;
+            }
+            const stato = voce.registratore ? voce.registratore.state : 'inactive', inCorso = stato !== 'inactive';
             document.getElementById('v-registra').classList.toggle('in-corso', inCorso);
             const ha = !inCorso && !!voce.reg[k];
             document.getElementById('v-dopo').classList.toggle('visibile', ha);
             document.getElementById('cp-player').classList.toggle('visibile', ha);
             document.getElementById('v-registra').style.display = ha ? 'none' : '';
-            if (!inCorso && !document.getElementById('v-tempo').classList.contains('ok')) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'lettura salvata' : 'tocca il cerchio e leggi questa parte; poi passa alla seguente';
+            if (!inCorso && !document.getElementById('v-tempo').classList.contains('ok')) document.getElementById('v-tempo').textContent = voce.reg[k] ? 'lettura salvata' : '';
             if (ha) { if (cp.durata[k] == null) cpDurata(k).then(() => { if (voce.k === k) { cp.pos = cp.durata[k]; cpAggiornaPlayer(); } }); else cpAggiornaPlayer(); }
-            const fr = document.querySelectorAll('#v-copione .v-freccia');
-            fr[0].disabled = k === 0; fr[1].disabled = k >= voce.parti.length - 1;
+            document.querySelectorAll('#v-copione .v-freccia').forEach(b => { b.style.visibility = 'hidden'; });
         }
         function voceFermaTutto() {
             if (typeof gobboFerma === 'function') { gobboFerma(); schermoAcceso(false); }
-            if (voce.registratore && voce.registratore.state === 'recording') { voce.annullaRegistrazione = true; voce.registratore.stop(); }
+            if (voce.registratore && voce.registratore.state !== 'inactive') { voce.annullaRegistrazione = true; voce.registratore.stop(); }
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
             voce.inAscolto = false; if (typeof rc !== 'undefined') { rc.ascolto = false; rc.kAscolto = -1; }
             clearInterval(voce.cronometro);
@@ -7073,7 +7082,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             document.querySelectorAll('#voce .v-schermo').forEach(s => s.classList.toggle('attivo', s.id === 'v-' + schermo));
             if (schermo === 'elenco') voceElenco();
             else if (schermo === 'scheda') voceDisegnaScheda();
-            else if (schermo === 'copione') voceDisegnaCopione();
+            else if (schermo === 'copione') { document.getElementById('v-testo').dataset.id = ''; voceDisegnaCopione(); }
             else if (schermo === 'ascolto') voceDisegnaAscolto(true);
             else if (schermo === 'raccolta') { rc.k = -1; rcDisegna(); }
         }
@@ -7100,7 +7109,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             voceDisegnaCopione();
         }
         async function voceRegistra(daAzione) {
-            if (voce.registratore && voce.registratore.state === 'recording') { voce.registratore.stop(); return; }
+            if (voce.registratore && voce.registratore.state !== 'inactive') { voce.registratore.stop(); return; }
             if (!daAzione) cp.riprendiDa = null;
             if (!daAzione && voce.reg[voce.k]) return;   // la parte ha gia' la sua lettura: si rifa' o si riprende con i pulsanti
             cpFermaRiproduzione();
@@ -7129,7 +7138,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (voce.schermo === 'copione') { await cpDurata(k); cp.pos = cp.durata[k] || 0; voceDisegnaCopione(); voceSalvataMostra(); }
             };
             rec.start();
-            gobboAvvia(); schermoAcceso(true);
+            gobboAvvia(cp.riprendiDa == null); schermoAcceso(true);
             const t0 = Date.now();
             const tempo = document.getElementById('v-tempo');
             clearInterval(voce.cronometro);
@@ -7159,34 +7168,28 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             });
         }
         function voceDisegnaAscolto(daCapo) {
-            const fatte = Object.keys(voce.reg).map(Number).sort((a, b) => a - b);
-            if (daCapo) voce.kAscolto = fatte.length ? fatte[0] : 0;
-            const k = voce.kAscolto, p = voce.parti[k] || voce.parti[0];
-            document.getElementById('v-conta-ascolto').textContent = fatte.length ? (fatte.indexOf(k) + 1) + ' / ' + fatte.length : '';
-            voceStriscia(document.getElementById('v-striscia-ascolto'), voce.parti, { reg: voce.reg, corrente: k, svanisci: true });
-            document.getElementById('v-etichetta-ascolto').innerHTML = '<b>' + voceEsc(p.etichetta.toUpperCase()) + '</b>' + voceEsc(p.sotto || '');
+            document.getElementById('v-conta-ascolto').textContent = '';
+            document.getElementById('v-etichetta-ascolto').innerHTML = '';
             const t = document.getElementById('v-testo-ascolto');
-            t.className = 'v-testo v-testo-ascolto' + (p.tipo === 'I' ? ' interv' : '') + (p.tipo === 'S' ? ' sigla' : '');
-            t.innerHTML = p.html; t.scrollTop = 0;
+            if (daCapo || t.dataset.id !== String(voce.id)) {
+                if (!document.getElementById('ed-testo').innerHTML) voceDisegnaScheda();
+                t.className = 'v-testo v-testo-intero v-testo-ascolto'; t.innerHTML = document.getElementById('ed-testo').innerHTML; t.dataset.id = String(voce.id); t.scrollTop = 0;
+            }
             document.getElementById('v-play').classList.toggle('in-corso', voce.inAscolto);
         }
         async function voceAlternaAscolto() {
+            const b = voce.reg.L; if (!b) return;
             if (voce.inAscolto) { voce.inAscolto = false; if (voce.audio) voce.audio.pause(); voceDisegnaAscolto(false); return; }
-            const fatte = Object.keys(voce.reg).map(Number).sort((a, b) => a - b);
-            if (!fatte.length) return;
+            if (!voce.audio || voce.audio._k !== 'A') {
+                const a = new Audio(URL.createObjectURL(b)); a._k = 'A'; voce.audio = a;
+                const d = await cpDurata('L');
+                const t = document.getElementById('v-testo-ascolto');
+                // il testo segue la voce: sale in proporzione al tempo
+                a.ontimeupdate = () => { if (d > 0) t.scrollTop = (a.currentTime / d) * Math.max(0, t.scrollHeight - t.clientHeight * 1.5); };
+                a.onended = () => { voce.inAscolto = false; voce.audio = null; voceDisegnaAscolto(false); };
+            }
             voce.inAscolto = true; voceDisegnaAscolto(false);
-            if (voce.audio && voce.audio.paused && voce.audio.currentTime > 0 && !voce.audio.ended) { voce.audio.play().catch(() => {}); return; }
-            voceSuonaDa(fatte.indexOf(voce.kAscolto) >= 0 ? fatte.indexOf(voce.kAscolto) : 0);
-        }
-        function voceSuonaDa(i) {
-            const fatte = Object.keys(voce.reg).map(Number).sort((a, b) => a - b);
-            if (!voce.inAscolto || voce.schermo !== 'ascolto') return;
-            if (i >= fatte.length) { voce.inAscolto = false; voce.audio = null; voceDisegnaAscolto(true); return; }
-            voce.kAscolto = fatte[i]; voceDisegnaAscolto(false);
-            const a = new Audio(URL.createObjectURL(voce.reg[fatte[i]]));
-            voce.audio = a;
-            a.onended = async () => { if (!voce.inAscolto) return; if (i + 1 < fatte.length) await voceGiuntura(); voceSuonaDa(i + 1); };
-            a.play().catch(() => { voce.inAscolto = false; voceDisegnaAscolto(false); });
+            voce.audio.play().catch(() => { voce.inAscolto = false; voceDisegnaAscolto(false); });
         }
         // ======== Testografia a voce: il montaggio si fa leggendo ad alta voce ========
         // Si toccano le frasi (scegliere prima), si leggono ad alta voce (poi): il frammento entra nella striscia con la sua fonte.
@@ -7578,7 +7581,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         // ======== v428: esportare la lettura. Tutte le parti lette, in ordine, con il segno a ogni giuntura: un unico file audio ========
         const esp = { blob: null, nome: '' };
         async function voceEsportaAudio() {
-            const fatte = voce.parti.map((p, k) => voce.reg[k] ? k : -1).filter(k => k >= 0);
+            const fatte = voce.reg.L ? ['L'] : [];
             if (!fatte.length) return;
             const btn = document.getElementById('v-btn-esporta'); btn.disabled = true; btn.querySelector('span').textContent = 'preparo…';
             try {
@@ -7599,7 +7602,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 esp.blob = cpWav(tutto, SR, SR);
                 esp.nome = (voce.titolo || 'testografia').replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' - lettura.wav';
                 const sec = tot / SR;
-                document.getElementById('esp-info').textContent = durataTesto(Math.round(sec)) + ' · ' + fatte.length + (fatte.length === 1 ? ' parte' : ' parti') + (fatte.length < voce.parti.length ? ' su ' + voce.parti.length + ' (le parti non lette restano fuori)' : '') + ' · ' + (esp.blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
+                document.getElementById('esp-info').textContent = durataTesto(Math.round(sec)) + ' · ' + (esp.blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
                 const puoCondividere = !!(navigator.canShare && navigator.canShare({ files: [new File([esp.blob], esp.nome, { type: 'audio/wav' })] }));
                 document.getElementById('esp-condividi').style.display = puoCondividere ? '' : 'none';
                 document.getElementById('v-esporta').classList.add('aperto');
@@ -7631,19 +7634,25 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             gobbo.ultimo = t;
             gobbo.raf = requestAnimationFrame(gobboPasso);
         }
-        function gobboAvvia() {
+        function gobboAvvia(daCapo) {
             gobbo.attivo = true; gobbo.pausa = false; gobbo.ultimo = 0; gobbo.resto = 0;
-            const el = document.getElementById('v-testo'); el.scrollTop = 0;
+            const el = document.getElementById('v-testo'); if (daCapo !== false) el.scrollTop = 0;
             setTimeout(() => { if (gobbo.attivo) gobbo.raf = requestAnimationFrame(gobboPasso); }, 1500);   // un attimo per cominciare
             gobboDisegna();
         }
         function gobboFerma() { gobbo.attivo = false; cancelAnimationFrame(gobbo.raf); gobboDisegna(); }
-        function gobboTocco() { if (!gobbo.attivo) return; gobbo.pausa = !gobbo.pausa; gobbo.ultimo = 0; gobboDisegna(); }
+        function gobboTocco() {
+            if (!gobbo.attivo) return;
+            gobbo.pausa = !gobbo.pausa; gobbo.ultimo = 0;
+            const rec = voce.registratore;
+            try { if (rec && gobbo.pausa && rec.state === 'recording') rec.pause(); else if (rec && !gobbo.pausa && rec.state === 'paused') rec.resume(); } catch (e) {}
+            gobboDisegna();
+        }
         function gobboVelocita(d) { gobbo.righe = Math.max(6, Math.min(40, gobbo.righe + d)); try { localStorage.setItem('gobbo_righe', gobbo.righe); } catch (e) {} gobboDisegna(); }
         function gobboDisegna() {
             const g = document.getElementById('cp-gobbo'); if (!g) return;
             g.classList.toggle('visibile', gobbo.attivo);
-            document.getElementById('cp-gobbo-stato').textContent = gobbo.pausa ? 'fermo · tocca il testo per ripartire' : 'il testo sale da solo · tocca per fermarlo';
+            document.getElementById('cp-gobbo-stato').textContent = gobbo.pausa ? 'in pausa · tocca il testo per riprendere' : 'tocca il testo per una pausa';
             document.getElementById('v-testo').classList.toggle('in-gobbo', gobbo.attivo);
         }
         async function schermoAcceso(si) {

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 421 (30 novembre 2026)
+    TESTOGRAFIA — versione 422 (30 novembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -280,6 +280,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .v-avoce { font-family: var(--font-ui); font-style: normal; font-size: 0.6em; letter-spacing: 0.16em; text-transform: uppercase; color: #777; text-align: center; margin-top: 1.5em; }
         #voce .v-segno { display: inline-block; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid #999; color: #666; border-radius: 3px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; font-family: var(--font-ui); }
         #voce .v-apri.v-apri-chiaro { background: #fff; color: #000; border: 1px solid #000; margin-top: 10px; }
+        #v-lista:not(:empty) { margin-top: 34px; }
+        #v-lista .v-lista-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin-bottom: 12px; }
+        body.telefono .barra-leggio, body.telefono .foglio-libro.con-pdf .barra-leggio { margin: -4px -2px 0 0; }
+        body.telefono .barra-leggio .btn-elimina-testo { width: 22px; height: 22px; flex: 0 0 22px; font-size: 0.95em; }
 
         body.telefono #voce { display: block; position: fixed; inset: 0; background: #fff; z-index: 600; font-family: var(--font-ui); color: #000; overflow: hidden; }
         #voce .v-schermo { display: none; position: absolute; inset: 0; flex-direction: column; }
@@ -288,7 +292,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .v-logo { width: 170px; height: 68px; }
         #voce .v-logo svg { width: 100%; height: 100%; }
         #voce .v-marchio { font-size: 11px; letter-spacing: 0.32em; margin: 10px 0 34px; }
-        #voce .v-apri { display: block; width: 100%; max-width: 340px; box-sizing: border-box; text-align: center; background: #000; color: #fff; border-radius: 10px; padding: 18px 10px; font-size: 13px; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+        #voce .v-apri { display: block; width: 100%; max-width: 230px; box-sizing: border-box; text-align: center; background: #000; color: #fff; border: 1px solid #000; border-radius: 8px; padding: 11px 10px; font-family: var(--font-ui); white-space: nowrap; font-size: 11px; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
         #voce .v-nota { font-size: 11px; color: #888; margin: 8px 0 30px; text-align: center; }
         #v-lista { width: 100%; max-width: 380px; }
         #voce .v-voce { border-top: 1px solid #e4e4e4; padding: 16px 4px; cursor: pointer; }
@@ -1099,7 +1103,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 421]</div>
+    <div id="version-label">[VERSIONE 422]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1176,10 +1180,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="v-schermo" id="v-elenco">
             <div class="v-logo" id="v-logo"></div>
             <div class="v-marchio">TESTOGRAFIA</div>
-            <button class="v-apri" onclick="vmNuova()">Nuova testografia a voce</button>
-            <label class="v-apri v-apri-chiaro" for="v-file">Apri una testografia dal PC</label>
+            <button class="v-apri" onclick="vmLeggio()">Leggio</button>
+            <label class="v-apri v-apri-chiaro" for="v-file">+ Nuova Testografia</label>
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
-            <div class="v-nota">la testografia esportata dal PC: PDF, Word, EPUB</div>
             <div id="v-lista"></div>
         </div>
         <div class="v-schermo" id="v-scheda">
@@ -6722,11 +6725,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi), m.id); }
                 const reg = await voceRegistrazioni(parti);
                 const n = Object.keys(reg).length;
-                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '<span class="v-segno">' + (m.tipo === 'voce' ? 'a voce' : 'dal PC') + '</span></div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-striscia grande v-mini" data-i="' + righe.length + '"></div><div class="v-voce-stato">' + (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte' : ' parti') : (n === 0 ? 'da leggere' : (n === parti.length ? 'letta ad alta voce' : 'voce: ' + n + ' parti su ' + parti.length))) + '</div></div>');
+                righe.push('<div class="v-voce" onclick="voceVai(\'scheda\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-da">' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' + (m.tipo === 'voce' ? 'composta sul telefono, leggendo ad alta voce · ' : 'composta sul PC · ') + (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte letta' : ' parti lette') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + ' parti lette su ' + parti.length))) + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
-            lista.innerHTML = righe.map(r => r.html).join('');
-            lista.querySelectorAll('.v-mini').forEach(el => { const r = righe[Number(el.dataset.i)]; voceStriscia(el, r.parti, { reg: r.reg }); el.style.height = '12px'; });
+            lista.innerHTML = '<div class="v-lista-h">Le tue testografie</div>' + righe.map(r => r.html).join('');
         }
         async function voceApriFile(input) {
             const prima = currentMontaggioId;
@@ -6933,6 +6935,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (error || !data || !data[0]) { mostraAvviso('Non riesco a creare la testografia.'); return; }
             await voceCarica(data[0].id);
             voceVai('scheda', 0, String(data[0].id));
+            voceVai('leggio');
+        }
+        async function vmLeggio() {
+            const { data } = await db.from('montaggi').select('*');
+            const vuota = (data || []).filter(m => m.tipo === 'voce' && !(m.segmenti || []).length).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')))[0];
+            if (!vuota) return vmNuova();
+            await voceCarica(vuota.id);
+            voceVai('scheda', 0, String(vuota.id));
             voceVai('leggio');
         }
         function vmRinomina(t) { voce.titolo = (t || '').trim() || voce.titolo; voceRicalcolaParti(); vmSalva(); }

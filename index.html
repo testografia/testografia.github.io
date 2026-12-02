@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 451 (2 dicembre 2026)
+    TESTOGRAFIA — versione 452 (2 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -1402,7 +1402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 451]</div>
+    <div id="version-label">[VERSIONE 452]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1445,7 +1445,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </button>
         </div>
         <div id="top-bar-right">
-            <a class="scaffale-wrapper" href="#" onclick="apriModale(); return false;" data-tooltip="TESTI LIBERI" aria-label="Testi liberi">
+            <a class="scaffale-wrapper" href="#" onclick="apriModale(); return false;" aria-label="Testi liberi">
                 <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="30" height="30">
                     <rect x="6" y="12" width="5" height="19" fill="#ffffff" stroke="#000" stroke-width="2.4"/>
                     <rect x="11" y="8" width="5.5" height="23" fill="#ffffff" stroke="#000" stroke-width="2.4"/>
@@ -1588,7 +1588,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                         <div class="interventi-header">
                             <span class="label-id">I tuoi interventi</span>
                             <div class="gruppo-interventi">
-                                <button class="btn-aggiungi-intervento-icon" onclick="aggiungiInterventoAlMontaggio()" data-tooltip="AGGIUNGI AL MONTAGGIO"><span>+</span></button>
+                                <button class="btn-aggiungi-intervento-icon" onclick="aggiungiInterventoAlMontaggio()"><span>+</span></button>
                             </div>
                         </div>
                         <textarea class="intervento-area" id="intervento-globale" oninput="salvaInterventoGlobale(this.value)"></textarea>
@@ -2021,32 +2021,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         let selezioneCorrente = { testo: "", titoloTesto: "", paginaOrigine: "", tipo: 'originale', testoId: null };
 
         const tooltipEl = document.getElementById('global-tooltip');
-        document.addEventListener('mouseover', function(e) {
-            const target = e.target.closest('[data-tooltip]');
-            if (target) {
-                const testoTip = target.getAttribute('data-tooltip');
-                tooltipEl.innerText = testoTip;
-                // i tooltip in maiuscolo hanno lo sfondo grigio chiaro
-                tooltipEl.classList.toggle('maiuscolo', testoTip === testoTip.toUpperCase() && testoTip !== testoTip.toLowerCase());
-                tooltipEl.style.display = 'block';
-                const rect = target.getBoundingClientRect();
-                const scrollY = window.scrollY || document.documentElement.scrollTop;
-                tooltipEl.style.left = (rect.left + rect.width / 2) + 'px';
-                if (rect.top < 60) {
-                    tooltipEl.style.transform = 'translate(-50%, 0)';
-                    tooltipEl.style.marginTop = '8px';
-                    tooltipEl.style.top = (rect.bottom + scrollY) + 'px';
-                } else {
-                    tooltipEl.style.transform = 'translate(-50%, -100%)';
-                    tooltipEl.style.marginTop = '-8px';
-                    tooltipEl.style.top = (rect.top + scrollY) + 'px';
-                }
-            }
-        });
-        document.addEventListener('mouseout', function(e) {
-            if (e.target.closest('[data-tooltip]')) tooltipEl.style.display = 'none';
-        });
-        document.addEventListener('scroll', function() { tooltipEl.style.display = 'none'; }, true);
+        // v452: niente suggerimenti al passaggio del mouse (TESTI LIBERI, RIMUOVI, ANNULLA...): l'interfaccia parla da sola
+
 
         function escapeHtmlText(s) {
             return String(s || '')
@@ -2645,7 +2621,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     </div>
                     ${isRicomposto ? '' : `<button class="btn-carica btn-outline" onclick="event.stopPropagation(); apriModaleBiblio('${escapeHtmlText(t.id)}');" style="font-size: 0.65em; padding: 0 8px; height: 24px; margin-right: 5px;">Dati</button>`}
                     <button class="btn-carica" onclick="apriDaArchivio('${escapeHtmlText(t.id)}');" style="margin-right: 5px;">Apri</button>
-                    <button class="montaggio-item-del" onclick="eliminaTesto('${escapeHtmlText(t.id)}')" data-tooltip="RIMUOVI">&times;</button>
+                    <button class="montaggio-item-del" onclick="eliminaTesto('${escapeHtmlText(t.id)}')">&times;</button>
                 </div>
             `;
         }
@@ -2769,7 +2745,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             let html = `
                 <div class="foglio-libro testo-in-lettura${classeRicomposto}${testo.pdf_url ? ' con-pdf' : ''}" data-testo-id="${escapeHtmlText(testo.id)}">
                     <div class="barra-leggio">
-                        <button class="btn-elimina-testo" onclick="chiudiLeggio()" data-tooltip="CHIUDI TESTO">&times;</button>
+                        <button class="btn-elimina-testo" onclick="chiudiLeggio()">&times;</button>
                     </div>
             `;
 
@@ -2848,7 +2824,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                                 const marker = m[1];
                                 const noteBody = m[2].trim();
                                 const safeMarker = marker.replace(/'/g, "\\'");
-                                noteGroupHtml += `<div class="nota-item" id="nota-${escapeHtmlText(testo.id)}-${escapeHtmlText(currentPageNum)}-${escapeHtmlText(marker)}"><span class="nota-num">${escapeHtmlText(marker)}</span><span class="nota-testo">${renderBodyWithNoteRefs(noteBody, currentPageNum, testo.id)}</span> <a class="nota-back" href="#" title="Torna al richiamo" onclick="tornaAlRichiamo('${testo.id}', '${escapeHtmlText(currentPageNum)}', '${safeMarker}'); return false;">↩</a></div>`;
+                                noteGroupHtml += `<div class="nota-item" id="nota-${escapeHtmlText(testo.id)}-${escapeHtmlText(currentPageNum)}-${escapeHtmlText(marker)}"><span class="nota-num">${escapeHtmlText(marker)}</span><span class="nota-testo">${renderBodyWithNoteRefs(noteBody, currentPageNum, testo.id)}</span> <a class="nota-back" href="#" onclick="tornaAlRichiamo('${testo.id}', '${escapeHtmlText(currentPageNum)}', '${safeMarker}'); return false;">↩</a></div>`;
                             }
                         } else {
                             closeNoteGroup();
@@ -3684,7 +3660,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 const righe = gradiAccumulo(sv).map(gr => '<div class="percorso-grado">' + gr.parti.map((p, i) => {
                     const tit = escapeHtmlText(titoloBreve(p.pt.titolo));
                     if (i !== gr.nuovo) return '<span class="gia">' + tit + '</span>';
-                    const attr = ' data-tooltip="' + escapeHtmlText(tipDi(p.k)) + '"';
+                    const attr = '';
                     return apribile(gr.voce[gr.lato])
                         ? '<span class="percorso-punto apribile nuovo"' + attr + ' onclick="riapriPunto(' + Number(gr.voce.id) + ', \'' + gr.lato + '\')">' + tit + '</span>'
                         : '<span class="percorso-punto nuovo"' + attr + '>' + tit + '</span>';
@@ -3858,7 +3834,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                             <div class="montaggio-item-data">${formatDataRelativa(m.updated_at)}</div>
                         </div>
                         <button class="btn-carica montaggio-item-apri" style="margin-right: 5px;">Apri</button>
-                        <button class="montaggio-item-del" data-tooltip="RIMUOVI">&times;</button>
+                        <button class="montaggio-item-del">&times;</button>
                     </div>
                 `;
             });
@@ -5464,7 +5440,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 container.innerHTML += `
                     <div class="event-wrapper wrapper-testo-base">
                         <div class="montage-block block-sinistro block-testo-base">
-                            <button class="btn-elimina-testo" onclick="rimuoviTestoBase()" data-tooltip="RIMUOVI">&times;</button>
+                            <button class="btn-elimina-testo" onclick="rimuoviTestoBase()">&times;</button>
                             <span class="label-id">${ricomposto ? 'Testo ricomposto' : 'Testo di partenza'}</span>
                             <div class="testo-accumulato" id="testo-operando-corrente">${htmlBase}</div>
                         </div>
@@ -5479,7 +5455,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     stato.destriInAttesa.forEach((destro, i) => {
                         htmlAttesaDestri += `
                             <div class="montage-block block-destro" style="text-align: left;">
-                                <button class="btn-rimuovi-frammento" onclick="rimuoviFrammentoInAttesa(${i})" data-tooltip="RIMUOVI">&times;</button>
+                                <button class="btn-rimuovi-frammento" onclick="rimuoviFrammentoInAttesa(${i})">&times;</button>
                                 <div class="testo-montato">"${renderNoteRefsMontaggio(escapeHtmlText(pulisciTesto(destro.testo)))}"</div>
                             </div>
                         `;
@@ -5506,7 +5482,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         <div class="riga-unisci" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 15px;">
                             ${btnUnisciHtml}
                             ${mostraUndo ? `
-                                <button class="btn-undo-icon" onclick="annullaUltimoPassaggio()" data-tooltip="ANNULLA">
+                                <button class="btn-undo-icon" onclick="annullaUltimoPassaggio()">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M9 14L4 9l5-5"/>
                                         <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>

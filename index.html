@@ -1360,10 +1360,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .textLayer ::selection { background: rgba(0, 0, 0, 0.2) !important; color: transparent !important; }
         .textLayer ::-moz-selection { background-color: rgba(0, 0, 0, 0.2) !important; color: transparent !important; }
     </style>
+    <style id="elenco-445">
+        /* LE TUE LETTURE (v445): niente logo, testata al centro, le letture riempiono lo schermo, il pulsante nero in fondo */
+        #voce #v-elenco { display: none; padding: 7vh 26px 0 !important; }
+        #voce #v-elenco.attivo { display: flex; flex-direction: column; align-items: stretch !important; }
+        #voce #v-elenco .v-logo { display: none !important; }
+        #voce #v-elenco .v-testata { display: block !important; margin: 0 0 5vh !important; text-align: center; }
+        #voce #v-elenco .v-testata-txt { text-align: center !important; }
+        #voce #v-elenco .v-marchio { font-size: min(17px, 4.2vw) !important; letter-spacing: 0.3em !important; white-space: nowrap; margin: 0 -0.3em 0 0 !important; }
+        #voce #v-elenco .v-testata .v-motto { font-size: min(30px, 7.4vw) !important; margin: 10px 0 0 !important; }
+        #voce #v-elenco #v-lista { flex: 0 0 auto; margin-top: 0 !important; }
+        #voce #v-elenco .v-scegli-piede { margin-top: auto; padding: 4vh 0 5vh !important; flex: 0 0 auto; }
+        #voce #v-elenco.v-vuoto { justify-content: center; }
+        #voce #v-elenco.v-vuoto .v-testata { margin-bottom: 0 !important; }
+        #voce #v-elenco.v-vuoto .v-scegli-piede { margin-top: 0; padding-top: 6vh !important; }
+    </style>
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 444]</div>
+    <div id="version-label">[VERSIONE 446]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1385,7 +1400,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div id="top-bar-left">
             <button id="vm-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button>
             <div class="logo-wrapper" id="logo-container" onclick="if (videoDisponibile) apriVideo()">
-                <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 56.76 34.50" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>
+                <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 58.48 33.57" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>
                 <!-- con il video disponibile, al posto del logo c'e' uno schermo: cliccandolo parte il video -->
                 <svg class="occhio-video" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="24" height="24" role="img" aria-label="Guarda il video">
                     <rect x="5" y="8" width="30" height="20" rx="2" fill="#ffffff" stroke="#000" stroke-width="2.2"/>
@@ -6274,7 +6289,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         const AUTORI_FONTI = ${autoriJson};
         const TIPI_DOC = { testo: 'Ricomposizione', sequenza: 'Montaggio', fonti: 'Fonti' };
         const MOTTO = 'LEGGI SCRIVI USA IL TESTO';
-        const LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 2 36 36" width="60" height="60"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 56.76 34.50" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>';
+        const LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 2 36 36" width="60" height="60"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 58.48 33.57" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>';
         // frontespizio per Word ed EPUB (nel PDF si disegna a parte): tipo, titolo, «Ricomposizione da», Testografia
         function htmlCopertina(conLogo) {
             const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -6457,7 +6472,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 pagina.drawSvgPath('M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z', Object.assign({ color: rgb(0.84, 0.84, 0.84) }, o));
                 pagina.drawSvgPath('M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z', Object.assign({ color: rgb(0.741, 0.741, 0.741) }, o));
                 // il contorno: dall'alto, a sinistra, sotto, fino a una breve coda a destra
-                pagina.drawSvgPath('M 50 4 A 16 16 0 1 0 56.76 34.50', Object.assign({ borderColor: nero, borderWidth: 1.2, borderLineCap: LineCapStyle.Round }, o));
+                pagina.drawSvgPath('M 50 4 A 16 16 0 1 0 58.48 33.57', Object.assign({ borderColor: nero, borderWidth: 1.2, borderLineCap: LineCapStyle.Round }, o));
                 pagina.drawSvgPath('M 34 24 L 50 24', Object.assign({ borderColor: nero, borderWidth: 0.9 }, o));
                 // la linea diritta: dal basso del cerchio fino appena sopra «tutto»
                 pagina.drawSvgPath('M 50 10.9 L 50 36', Object.assign({ borderColor: nero, borderWidth: 1.2, borderLineCap: LineCapStyle.Round }, o));
@@ -6998,7 +7013,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const { data } = await db.from('montaggi').select('*');
             const pieni = (data || []).filter(m => m.tipo !== 'voce' && (m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro))).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
             const lista = document.getElementById('v-lista');
-            if (!pieni.length) { lista.innerHTML = ''; return; }
+            if (!pieni.length) { lista.innerHTML = ''; voceRiempi(); return; }
             const righe = [];
             // ogni ricomposizione ha il suo numero, nell'ordine in cui e' arrivata sul telefono
             const numero = {};
@@ -7009,9 +7024,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi).filter(p => p.tipo !== 'S'), m.id); }
                 const reg = await voceRegistrazioni(parti);
                 const n = Object.keys(reg).length;
-                const incipit = (parti.find(p => !/^(Titolo|Sottotitolo)$/.test(p.etichetta)) || {}).html || '';
-                const div = document.createElement('div'); div.innerHTML = incipit;
-                let inizio = div.textContent.replace(/\s+/g, ' ').trim(); inizio = inizio.charAt(0).toLocaleUpperCase('it') + inizio.slice(1);
+                // l'incipit e' l'inizio del testo intero: le righe che si vedono dipendono dallo spazio libero (voceRiempi)
+                const div = document.createElement('div');
+                div.innerHTML = parti.filter(p => !/^(Titolo|Sottotitolo)$/.test(p.etichetta)).map(p => '<p>' + (p.html || '') + '</p>').join(' ');
+                div.querySelectorAll('p, div, br, li, h1, h2, h3').forEach(e => e.after(' '));
+                let inizio = div.textContent.replace(/\s+/g, ' ').trim().slice(0, 3000); inizio = inizio.charAt(0).toLocaleUpperCase('it') + inizio.slice(1);
                 const posto = ['s', 'c', 'd', 'd', 'c', 's'][righe.length % 6];
                 righe.push('<div class="v-voce fil-' + posto + '" data-iniziale="' + voceEsc(inizio.replace(/^[^\p{L}]+/u, '').charAt(0)) + '" onclick="voceVai(\'copione\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-corpo"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-incipit">' + voceEsc(inizio) + '</div></div><div class="v-voce-da" hidden>' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' +  (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + (n === 1 ? ' parte letta su ' : ' parti lette su ') + parti.length))) + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
@@ -7023,7 +7040,23 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function voceFiltra(q) {
             q = (q || '').trim().toLowerCase();
             document.querySelectorAll('#v-lista .v-voce').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+            voceRiempi();
         }
+        // le letture riempiono lo schermo: lo spazio libero diventa altre righe di incipit, divise fra le letture visibili
+        function voceRiempi() {
+            const el = document.getElementById('v-elenco'); if (!el || !el.classList.contains('attivo')) return;
+            const vis = [...document.querySelectorAll('#v-lista .v-voce')].filter(v => v.style.display !== 'none');
+            el.classList.toggle('v-vuoto', !vis.length);
+            const inc = vis.map(v => v.querySelector('.v-voce-incipit')).filter(Boolean);
+            inc.forEach(i => i.style.webkitLineClamp = '');
+            if (!inc.length) return;
+            const lh = parseFloat(getComputedStyle(inc[0]).lineHeight) || 20;
+            const lista = document.getElementById('v-lista'), piede = el.querySelector('.v-scegli-piede');
+            const spazio = piede.offsetTop - (lista.offsetTop + lista.offsetHeight);     // il vuoto fra l'ultima lettura e il pulsante nero
+            const extra = Math.floor(Math.max(0, spazio - 8) / (inc.length * lh));
+            if (extra > 0) inc.forEach(i => { i.style.webkitLineClamp = String(3 + extra); });
+        }
+        window.addEventListener('resize', () => voceRiempi());
         async function voceApriFile(input) {
             const prima = currentMontaggioId;
             await apriProgettoDaFile(input);

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 450 (2 dicembre 2026)
+    TESTOGRAFIA — versione 451 (2 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -1402,7 +1402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 450]</div>
+    <div id="version-label">[VERSIONE 451]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -7956,6 +7956,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('v-testo'); if (el) el.addEventListener('scroll', () => paginaIndica(), { passive: true }); });
         setTimeout(() => { const el = document.getElementById('v-testo'); if (el && !el._pag) { el._pag = 1; el.addEventListener('scroll', () => paginaIndica(), { passive: true }); } }, 0);
         window.addEventListener('resize', () => setTimeout(paginaIndica, 50));
+        // v451: quando la zona del testo cambia misura (compare il tempo di REC, la barra dell'ascolto...) le pagine si ricalcolano
+        if (window.ResizeObserver) document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('v-testo'); if (!el) return;
+            let h = 0; new ResizeObserver(() => { if (el.clientHeight !== h) { h = el.clientHeight; paginaIndica(); } }).observe(el);
+        });
         function paginaIndica() {
             const el = document.getElementById('v-testo'), out = document.getElementById('cp-pagina'); if (!el || !out) return;
             if (voce.daRipristinare && voce.daRipristinare === el.dataset.id && voce.schermo === 'copione') {

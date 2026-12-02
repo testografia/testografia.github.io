@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 447 (2 dicembre 2026)
+    TESTOGRAFIA — versione 449 (2 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -425,6 +425,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .esp-info { font-size: 10.5px; color: #666; line-height: 1.4; margin-bottom: 4px; word-break: break-word; }
         #voce .esp-btn { border: 1px solid #000; background: #fff; color: #000; border-radius: 16px; padding: 9px; font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
         #voce .esp-btn.esp-rosso { background: #A8352C; border-color: #A8352C; color: #fff; }
+        #voce .esp-btn.esp-secondario { border: none; background: none; color: #000; padding: 4px; font-size: 10.5px; text-decoration: underline; text-underline-offset: 3px; }
         #voce .esp-chiudi { border: none; background: none; font-family: var(--font-ui); font-size: 11px; color: #555; text-decoration: underline; padding: 6px; }
         /* v430: la prima schermata: pulsante piccolo, l'elenco numerato con l'incipit di ogni ricomposizione */
         #voce .v-apri { max-width: 140px !important; padding: 5px 8px !important; font-size: 9px !important; border-radius: 6px; background: #000 !important; border-color: #000 !important; }
@@ -432,7 +433,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-lista .v-lista-h { color: #000 !important; text-align: center !important; margin-bottom: 10px; }
         #voce .v-voce { display: flex; gap: 12px; align-items: flex-start; padding: 12px 10px !important; border: none !important; border-radius: 6px; }
         #voce .v-voce:nth-of-type(even) { background: #f4f2ee; }
-        #voce .v-voce .v-voce-stato, #voce .v-voce .v-voce-da { display: none !important; }
+        #voce .v-voce .v-voce-da { display: none !important; }
+        #voce .v-voce .v-voce-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        #voce .v-voce .v-voce-testa .v-voce-tit { margin-bottom: 0 !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #voce .v-voce .v-voce-stato { display: block; flex: 0 0 auto; margin: 0; font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #A8352C; white-space: nowrap; }
         #voce .v-voce-num { flex: 0 0 auto; font-family: var(--font-ui); font-size: 11px; font-weight: bold; min-width: 18px; text-align: right; padding-top: 2px; color: #000; }
         #voce .v-voce-corpo { flex: 1 1 auto; min-width: 0; }
         #voce .v-voce-tit { font-family: var(--font-ui) !important; font-size: 10px !important; letter-spacing: 0.1em; text-transform: uppercase; color: #333; margin-bottom: 3px; }
@@ -1378,7 +1382,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 447]</div>
+    <div id="version-label">[VERSIONE 449]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1474,7 +1478,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <div class="esp-tit">La lettura è pronta</div>
                     <div class="esp-info" id="esp-info"></div>
                     <button class="esp-btn esp-rosso" id="esp-condividi" onclick="espCondividi()">Condividi</button>
-                    <button class="esp-btn" onclick="espSalva()">Salva nel telefono</button>
+                    <button class="esp-btn esp-secondario" id="esp-salva" onclick="espSalva()">Salva nel telefono</button>
                     <button class="esp-chiudi" onclick="espChiudi()">chiudi</button>
                 </div>
             </div>
@@ -6995,6 +6999,37 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             opz = opz || {};
             el.innerHTML = parti.map((p, i) => '<i class="seg ' + p.tipo + (opz.reg && opz.reg[i] ? ' fatto' : '') + (opz.corrente === i ? ' corrente' : '') + (opz.svanisci && !(opz.reg && opz.reg[i]) ? ' svanito' : '') + '"' + (opz.clic ? ' onclick="' + opz.clic + '(' + i + ')"' : '') + '></i>').join('');
         }
+        // v448: lo stato di ogni lettura sul telefono (pagina raggiunta, lettura conclusa, durata, ultima attività)
+        function letturaStato(id) { try { return JSON.parse(localStorage.getItem('tg_lettura_' + id) || '{}') || {}; } catch (e) { return {}; } }
+        function letturaSegna(id, dati) {
+            if (id == null) return;
+            const st = Object.assign(letturaStato(id), dati, { ora: new Date().toISOString() });
+            try { localStorage.setItem('tg_lettura_' + id, JSON.stringify(st)); } catch (e) {}
+        }
+        // v448: la registrazione si salva mentre si legge; se la lettura si interrompe, alla riapertura il tratto registrato si recupera
+        async function letturaRecupera(id) {
+            const chiave = 'voce/' + id + '/intera';
+            let p = null; try { p = await db.leggiFile(chiave + '~'); } catch (e) { p = null; }
+            if (!p || !p.blob) return false;
+            let blob = p.blob;
+            try {
+                const vecchia = await db.leggiFile(chiave);
+                if (vecchia && p.riprendiDa != null) blob = await cpUnisci(vecchia, p.riprendiDa, p.blob);
+                await cpDecodifica(blob);   // si conserva solo un audio che si lascia ascoltare
+                await db.storage.from('file').upload(chiave, blob);
+                letturaSegna(id, { finita: false, durata: (await cpDecodifica(blob)).duration });
+            } catch (e) { console.warn('recupero lettura:', e); }
+            try { await db.storage.from('file').remove([chiave + '~']); } catch (e) {}
+            return true;
+        }
+        function letturaStatoTesto(st, haVoce) {
+            const mmss = s => durataTesto(Math.round(s || 0));
+            if (st.finita && st.durata) return 'letta · ' + mmss(st.durata);
+            if (st.pagine > 1 && st.pagina > 1) return 'letta fino a p. ' + st.pagina + ' di ' + st.pagine;
+            if (st.durata) return 'lettura in corso · ' + mmss(st.durata);
+            if (haVoce) return 'letta ad alta voce';
+            return 'da leggere';
+        }
         const voceChiave = k => k === 'L' ? 'voce/' + voce.id + '/intera' : voce.parti[k].chiave;   // 'L': la lettura intera
         async function voceRegistrazioni(parti) {
             const out = {};
@@ -7026,7 +7061,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const logo = document.querySelector('#logo-container svg');
             const vl = document.getElementById('v-logo'); if (logo && vl && !vl.innerHTML) vl.innerHTML = logo.outerHTML;
             const { data } = await db.from('montaggi').select('*');
-            const pieni = (data || []).filter(m => m.tipo !== 'voce' && (m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro))).sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+            const attivita = m => { const o = letturaStato(m.id).ora || ''; const u = String(m.updated_at || ''); return o > u ? o : u; };
+            const pieni = (data || []).filter(m => m.tipo !== 'voce' && (m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro))).sort((a, b) => attivita(b).localeCompare(attivita(a)));
+            for (const m of pieni) await letturaRecupera(m.id);
             const lista = document.getElementById('v-lista');
             if (!pieni.length) { lista.innerHTML = ''; voceRiempi(); return; }
             const righe = [];
@@ -7039,13 +7076,15 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else { pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi); parti = conChiaviPC(voceCostruisciParti(m.nome || '', pezzi).filter(p => p.tipo !== 'S'), m.id); }
                 const reg = await voceRegistrazioni(parti);
                 const n = Object.keys(reg).length;
+                let haVoce = false; try { haVoce = !!(await db.leggiFile('voce/' + m.id + '/intera')); } catch (e) {}
+                const statoLettura = letturaStatoTesto(letturaStato(m.id), haVoce);
                 // l'incipit e' l'inizio del testo intero: le righe che si vedono dipendono dallo spazio libero (voceRiempi)
                 const div = document.createElement('div');
                 div.innerHTML = parti.filter(p => !/^(Titolo|Sottotitolo)$/.test(p.etichetta)).map(p => '<p>' + (p.html || '') + '</p>').join(' ');
                 div.querySelectorAll('p, div, br, li, h1, h2, h3').forEach(e => e.after(' '));
                 let inizio = div.textContent.replace(/\s+/g, ' ').trim().slice(0, 3000); inizio = inizio.charAt(0).toLocaleUpperCase('it') + inizio.slice(1);
                 const posto = ['s', 'c', 'd', 'd', 'c', 's'][righe.length % 6];
-                righe.push('<div class="v-voce fil-' + posto + '" data-iniziale="' + voceEsc(inizio.replace(/^[^\p{L}]+/u, '').charAt(0)) + '" onclick="voceVai(\'copione\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-corpo"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-incipit">' + voceEsc(inizio) + '</div></div><div class="v-voce-da" hidden>' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div><div class="v-voce-stato">' +  (m.tipo === 'voce' ? (parti.length - 2) + ((parti.length - 2) === 1 ? ' parte raccolta' : ' parti raccolte') + (n ? ' · ' + n + ' con la voce' : '') : (n === 0 ? 'da leggere ad alta voce' : (n === parti.length ? 'letta ad alta voce' : n + (n === 1 ? ' parte letta su ' : ' parti lette su ') + parti.length))) + '</div></div>');
+                righe.push('<div class="v-voce fil-' + posto + '" data-iniziale="' + voceEsc(inizio.replace(/^[^\p{L}]+/u, '').charAt(0)) + '" onclick="voceVai(\'copione\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-corpo"><div class="v-voce-testa"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-stato">' + voceEsc(statoLettura) + '</div></div><div class="v-voce-incipit">' + voceEsc(inizio) + '</div></div><div class="v-voce-da" hidden>' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
             lista.innerHTML = righe.map(r => r.html).join('');
@@ -7090,7 +7129,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi);
             voce.pezzi = pezzi;
             voce.parti = conChiaviPC(voceCostruisciParti(voce.titolo, pezzi).filter(p => p.tipo !== 'S'), m.id);
-            voce.reg = {};
+            voce.reg = {}; cp.durata = {};
+            await letturaRecupera(m.id);
             try { const b = await db.leggiFile('voce/' + m.id + '/intera'); if (b) voce.reg.L = b; } catch (e) {}
             let corpus = [];
             try { corpus = await voceConStato(m.stato, () => corpusMontaggio(pezzi)); } catch (e) { corpus = []; }
@@ -7129,6 +7169,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (t.dataset.id !== String(voce.id)) {
                 voceDisegnaScheda();
                 t.className = 'v-testo v-testo-intero'; t.innerHTML = document.getElementById('ed-testo').innerHTML; t.dataset.id = String(voce.id); t.scrollTop = 0;
+                voce.daRipristinare = String(voce.id);   // v448: si torna alla pagina dove ci si era fermati
             }
             const stato = voce.registratore ? voce.registratore.state : 'inactive', inCorso = stato !== 'inactive';
             document.getElementById('v-registra').classList.toggle('in-corso', inCorso);
@@ -7145,7 +7186,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
         function voceFermaTutto() {
             if (typeof gobboFerma === 'function') { gobboFerma(); schermoAcceso(false); }
-            if (voce.registratore && voce.registratore.state !== 'inactive') { voce.annullaRegistrazione = true; voce.registratore.stop(); }
+            if (voce.registratore && voce.registratore.state !== 'inactive') { voce.annullaRegistrazione = !voce.registratore._copione; voce.registratore.stop(); }
             if (voce.audio) { try { voce.audio.pause(); } catch (e) {} voce.audio = null; }
             voce.inAscolto = false; if (typeof rc !== 'undefined') { rc.ascolto = false; rc.kAscolto = -1; }
             clearInterval(voce.cronometro);
@@ -7201,25 +7242,44 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             } catch (e) { mostraAvviso('Per leggere ad alta voce serve il permesso di usare il microfono.'); return; }
             const k = voce.k, pezzi = [];
             const rec = new MediaRecorder(voce.flusso);
+            // v448: chi registra, dove, e da che punto: valgono anche se nel frattempo si cambia schermata
+            const idRec = voce.id, chiaveRec = voceChiave(k), daRec = cp.riprendiDa, vecchiaRec = voce.reg[k];
+            rec._copione = k === 'L';
             voce.registratore = rec; voce.annullaRegistrazione = false;
-            rec.ondataavailable = ev => { if (ev.data && ev.data.size) pezzi.push(ev.data); };
+            let parziale = Promise.resolve();
+            rec.ondataavailable = ev => {
+                if (!(ev.data && ev.data.size)) return;
+                pezzi.push(ev.data);
+                // ogni pochi secondi il tratto registrato finora si conserva: un'interruzione non lo fa perdere
+                if (rec._copione && rec.state !== 'inactive') {
+                    const pz = new Blob(pezzi, { type: rec.mimeType || 'audio/webm' });
+                    parziale = parziale.then(() => db.storage.from('file').upload(chiaveRec + '~', { blob: pz, riprendiDa: vecchiaRec ? daRec : null })).catch(() => {});
+                }
+            };
             rec.onstop = async () => {
                 clearInterval(voce.cronometro);
-                voce.registratore = null;
+                if (voce.registratore === rec) voce.registratore = null;
                 gobboFerma(); schermoAcceso(false);
+                await parziale;
+                const qui = String(voce.id) === String(idRec);
                 if (!voce.annullaRegistrazione && pezzi.length) {
                     let blob = new Blob(pezzi, { type: rec.mimeType || 'audio/webm' });
-                    if (cp.riprendiDa != null && voce.reg[k]) { try { blob = await cpUnisci(voce.reg[k], cp.riprendiDa, blob); } catch (e) { console.warn(e); } }
-                    cp.riprendiDa = null;
-                    voce.reg[k] = blob; delete cp.durata[k];
-                    if (voce.audio && voce.audio._k === k) voce.audio = null;
-                    try { await db.storage.from('file').upload(voceChiave(k), blob); } catch (e) {}
+                    if (daRec != null && vecchiaRec) { try { blob = await cpUnisci(vecchiaRec, daRec, blob); } catch (e) { console.warn(e); } }
+                    if (qui) {
+                        cp.riprendiDa = null;
+                        voce.reg[k] = blob; delete cp.durata[k];
+                        if (voce.audio && voce.audio._k === k) voce.audio = null;
+                    }
+                    let salvata = false;
+                    try { const r = await db.storage.from('file').upload(chiaveRec, blob); salvata = !r.error; } catch (e) {}
+                    if (salvata && rec._copione) { try { await db.storage.from('file').remove([chiaveRec + '~']); } catch (e) {} }
                     voceProteggiSpazio();
-                    if (voce.parti[k] && voce.parti[k].seg) { voce.parti[k].seg.durata = (Date.now() - t0) / 1000; vmSalva(); }
-                }
-                if (voce.schermo === 'copione') { await cpDurata(k); cp.pos = cp.durata[k] || 0; voceDisegnaCopione(); }
+                    if (rec._copione) { let d = 0; try { d = (await cpDecodifica(blob)).duration; } catch (e) {} letturaSegna(idRec, { finita: false, durata: d }); }
+                    if (qui && voce.parti[k] && voce.parti[k].seg) { voce.parti[k].seg.durata = (Date.now() - t0) / 1000; vmSalva(); }
+                } else if (rec._copione) { try { await db.storage.from('file').remove([chiaveRec + '~']); } catch (e) {} }
+                if (qui && voce.schermo === 'copione') { await cpDurata(k); cp.pos = cp.durata[k] || 0; voceDisegnaCopione(); }
             };
-            rec.start();
+            rec.start(rec._copione ? 4000 : undefined);
             gobboAvvia(cp.riprendiDa == null); schermoAcceso(true);
             const t0 = Date.now();
             const tempo = document.getElementById('v-tempo');
@@ -7667,6 +7727,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             cpConferma = 0; cpFermaRiproduzione();
             try { await db.storage.from('file').remove([voceChiave('L')]); } catch (e) {}
             delete voce.reg.L; delete cp.durata.L; cp.pos = 0; voce.audio = null;
+            letturaSegna(voce.id, { finita: false, durata: 0, pagina: 1 });
             b.textContent = 'Cancella'; b.classList.remove('avviso');
             document.getElementById('v-testo').scrollTop = 0;
             const t = document.getElementById('v-tempo'); t.classList.remove('ok'); t.textContent = '';
@@ -7676,6 +7737,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         async function cpSalva() {
             cpFermaRiproduzione();
             if (voce.reg.L) { try { await db.storage.from('file').upload(voceChiave('L'), voce.reg.L); } catch (e) {} voceProteggiSpazio(); }
+            letturaSegna(voce.id, { finita: !!voce.reg.L, durata: voce.reg.L ? (cp.durata.L || await cpDurata('L')) : 0 });
             voceVai('scheda');
         }
         function cpRifai() { cpFermaRiproduzione(); cp.riprendiDa = null; voceRegistra(true); }
@@ -7701,11 +7763,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 const tot = pezzi.reduce((a, p) => a + p.length, 0), tutto = new Float32Array(tot);
                 let o = 0; pezzi.forEach(p => { tutto.set(p, o); o += p.length; });
                 esp.blob = cpWav(tutto, SR, SR);
-                esp.nome = (voce.titolo || 'testografia').replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' - lettura.wav';
+                // v449: il nome comincia sempre con «Testografia»: cercando questa parola (WhatsApp, Drive, File) si ritrovano tutte le letture
+            esp.nome = 'Testografia - ' + ((voce.titolo || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'lettura') + '.wav';
                 const sec = tot / SR;
                 document.getElementById('esp-info').textContent = durataTesto(Math.round(sec)) + ' · ' + (esp.blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
                 const puoCondividere = !!(navigator.canShare && navigator.canShare({ files: [new File([esp.blob], esp.nome, { type: 'audio/wav' })] }));
                 document.getElementById('esp-condividi').style.display = puoCondividere ? '' : 'none';
+                // senza Condividi, Salva diventa il pulsante principale
+                const bs = document.getElementById('esp-salva'); bs.classList.toggle('esp-secondario', puoCondividere); bs.classList.toggle('esp-rosso', !puoCondividere);
                 document.getElementById('v-esporta').classList.add('aperto');
             } catch (e) { console.warn(e); mostraAvviso('Non riesco a preparare il file audio.'); }
             btn.disabled = false; btn.querySelector('span').textContent = 'Esporta';
@@ -7720,6 +7785,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
         function espChiudi() { document.getElementById('v-esporta').classList.remove('aperto'); }
         // lo spazio di Testografia nel browser: da non cancellare quando manca memoria
+        document.addEventListener('visibilitychange', () => {
+            const r = voce.registratore;
+            if (document.visibilityState === 'hidden' && r && r._copione && r.state === 'recording') { try { r.requestData(); } catch (e) {} }
+        });
         function voceProteggiSpazio() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
         // ======== v436: mentre si legge ad alta voce il testo sale da solo, come un gobbo; lo schermo resta acceso ========
         const gobbo = { attivo: false, pausa: false, ultimo: 0, raf: 0, righe: Number(localStorage.getItem('gobbo_righe')) || 16, resto: 0, blocco: null };
@@ -7825,10 +7894,23 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         window.addEventListener('resize', () => setTimeout(paginaIndica, 50));
         function paginaIndica() {
             const el = document.getElementById('v-testo'), out = document.getElementById('cp-pagina'); if (!el || !out) return;
+            if (voce.daRipristinare && voce.daRipristinare === el.dataset.id && voce.schermo === 'copione') {
+                const id = voce.daRipristinare; voce.daRipristinare = null;
+                const st = letturaStato(id), pr = pagineRighe(el);
+                if (!st.finita && st.pagina > 1 && pr.inizi.length > 1) {
+                    el.style.scrollBehavior = 'auto';
+                    el.scrollTop = pr.inizi[Math.min(st.pagina, pr.inizi.length) - 1];
+                    el.style.scrollBehavior = '';
+                }
+            }
             const p = pagineRighe(el), tot = Math.max(1, p.inizi.length);
             let ora = 1; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i + 1; });
             out.textContent = tot > 1 ? ora + ' / ' + tot : '';
             paginaTaglia();
+            if (voce.schermo === 'copione' && el.dataset.id && el.dataset.id === String(voce.id) && !voce.daRipristinare) {
+                const st = letturaStato(voce.id);
+                if (st.pagina !== ora || st.pagine !== tot) letturaSegna(voce.id, { pagina: ora, pagine: tot });
+            }
         }
         function gobboTocco() {
             if (!gobbo.attivo) return;

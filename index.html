@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 444 (30 novembre 2026)
+    TESTOGRAFIA — versione 447 (2 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -1378,7 +1378,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 446]</div>
+    <div id="version-label">[VERSIONE 447]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -4263,6 +4263,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 const frag = range.cloneContents();
                 const tmp = document.createElement('div');
                 tmp.appendChild(frag);
+                // v447: un passo che attraversa un cambio di pagina non si porta dietro la scritta «PAGINA nn»
+                tmp.querySelectorAll('.segnapagina').forEach(el => el.remove());
                 tmp.querySelectorAll('sup.nota-ref').forEach(sup => {
                     const pg = sup.getAttribute('data-page') || paginaOrigineDefault || '1';
                     const mk = sup.getAttribute('data-marker') || '';
@@ -4378,6 +4380,19 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                             if (allElements[i].classList.contains('titolo-sezione')) { sezioneOrigine = allElements[i].innerText.trim().substring(0, 80); break; }
                         }
                         const testoConMarker = estraiTestoConMarker(range, paginaOrigine, testoIdAttr);
+                        // v447: se il passo finisce in un'altra pagina, la fonte indica le due pagine
+                        if (paginaOrigine) {
+                            let nf = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
+                            if (nf && nf.nodeType === 1 && range.endContainer.nodeType === 1 && range.endOffset > 0 && nf.childNodes[range.endOffset - 1]) {
+                                const c = nf.childNodes[range.endOffset - 1]; nf = c.nodeType === 1 ? c : nf;
+                            }
+                            const pf = nf && nf.closest ? nf.closest('.segnapagina, .testo-originale, .testo-indice, .testo-abstract, .testo-metadati, .testo-nota, .titolo-sezione') : null;
+                            let fineIdx = pf ? allElements.indexOf(pf) : -1, paginaFine = '';
+                            for (let i = fineIdx; i >= 0; i--) {
+                                if (allElements[i].classList.contains('segnapagina')) { const m = allElements[i].innerText.match(/\d+/); if (m) paginaFine = m[0]; break; }
+                            }
+                            if (paginaFine && paginaFine !== paginaOrigine && fineIdx > thisIndex) paginaOrigine = paginaOrigine + '–' + paginaFine;
+                        }
                         if (!testoConMarker) { btnFluttuante.style.display = 'none'; return; }
                         const tHtml = testoInLettura;
                         const fonteHtml = { testoId: testoIdAttr, titolo: (tHtml && tHtml.titolo) || titoloTesto, autore: tHtml ? (tHtml.autore || '') : '', edizione: tHtml ? (tHtml.edizione || '') : '', tipo: tHtml ? (tHtml.tipo || 'originale') : 'originale', haPdf: false };
@@ -7739,8 +7754,61 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         let paginaSfoglio = 0, paginaX = null, paginaY = null;
         function paginaGira(verso) {
             const el = document.getElementById('v-testo');
-            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
-            el.scrollTo({ top: Math.max(0, el.scrollTop + verso * passo), behavior: 'smooth' });
+            const p = pagineRighe(el);
+            if (!p.inizi.length) return;
+            let ora = 0; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i; });
+            const dove = Math.max(0, Math.min(p.inizi.length - 1, ora + verso));
+            el.scrollTo({ top: p.inizi[dove], behavior: 'smooth' });
+        }
+        // v447: le pagine si calcolano sulle righe vere del testo (titoli, spazi fra le parti, separatori compresi):
+        // ogni pagina comincia con una riga intera e la riga che non ci sta tutta passa alla pagina dopo
+        const pagRighe = { chiave: '', righe: [], inizi: [] };
+        function righeDelTesto(el) {
+            const base = el.getBoundingClientRect().top - el.scrollTop, righe = [];
+            const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
+            let n;
+            while ((n = w.nextNode())) {
+                if (!n.textContent.trim()) continue;
+                r.selectNodeContents(n);
+                for (const q of r.getClientRects()) { if (q.height > 0 && q.width > 0) righe.push({ su: q.top - base, giu: q.bottom - base }); }
+            }
+            righe.sort((a, b) => a.su - b.su);
+            // i pezzi della stessa riga (corsivi, richiami) diventano una riga sola
+            const unite = [];
+            righe.forEach(q => {
+                const u = unite[unite.length - 1];
+                if (u && q.su < u.giu - Math.min(u.giu - u.su, q.giu - q.su) / 2) { u.su = Math.min(u.su, q.su); u.giu = Math.max(u.giu, q.giu); }
+                else unite.push({ su: q.su, giu: q.giu });
+            });
+            return unite;
+        }
+        function pagineRighe(el) {
+            const chiave = [el.dataset.id || '', el.textContent.length, el.clientWidth, el.clientHeight, el.scrollHeight].join('|');
+            if (chiave === pagRighe.chiave) return pagRighe;
+            const righe = righeDelTesto(el), alto = el.clientHeight, inizi = [0];
+            const margine = Math.max(0, parseFloat(getComputedStyle(el).paddingTop) || 0);
+            righe.forEach(q => {
+                const s = inizi[inizi.length - 1];
+                if (q.giu > s + alto - 1 && q.su - margine > s) inizi.push(Math.max(0, Math.floor(q.su - margine)));
+            });
+            // l'ultima pagina comincia dove il testo può arrivare (la riga a metà in alto resta nascosta)
+            const fondo = Math.max(0, el.scrollHeight - el.clientHeight);
+            const raggiungibili = [];
+            inizi.forEach(t => { t = Math.min(t, fondo); if (!raggiungibili.length || t > raggiungibili[raggiungibili.length - 1] + 2) raggiungibili.push(t); });
+            pagRighe.chiave = chiave; pagRighe.righe = righe; pagRighe.inizi = raggiungibili;
+            return pagRighe;
+        }
+        // la riga che non ci sta tutta resta nascosta finché non si gira la pagina
+        function paginaTaglia() {
+            const el = document.getElementById('v-testo'); if (!el) return;
+            if (!document.body.classList.contains('telefono') || !el.closest('#v-copione')) { el.style.clipPath = ''; return; }
+            const p = pagineRighe(el), su = el.scrollTop, giu = su + el.clientHeight;
+            let tagliaSu = 0, tagliaGiu = 0;
+            for (const q of p.righe) {
+                if (q.su < su - 1 && q.giu > su + 1) tagliaSu = Math.max(tagliaSu, q.giu - su);
+                if (q.su < giu - 1 && q.giu > giu + 1) { tagliaGiu = Math.max(tagliaGiu, giu - q.su); }
+            }
+            el.style.clipPath = (tagliaSu || tagliaGiu) ? 'inset(' + Math.ceil(tagliaSu) + 'px 0 ' + Math.ceil(tagliaGiu) + 'px 0)' : '';
         }
         setTimeout(() => {
             const el = document.getElementById('v-testo'); if (!el) return;
@@ -7754,12 +7822,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }, 0);
         document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('v-testo'); if (el) el.addEventListener('scroll', () => paginaIndica(), { passive: true }); });
         setTimeout(() => { const el = document.getElementById('v-testo'); if (el && !el._pag) { el._pag = 1; el.addEventListener('scroll', () => paginaIndica(), { passive: true }); } }, 0);
+        window.addEventListener('resize', () => setTimeout(paginaIndica, 50));
         function paginaIndica() {
             const el = document.getElementById('v-testo'), out = document.getElementById('cp-pagina'); if (!el || !out) return;
-            const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
-            const alto = el.scrollHeight - el.clientHeight * 0.55;
-            const tot = Math.max(1, Math.ceil(alto / passo)), ora = Math.min(tot, Math.floor((el.scrollTop + 2) / passo) + 1);
+            const p = pagineRighe(el), tot = Math.max(1, p.inizi.length);
+            let ora = 1; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i + 1; });
             out.textContent = tot > 1 ? ora + ' / ' + tot : '';
+            paginaTaglia();
         }
         function gobboTocco() {
             if (!gobbo.attivo) return;

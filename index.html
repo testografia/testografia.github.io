@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 452 (2 dicembre 2026)
+    TESTOGRAFIA — versione 453 (3 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -1402,7 +1402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 452]</div>
+    <div id="version-label">[VERSIONE 453]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1424,7 +1424,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div id="top-bar-left">
             <button id="vm-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button>
             <div class="logo-wrapper" id="logo-container" onclick="if (videoDisponibile) apriVideo()">
-                <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 58.48 33.57" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>
+                <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 59.85 32.61" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="'Montserrat', sans-serif" font-weight="300" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>
                 <!-- con il video disponibile, al posto del logo c'e' uno schermo: cliccandolo parte il video -->
                 <svg class="occhio-video" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="24" height="24" role="img" aria-label="Guarda il video">
                     <rect x="5" y="8" width="30" height="20" rx="2" fill="#ffffff" stroke="#000" stroke-width="2.2"/>
@@ -4289,6 +4289,44 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
         }
 
+        // v453: allarga un intervallo di testo fino ai confini delle parole (lettere e cifre), senza passare ad altra riga o paragrafo
+        function selezioneAParoleIntere(range, radice) {
+            const lettera = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
+            const blocco = n => (n.nodeType === 3 ? n.parentElement : n).closest('p, div, li, h1, h2, h3, h4, h5, h6, td, .textLayer');
+            const testi = []; const w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) testi.push(t);
+            const attaccati = (a, b) => {   // due nodi di testo consecutivi nella stessa riga, senza a capo fra loro
+                if (blocco(a) !== blocco(b)) return false;
+                if (blocco(a) && blocco(a).classList.contains('textLayer')) {
+                    // nei PDF ogni riga e' fatta di pezzi senza a capo: si uniscono solo pezzi sulla stessa riga, uno accanto all'altro
+                    const ra = a.parentElement.getBoundingClientRect(), rb = b.parentElement.getBoundingClientRect();
+                    return Math.abs(ra.top - rb.top) < Math.min(ra.height, rb.height) * 0.5 && rb.left - ra.right < 1.5 && rb.left - ra.right > -3;
+                }
+                const r = document.createRange(); r.setStartAfter(a); r.setEndBefore(b);
+                const fr = r.cloneContents(); return !fr.querySelector('br') && !fr.textContent.trim();
+            };
+            let cambiato = false;
+            let n = range.startContainer, o = range.startOffset;
+            if (n.nodeType === 3 && o < n.data.length && lettera(n.data[o])) {
+                for (;;) {
+                    while (o > 0 && lettera(n.data[o - 1])) { o--; cambiato = true; }
+                    if (o > 0) break;
+                    const prec = testi[testi.indexOf(n) - 1];
+                    if (prec && prec.data.length && lettera(prec.data[prec.data.length - 1]) && attaccati(prec, n)) { n = prec; o = prec.data.length; cambiato = true; } else break;
+                }
+                if (cambiato) range.setStart(n, o);
+            }
+            let m = range.endContainer, q = range.endOffset, fine = false;
+            if (m.nodeType === 3 && q > 0 && lettera(m.data[q - 1])) {
+                for (;;) {
+                    while (q < m.data.length && lettera(m.data[q])) { q++; fine = true; }
+                    if (q < m.data.length) break;
+                    const succ = testi[testi.indexOf(m) + 1];
+                    if (succ && succ.data.length && lettera(succ.data[0]) && attaccati(m, succ)) { m = succ; q = 0; fine = true; } else break;
+                }
+                if (fine) range.setEnd(m, q);
+            }
+            return cambiato || fine;
+        }
         document.addEventListener('mouseup', function(e) {
             try {
                 const btnFluttuante = document.getElementById('btn-fluttuante');
@@ -4325,6 +4363,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     let foglio = p.closest('.foglio-libro');
                     
                     if (!foglio) return;
+                    // v453: la selezione si allarga alle parole intere: nessun frammento comincia o finisce a meta' parola
+                    if (selezioneAParoleIntere(range, foglio)) { selezione.removeAllRanges(); selezione.addRange(range); }
 
                     if (isPdfTextLayer) {
                         let testoConMarker = selezione.toString().trim();
@@ -6304,7 +6344,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         const AUTORI_FONTI = ${autoriJson};
         const TIPI_DOC = { testo: 'Ricomposizione', sequenza: 'Montaggio', fonti: 'Fonti' };
         const MOTTO = 'LEGGI SCRIVI USA IL TESTO';
-        const LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 2 36 36" width="60" height="60"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 58.48 33.57" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>';
+        const LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 2 36 36" width="60" height="60"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 59.85 32.61" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>';
         // frontespizio per Word ed EPUB (nel PDF si disegna a parte): tipo, titolo, «Ricomposizione da», Testografia
         function htmlCopertina(conLogo) {
             const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -6487,7 +6527,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 pagina.drawSvgPath('M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z', Object.assign({ color: rgb(0.84, 0.84, 0.84) }, o));
                 pagina.drawSvgPath('M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z', Object.assign({ color: rgb(0.741, 0.741, 0.741) }, o));
                 // il contorno: dall'alto, a sinistra, sotto, fino a una breve coda a destra
-                pagina.drawSvgPath('M 50 4 A 16 16 0 1 0 58.48 33.57', Object.assign({ borderColor: nero, borderWidth: 1.2, borderLineCap: LineCapStyle.Round }, o));
+                pagina.drawSvgPath('M 50 4 A 16 16 0 1 0 59.85 32.61', Object.assign({ borderColor: nero, borderWidth: 1.2, borderLineCap: LineCapStyle.Round }, o));
                 pagina.drawSvgPath('M 34 24 L 50 24', Object.assign({ borderColor: nero, borderWidth: 0.9 }, o));
                 // la linea diritta: dal basso del cerchio fino appena sopra «tutto»
                 pagina.drawSvgPath('M 50 10.9 L 50 36', Object.assign({ borderColor: nero, borderWidth: 1.2, borderLineCap: LineCapStyle.Round }, o));

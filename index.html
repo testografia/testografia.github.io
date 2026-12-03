@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 453 (3 dicembre 2026)
+    TESTOGRAFIA — versione 454 (3 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -141,6 +141,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #v-copione .v-testo .v-cor { display: flex; justify-content: space-between; gap: 10px; font-size: 0.82em; line-height: 1.35; padding: 0.45em 0; border-bottom: 1px solid rgba(0,0,0,0.1); text-align: left; }
         #v-copione .v-testo .v-cor .sig { font-family: var(--font-ui); font-size: 0.7em; letter-spacing: 0.06em; white-space: nowrap; }
         #v-copione .v-testo .v-cor.letture { color: #666; }
+    
+        /* v454: la pagina d'apertura del telefono come copertina */
+        #voce #v-elenco .v-cerca { margin: -8px auto 22px !important; }
+        #voce #v-elenco .v-conta { align-self: center; background: none; border: none; padding: 4px 6px; margin: 0 0 22px; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #A8352C; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; white-space: nowrap; }
+        #voce #v-elenco:not(.el-aperto) #v-lista .v-voce:not(:first-child) { display: none !important; }
+        #voce #v-elenco .v-scegli-piede { position: fixed; left: 0; right: 0; top: 75vh; transform: translateY(-50%); padding: 0 !important; z-index: 5; pointer-events: none; }
+        #voce #v-elenco .v-scegli-piede .v-scegli { pointer-events: auto; }
+        #voce #v-elenco.piede-sotto .v-scegli-piede { position: static; transform: none; padding: 30px 0 40px !important; }
+        #voce #v-elenco.el-aperto #v-lista .v-voce-incipit { display: none !important; }
+        #voce #v-elenco.el-aperto #v-lista .v-voce, #voce #v-elenco.el-aperto #v-lista .v-voce.fil-s, #voce #v-elenco.el-aperto #v-lista .v-voce.fil-c, #voce #v-elenco.el-aperto #v-lista .v-voce.fil-d { background: none !important; background-image: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 18px 4px !important; border-bottom: 1px solid #e4e0d8 !important; min-height: 0 !important; height: auto !important; }
+        #voce #v-elenco.el-aperto #v-lista .v-voce:first-child { border-top: 1px solid #e4e0d8 !important; }
+        #voce #v-elenco.el-aperto #v-lista div:has(> .v-voce), #voce #v-elenco.el-aperto #v-lista { gap: 0 !important; }
+        #voce #v-elenco.el-aperto #v-lista .v-voce .v-voce-testa { margin: 0 !important; align-items: baseline; }
+        #voce #v-elenco.el-aperto #v-lista .v-voce .v-voce-testa .v-voce-tit { font-family: var(--font-testo), serif !important; font-size: 19px !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
     </style>
 
     <style>
@@ -1402,7 +1416,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 453]</div>
+    <div id="version-label">[VERSIONE 454]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1475,6 +1489,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div class="v-logo" id="v-logo"></div>
                 <div class="v-testata-txt"><div class="v-marchio">LE TUE LETTURE</div><div class="v-motto">Dai voce al testo</div></div>
             </div>
+            <button type="button" id="v-conta" class="v-conta" onclick="voceElencoApri()" style="display:none"></button>
             <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <div id="v-lista"></div>
@@ -7102,7 +7117,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const pieni = (data || []).filter(m => m.tipo !== 'voce' && (m.stato && ((m.stato.catena || []).length || m.stato.operandoSinistro))).sort((a, b) => attivita(b).localeCompare(attivita(a)));
             for (const m of pieni) await letturaRecupera(m.id);
             const lista = document.getElementById('v-lista');
-            if (!pieni.length) { lista.innerHTML = ''; voceRiempi(); return; }
+            if (!pieni.length) { lista.innerHTML = ''; voce.nLetture = 0; voceElencoStato(); voceRiempi(); return; }
             const righe = [];
             // ogni ricomposizione ha il suo numero, nell'ordine in cui e' arrivata sul telefono
             const numero = {};
@@ -7125,8 +7140,23 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
             lista.innerHTML = righe.map(r => r.html).join('');
-            document.getElementById('v-cerca').style.display = righe.length > 5 ? '' : 'none';
+            voce.nLetture = righe.length;
+            voceElencoStato();
+            document.getElementById('v-cerca').style.display = (voce.elencoAperto && righe.length > 5) ? '' : 'none';
             voceFiltra(document.getElementById('v-cerca').value);
+        }
+        // v454: la pagina d'apertura e' una copertina: l'ultima lettura come scheda; «n letture» apre l'elenco di tutte, a righe
+        function voceElencoStato() {
+            const el = document.getElementById('v-elenco'), b = document.getElementById('v-conta'), n = voce.nLetture || 0;
+            el.classList.toggle('el-aperto', !!voce.elencoAperto);
+            b.style.display = n > 1 ? '' : 'none';
+            b.textContent = voce.elencoAperto ? 'chiudi' : n + ' letture';
+        }
+        function voceElencoApri() {
+            voce.elencoAperto = !voce.elencoAperto;
+            if (!voce.elencoAperto) { const c = document.getElementById('v-cerca'); c.value = ''; voceFiltra(''); }
+            document.getElementById('v-cerca').style.display = (voce.elencoAperto && (voce.nLetture || 0) > 5) ? '' : 'none';
+            voceElencoStato(); voceRiempi();
         }
         function voceFiltra(q) {
             q = (q || '').trim().toLowerCase();
@@ -7140,6 +7170,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             el.classList.toggle('v-vuoto', !vis.length);
             const inc = vis.map(v => v.querySelector('.v-voce-incipit')).filter(Boolean);
             inc.forEach(i => i.style.webkitLineClamp = '');
+            // v454: il pulsante nero sta a meta' della meta' inferiore; se l'elenco aperto ci arriva, scende sotto l'elenco
+            el.classList.remove('piede-sotto');
+            const lista0 = document.getElementById('v-lista');
+            if (voce.elencoAperto && lista0.getBoundingClientRect().bottom + 24 > window.innerHeight * 0.75 - 28) el.classList.add('piede-sotto');
+            return;   // v454: le schede non si allungano piu' a riempire lo schermo
             if (!inc.length) return;
             const lh = parseFloat(getComputedStyle(inc[0]).lineHeight) || 20;
             const lista = document.getElementById('v-lista'), piede = el.querySelector('.v-scegli-piede');
@@ -7246,7 +7281,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (schermo === 'leggio') { vmEntra(); return; }
             if (typeof k === 'number') voce.k = Math.max(0, Math.min(k, voce.parti.length - 1));
             document.querySelectorAll('#voce .v-schermo').forEach(s => s.classList.toggle('attivo', s.id === 'v-' + schermo));
-            if (schermo === 'elenco') voceElenco();
+            if (schermo === 'elenco') { voce.elencoAperto = false; voceElenco(); }   // v454: ogni apertura riparte dalla copertina
             else if (schermo === 'scheda') voceDisegnaScheda();
             else if (schermo === 'copione') { document.getElementById('v-testo').dataset.id = ''; voceDisegnaCopione(); }
             else if (schermo === 'ascolto') voceDisegnaAscolto(true);

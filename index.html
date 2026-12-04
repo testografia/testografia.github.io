@@ -239,6 +239,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-copione .cp-tre .ed-tondo.ed-rec i { width: 34px !important; height: 34px !important; font-size: 8.5px !important; }
         #voce #v-copione .cp-tre .ed-tondo.ed-rec.in-corso i { font-size: 11px !important; }
         #voce #v-copione .cp-orecchio { display: block; }
+        /* v475: REC sempre al centro dello schermo; le cuffiette a sinistra ed Esporta a destra, ciascuno nella sua meta' */
+        #voce #v-copione .cp-tre { display: grid !important; grid-template-columns: 1fr auto 1fr; column-gap: 26px !important; justify-items: center; width: 100%; }
+        #voce #v-copione .cp-tre > #cp-ascolta { justify-self: end; }
+        #voce #v-copione .cp-tre > #v-btn-esporta { justify-self: start; }
         #voce #v-copione .cp-tre .ed-tondo.ed-rec.in-corso i { font-size: 8.5px !important; }
         #voce #v-copione .cp-tre .ed-tondo span { font-size: 7.5px !important; margin-top: 0 !important; }
         /* v465: su Firefox la barra non si stringeva e il tempo usciva a destra: la barra prende solo lo spazio che resta */
@@ -1845,7 +1849,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 474]</div>
+    <div id="version-label">[VERSIONE 475]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 

@@ -209,6 +209,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     
         /* v460: «Nuovo testo» al centro dello schermo; la testata sopra, «Testi letti» sotto */
         #voce #v-elenco .v-icone { top: calc(40vh - 27px) !important; transform: none !important; }
+        /* v469: un po' piu' di spazio fra i due bottoni; «Testi letti» diventa «Letture» */
+        #voce #v-elenco .v-icone { gap: 36px !important; }
         #voce #v-elenco .v-testata { top: 14vh !important; }
         /* v462: pagina 1 più in alto di un decimo dello schermo */
     
@@ -1836,7 +1838,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 468]</div>
+    <div id="version-label">[VERSIONE 469]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1913,11 +1915,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             <!-- v458: estrema semplificazione: due icone. La nera sceglie un testo nuovo; la rossa apre i testi gia' letti -->
             <div class="v-icone">
                 <div class="v-icona"><label class="v-scegli" for="v-file" aria-label="Scegli un nuovo testo da leggere"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></label><span>Nuovo testo</span></div>
-                <div class="v-icona" id="v-icona-letti"><button type="button" class="v-scegli v-scegli-rosso" onclick="voceVai('letti')" aria-label="Testi letti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></button><span>Testi letti</span></div>
+                <div class="v-icona" id="v-icona-letti"><button type="button" class="v-scegli v-scegli-rosso" onclick="voceVai('letti')" aria-label="Letture"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></button><span>Letture</span></div>
             </div>
         </div>
         <div class="v-schermo" id="v-letti">
-            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit">Testi letti</div><div class="v-conta"></div></div>
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit">Letture</div><div class="v-conta"></div></div>
             <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <div id="v-lista"></div>
         </div>
@@ -6696,11 +6698,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         .modal-btn { padding: 6px 18px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; }
         .modal-btn.cancel { background: #fff; border-color: #ccc; color: #333; }
         .modal-btn.cancel:hover { background: #f0f0f0; border-color: #999; }
-        .modal-btn.save { background: #000; color: #fff; border-color: #000; }
-        .modal-btn.save:hover { background: #333; border-color: #333; }
+        .modal-btn.save { background: #A8352C; color: #fff; border-color: #A8352C; }
+        .modal-btn.save:hover { background: #8f2c25; border-color: #8f2c25; }
         .export-footer { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 40px; position: relative; z-index: 100; }
-        .btn-salva-unico { padding: 10px 24px; background: #ffffff; color: #000000; border: 1px solid #000000; border-radius: 6px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .btn-salva-unico:hover { background: #f0f0f0; }
+        .btn-salva-unico { padding: 10px 24px; background: #A8352C; color: #ffffff; border: 1px solid #A8352C; border-radius: 6px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .btn-salva-unico:hover { background: #8f2c25; }
         p.h { font-weight: 600; text-indent: 0 !important; margin-top: 1.6em; text-align: left; }
         p.et { text-indent: 0 !important; margin-top: 1.1em; text-align: left; font-size: 0.78em; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #444; letter-spacing: 0.02em; line-height: 1.5; }
         p.cit { margin-left: 1.2em; text-indent: 0 !important; text-align: justify; }
@@ -6986,10 +6988,57 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             // ---- frontespizio: il tipo di documento in alto, il titolo, «Ricomposizione da» e gli autori, Testografia e il logo in basso ----
             const tipoDoc = TIPI_DOC[docCorrente] || '';
             const MONT = docCorrente === 'sequenza';
-            if (!MONT) {
+            // v469: la figura della copertina: le lettere di TESTOGRAFIA, prima sparse e poi allineate,
+            // dentro un riquadro invisibile (X0..X1, Y0..Y1 in mm dall'alto). Sempre uguale: il caso ha un seme fisso.
+            function figuraLettere(variante) {
+                let seme = 469;
+                const caso = () => { seme = (seme * 1103515245 + 12345) % 2147483648; return seme / 2147483648; };
+                const X0 = 35, X1 = 175, Y0 = 56, Y1 = 112;
+                const lettera = (c, cx, cy, font, size, ang) => {
+                    const w = larghezza(c, font, size), hc = size * 0.34 / MM, a = ang * Math.PI / 180;
+                    const ox = cx - (w / 2 * Math.cos(a) - hc * Math.sin(a));
+                    const oy = (PH - cy) - (w / 2 * Math.sin(a) + hc * Math.cos(a));
+                    pagina.drawText(c, { x: ox * MM, y: oy * MM, size: size, font: font, color: NERO, rotate: degrees(ang) });
+                };
+                const PAROLA = 'TESTOGRAFIA'.split('');
+                if (variante === 'B') {
+                    // sopra la nuvola delle lettere sparse; sotto la parola allineata
+                    const posti = [];
+                    PAROLA.forEach((c, i) => {
+                        let cx, cy, k = 0;
+                        do { cx = X0 + 12 + caso() * (X1 - X0 - 24); cy = Y0 + 8 + caso() * 30; k++; }
+                        while (k < 60 && posti.some(q => Math.abs(q[0] - cx) < 11 && Math.abs(q[1] - cy) < 9));
+                        posti.push([cx, cy]);
+                        lettera(caso() < 0.4 ? c.toLowerCase() : c, cx, cy, caso() < 0.5 ? FONT.i : FONT.r, 14 + caso() * 16, (caso() * 2 - 1) * 80);
+                    });
+                    const fs = 15, sp = 3.2;
+                    const w = PAROLA.reduce((a, c) => a + larghezza(c, FONT.r, fs), 0) + sp * (PAROLA.length - 1);
+                    let x = (PW - w) / 2;
+                    PAROLA.forEach(c => { const wc = larghezza(c, FONT.r, fs); lettera(c, x + wc / 2, Y1 - 6, FONT.r, fs, 0); x += wc + sp; });
+                    return;
+                }
+                // A: una sola riga che si ricompone: le prime lettere sparse e girate, le ultime allineate
+                const fs = 22, sp = 4.2, n = PAROLA.length;
+                const w = PAROLA.reduce((a, c) => a + larghezza(c, FONT.r, fs), 0) + sp * (n - 1);
+                let x = (PW - w) / 2;
+                const base = (Y0 + Y1) / 2 + 8;
+                PAROLA.forEach((c, i) => {
+                    const t = i / (n - 1), e = 1 - Math.pow(1 - t, 1.5), lib = 1 - e;
+                    const size = fs * (0.85 + 0.15 * e + (caso() - 0.3) * 0.6 * lib);
+                    const wc = larghezza(c, FONT.r, fs);
+                    const cx = x + wc / 2 + (caso() * 2 - 1) * 7 * lib;
+                    const cy = base - (caso() * 0.8 + 0.2) * 32 * lib;
+                    lettera(c, cx, cy, lib > 0.25 && caso() < 0.45 ? FONT.i : FONT.r, size, (caso() * 2 - 1) * 110 * lib);
+                    x += wc + sp;
+                });
+            }
+            const VARIANTE_COPERTINA = (window.TG_COPERTINA || 'A');
+            // ---- copertina, per ogni documento: il tipo in alto, la figura, il titolo, «Ricomposizione da», TESTOGRAFIA in basso ----
             nuovaPagina();
             y = 40;
             scriviSpaziatoCentrato(tipoDoc.toUpperCase(), FONT.r, 16, 1.7, NERO);
+            figuraLettere(VARIANTE_COPERTINA);
+            if (window.TG_COPERTINA_RIQUADRO) pagina.drawRectangle({ x: 35 * MM, y: (PH - 112) * MM, width: 140 * MM, height: 56 * MM, borderColor: rgb(0.8, 0.8, 0.8), borderWidth: 0.4 });
             const righeTit = dividiRighe(scrivibile(titoloBase), FONT.r, 28, W, W);
             y = 130 - (righeTit.length - 1) * 6;
             righeTit.forEach(r => { scriviCentrato(r, FONT.r, 28); y += 12; });
@@ -7002,6 +7051,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             y = PH - 48;
             scriviSpaziatoCentrato('TESTOGRAFIA', FONT.h, 8, 1.0, NERO);
+            if (!MONT) {
 
             // ---- prima pagina del testo: titolo e, sotto, il tipo di documento ----
             nuovaPagina();
@@ -7246,8 +7296,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const largMotto = caratteriMotto.reduce((a, c) => a + larghezza(c, FONT.h, 7), 0) + 0.75 * (caratteriMotto.length - 1);
             const caratteriFirma = Array.from('TESTOGRAFIA');
             pdf.getPages().forEach((p, i) => {
-                if (i === 0 && !MONT) return;
-                const n = String(MONT ? i + 1 : i);
+                if (i === 0) return;   // v469: anche il Montaggio ha la copertina
+                const n = String(i);
                 p.drawText(n, { x: (PW - MR - larghezza(n, FONT.r, 10)) * MM, y: 15 * MM, size: 10, font: FONT.r, color: NERO });
                 const largFirma = caratteriFirma.reduce((a, c) => a + larghezza(c, FONT.h, 6.5), 0) + 0.9 * (caratteriFirma.length - 1);
                 let xf = (PW - largFirma) / 2;
@@ -7567,7 +7617,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 div.querySelectorAll('p, div, br, li, h1, h2, h3').forEach(e => e.after(' '));
                 let inizio = div.textContent.replace(/\s+/g, ' ').trim().slice(0, 3000); inizio = inizio.charAt(0).toLocaleUpperCase('it') + inizio.slice(1);
                 const posto = ['s', 'c', 'd', 'd', 'c', 's'][righe.length % 6];
-                righe.push('<div class="v-voce fil-' + posto + '" data-iniziale="' + voceEsc(inizio.replace(/^[^\p{L}]+/u, '').charAt(0)) + '" onclick="voceVai(\'copione\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-corpo"><div class="v-voce-testa"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-stato">' + voceEsc(statoLettura) + '</div></div><button class="v-togli" aria-label="Togli dai Testi letti" onclick="event.stopPropagation(); voceTogliChiedi(this)">&times;</button><div class="v-togli-domanda" onclick="event.stopPropagation()">Togliere questo testo? Si cancellano il testo e la sua lettura.<br><button class="v-togli-si" onclick="voceTogli(' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')">Togli</button><button class="v-togli-no" onclick="voceTogliNo(this)">no</button></div><div class="v-voce-incipit">' + voceEsc(inizio) + '</div></div><div class="v-voce-da" hidden>' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div></div>');
+                righe.push('<div class="v-voce fil-' + posto + '" data-iniziale="' + voceEsc(inizio.replace(/^[^\p{L}]+/u, '').charAt(0)) + '" onclick="voceVai(\'copione\', 0, ' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')"><div class="v-voce-corpo"><div class="v-voce-testa"><div class="v-voce-tit">' + voceEsc(m.nome || 'Senza titolo') + '</div><div class="v-voce-stato">' + voceEsc(statoLettura) + '</div></div><button class="v-togli" aria-label="Togli dalle Letture" onclick="event.stopPropagation(); voceTogliChiedi(this)">&times;</button><div class="v-togli-domanda" onclick="event.stopPropagation()">Togliere questo testo? Si cancellano il testo e la sua lettura.<br><button class="v-togli-si" onclick="voceTogli(' + JSON.stringify(String(m.id)).replace(/"/g, '&quot;') + ')">Togli</button><button class="v-togli-no" onclick="voceTogliNo(this)">no</button></div><div class="v-voce-incipit">' + voceEsc(inizio) + '</div></div><div class="v-voce-da" hidden>' + (voceAutori(pezzi).length ? 'ricomposizione da ' + voceEsc(voceElenca(voceAutori(pezzi))) : 'ricomposizione') + '</div></div>');
                 righe[righe.length - 1] = { html: righe[righe.length - 1], parti: parti, reg: reg };
             }
             lista.innerHTML = righe.map(r => r.html).join('');

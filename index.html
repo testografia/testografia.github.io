@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 456 (4 dicembre 2026)
+    TESTOGRAFIA — versione 459 (4 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -168,15 +168,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     
         /* v456: il Corpus nella pagina di lettura */
         #voce #v-copione #cp-pagina { white-space: nowrap; }
-        #voce #v-copione .v-testo.v-testo-intero, #voce #v-copione .v-testo { padding-bottom: 100vh !important; }   /* ogni pagina, anche l'ultima, può cominciare dove deve */
         #v-copione .v-testo .ed-h-corpus { margin-top: 0.6em; }
         #v-copione .v-testo .ed-corpus-nota { font-family: var(--font-testo); font-style: italic; font-size: 0.82em; line-height: 1.35; text-align: center; color: #555; margin: 0 0 1.4em; }
         #v-copione .v-testo .ed-corpus-sotto { font-family: var(--font-ui); font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #888; margin: 1.2em 0 0.3em; }
-        #v-copione .v-testo .v-cor[data-fr] { cursor: pointer; }
         #v-copione .v-testo .v-cor[data-fr] .sig { color: #A8352C; }
         #v-copione .v-testo .ed-corpus-letture .v-cor { border-bottom: none !important; padding: 0.25em 0 !important; color: #777; }
         #v-copione .v-testo .ed-parte.ed-acceso { animation: edAcceso 2.6s ease-out; }
         @keyframes edAcceso { 0% { background: rgba(168,53,44,0.22); } 70% { background: rgba(168,53,44,0.12); } 100% { background: transparent; } }
+    
+        /* v458: pagina 1 con due icone; pagina dei testi letti; nella lettura niente trattini fra i frammenti e, in fondo, il Montaggio */
+        #voce #v-elenco.attivo { justify-content: flex-start; }
+        #voce #v-elenco .v-testata { position: fixed !important; left: 0; right: 0; top: 34vh; transform: translateY(-50%); margin: 0 !important; }
+        #voce #v-elenco .v-icone { position: fixed; left: 0; right: 0; top: 75vh; transform: translateY(-50%); display: flex; justify-content: center; gap: 56px; }
+        #voce #v-elenco .v-icona { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        #voce #v-elenco .v-icona span { font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #333; white-space: nowrap; }
+        #voce .v-scegli.v-scegli-rosso { background: #A8352C !important; border: none; cursor: pointer; padding: 0; }
+        #voce #v-letti { display: none; flex-direction: column; height: 100%; }
+        #voce #v-letti.attivo { display: flex; }
+        #voce #v-letti .v-cerca { margin: 10px auto 6px !important; }
+        #voce #v-letti #v-lista { flex: 1 1 auto; overflow-y: auto; padding: 6px 26px 30px; gap: 0 !important; display: block; }
+        #voce #v-letti #v-lista .v-voce, #voce #v-letti #v-lista .v-voce.fil-s, #voce #v-letti #v-lista .v-voce.fil-c, #voce #v-letti #v-lista .v-voce.fil-d { display: block; background: none !important; background-image: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 16px 2px !important; border-bottom: 1px solid #e4e0d8 !important; min-height: 0 !important; height: auto !important; cursor: pointer; }
+        #voce #v-letti #v-lista .v-voce:first-child { border-top: 1px solid #e4e0d8 !important; }
+        #voce #v-letti #v-lista .v-voce-incipit { display: none !important; }
+        #voce #v-letti #v-lista .v-voce .v-voce-testa { display: block !important; margin: 0 !important; }
+        #voce #v-letti #v-lista .v-voce .v-voce-testa .v-voce-tit { white-space: normal !important; overflow: visible !important; font-family: var(--font-testo), serif !important; font-size: 19px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
+        #voce #v-letti #v-lista .v-voce .v-voce-stato { margin-top: 5px !important; }
+        #voce .ed-parte + .ed-parte::before, #voce .v-testo-intero .ed-parte + .ed-parte::before, #v-copione .v-testo-intero .ed-parte + .ed-parte::before { content: none !important; display: none !important; }
+        #v-copione .v-testo .mt-fr { margin: 0 0 1.2em; }
+        #v-copione .v-testo .mt-sig { display: flex; gap: 10px; align-items: baseline; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.08em; color: #777; margin-bottom: 0.3em; }
+        #v-copione .v-testo .mt-sig b { color: #A8352C; font-weight: 600; letter-spacing: 0.04em; }
+        #v-copione .v-testo .mt-testo { font-size: 0.92em; }
+        #v-copione .v-testo .mt-testo p { margin: 0 0 0.5em; }
+        #v-copione .v-testo .mt-I .mt-testo { font-style: italic; }
+    
+        /* v459: i due bottoni in colonna; «Nuovo testo» nero su bianco, sotto «Testi letti» rosso */
+        #voce #v-elenco .v-icone { flex-direction: column; align-items: center; gap: 26px; top: 70vh; }
+        #voce #v-elenco .v-icona label.v-scegli { background: #fff !important; border: 1.5px solid #000 !important; box-shadow: none !important; box-sizing: border-box; }
+        #voce #v-elenco .v-icona label.v-scegli svg { stroke: #000 !important; }
+        #voce #v-elenco .v-icona label.v-scegli svg path { stroke: #000 !important; }
     </style>
 
     <style>
@@ -1438,7 +1467,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 456]</div>
+    <div id="version-label">[VERSIONE 459]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1511,12 +1540,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div class="v-logo" id="v-logo"></div>
                 <div class="v-testata-txt"><div class="v-marchio">LE TUE LETTURE</div><div class="v-motto">Dai voce al testo</div></div>
             </div>
-            <div id="v-ultima" class="v-ultima" style="display:none">Ultima lettura</div>
-            <button type="button" id="v-tutte" class="v-conta" onclick="voceElencoApri()" style="display:none"></button>
-            <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
+            <!-- v458: estrema semplificazione: due icone. La nera sceglie un testo nuovo; la rossa apre i testi gia' letti -->
+            <div class="v-icone">
+                <div class="v-icona"><label class="v-scegli" for="v-file" aria-label="Scegli un nuovo testo da leggere"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></label><span>Nuovo testo</span></div>
+                <div class="v-icona" id="v-icona-letti"><button type="button" class="v-scegli v-scegli-rosso" onclick="voceVai('letti')" aria-label="Testi letti"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></button><span>Testi letti</span></div>
+            </div>
+        </div>
+        <div class="v-schermo" id="v-letti">
+            <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit">Testi letti</div><div class="v-conta"></div></div>
+            <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <div id="v-lista"></div>
-            <div class="v-scegli-piede"><label class="v-scegli" for="v-file" aria-label="Scegli un testo da leggere ad alta voce"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></label></div>
         </div>
         <div class="v-schermo" id="v-scheda">
             <div class="v-barra"><button class="v-indietro" onclick="history.back()" aria-label="Indietro">&#8592;</button><div class="v-barra-tit" id="v-tit"></div><div class="v-conta" id="v-stato-voce"></div></div>
@@ -7170,52 +7204,16 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
         // v454: la pagina d'apertura e' una copertina: l'ultima lettura come scheda; «n letture» apre l'elenco di tutte, a righe
         function voceElencoStato() {
-            const el = document.getElementById('v-elenco'), b = document.getElementById('v-tutte'), n = voce.nLetture || 0;
-            el.classList.toggle('el-aperto', !!voce.elencoAperto);
-            b.style.display = n > 1 ? '' : 'none';
-            b.textContent = voce.elencoAperto ? 'chiudi' : 'Tutte le letture (' + n + ')';
-            document.getElementById('v-ultima').style.display = (n > 0 && !voce.elencoAperto) ? '' : 'none';
+            // v458: la rossa compare solo quando c'e' almeno un testo letto
+            const n = voce.nLetture || 0;
+            document.getElementById('v-icona-letti').style.display = n > 0 ? '' : 'none';
         }
-        function voceElencoApri() {
-            voce.elencoAperto = !voce.elencoAperto;
-            if (!voce.elencoAperto) { const c = document.getElementById('v-cerca'); c.value = ''; voceFiltra(''); }
-            document.getElementById('v-cerca').style.display = (voce.elencoAperto && (voce.nLetture || 0) > 5) ? '' : 'none';
-            voceElencoStato(); voceRiempi();
-        }
+        function voceElencoApri() { voceVai('letti'); }
         function voceFiltra(q) {
             q = (q || '').trim().toLowerCase();
             document.querySelectorAll('#v-lista .v-voce').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
-            voceRiempi();
         }
-        // le letture riempiono lo schermo: lo spazio libero diventa altre righe di incipit, divise fra le letture visibili
-        function voceRiempi() {
-            const el = document.getElementById('v-elenco'); if (!el || !el.classList.contains('attivo')) return;
-            const vis = [...document.querySelectorAll('#v-lista .v-voce')].filter(v => v.style.display !== 'none');
-            el.classList.toggle('v-vuoto', !vis.length);
-            const inc = vis.map(v => v.querySelector('.v-voce-incipit')).filter(Boolean);
-            inc.forEach(i => i.style.webkitLineClamp = '');
-            // v454: il pulsante nero sta a meta' della meta' inferiore; se l'elenco aperto ci arriva, scende sotto l'elenco
-            el.classList.remove('piede-sotto');
-            const lista0 = document.getElementById('v-lista');
-            if (voce.elencoAperto && lista0.getBoundingClientRect().bottom + 24 > window.innerHeight * 0.75 - 28) el.classList.add('piede-sotto');
-            // v455: nella copertina la scheda dell'ultima lettura riempie lo spazio fino alla scritta e al pulsante nero
-            if (!voce.elencoAperto && inc.length) {
-                const card = vis[0], i0 = inc[0], lh0 = parseFloat(getComputedStyle(i0).lineHeight) || 22;
-                const conta = document.getElementById('v-tutte');
-                const sotto = (conta.style.display !== 'none' ? conta.getBoundingClientRect().height + 30 : 0);
-                const limite = el.querySelector('.v-scegli').getBoundingClientRect().top - 30 - sotto;
-                const libero = limite - card.getBoundingClientRect().bottom;
-                const righe = 3 + Math.max(0, Math.floor(libero / lh0));
-                i0.style.webkitLineClamp = String(Math.max(3, righe));
-            }
-            return;
-            if (!inc.length) return;
-            const lh = parseFloat(getComputedStyle(inc[0]).lineHeight) || 20;
-            const lista = document.getElementById('v-lista'), piede = el.querySelector('.v-scegli-piede');
-            const spazio = piede.offsetTop - (lista.offsetTop + lista.offsetHeight);     // il vuoto fra l'ultima lettura e il pulsante nero
-            const extra = Math.floor(Math.max(0, spazio - 8) / (inc.length * lh));
-            if (extra > 0) inc.forEach(i => { i.style.webkitLineClamp = String(3 + extra); });
-        }
+        function voceRiempi() {}
         window.addEventListener('resize', () => voceRiempi());
         async function voceApriFile(input) {
             const prima = currentMontaggioId;
@@ -7279,10 +7277,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 const usati = (voce.corpus || []).filter(r => r.fr.length), letti = (voce.corpus || []).filter(r => !r.fr.length);
                 const vc = document.getElementById('v-corpus');
                 const righeU = [...vc.querySelectorAll('.v-cor:not(.letture)')].map(e => e.outerHTML).join(''), righeL = [...vc.querySelectorAll('.v-cor.letture')].map(e => e.outerHTML).join('');
-                const cor = (usati.length || letti.length) ? '<div class="ed-h ed-h-corpus">Corpus</div><div class="ed-corpus-nota">I testi da cui è ricomposta questa lettura. Tocca un testo per tornare ai suoi passi.</div>'
+                // v458: in fondo il Montaggio, come sul PC: le fonti, poi ogni frammento con la sua sigla, la sua fonte e il suo testo
+                const frs = voce.parti.filter(p => !/^(Titolo|Sottotitolo)$/.test(p.etichetta || ''));
+                const cor = (usati.length || letti.length || frs.length) ? '<div class="ed-h ed-h-corpus">Montaggio</div><div class="ed-corpus-nota">Le fonti e i frammenti da cui è ricomposto il testo.</div>'
                     + (righeU ? '<div class="ed-corpus-sotto">Testi della ricomposizione</div><div class="ed-corpus">' + righeU + '</div>' : '')
-                    + (righeL ? '<div class="ed-corpus-sotto">Altre letture</div><div class="ed-corpus ed-corpus-letture">' + righeL + '</div>' : '') : '';
-                t.className = 'v-testo v-testo-intero'; t.innerHTML = document.getElementById('ed-testo').innerHTML + cor; t.dataset.id = String(voce.id); t.scrollTop = 0;
+                    + (righeL ? '<div class="ed-corpus-sotto">Altre letture</div><div class="ed-corpus ed-corpus-letture">' + righeL + '</div>' : '')
+                    + (frs.length ? '<div class="ed-corpus-sotto">Frammenti</div>' + frs.map(p => '<div class="mt-fr mt-' + voceEsc(p.tipo || '') + '"><div class="mt-sig"><b>' + voceEsc(p.etichetta || '') + '</b><span>' + voceEsc((p.sotto || '').replace(/ · /g, ', ')) + '</span></div><div class="mt-testo">' + (p.html || '') + '</div></div>').join('') : '') : '';
+                // v457: lo spazio in fondo e' un elemento vuoto dentro il testo, non un margine: cosi' la zona del testo resta alta quanto lo schermo e i tasti restano al loro posto
+                t.className = 'v-testo v-testo-intero'; t.innerHTML = document.getElementById('ed-testo').innerHTML + cor + '<div class="ed-spazio-fine" aria-hidden="true" style="height:100vh"></div>'; t.dataset.id = String(voce.id); t.scrollTop = 0;
                 voce.daRipristinare = String(voce.id);   // v448: si torna alla pagina dove ci si era fermati
             }
             const stato = voce.registratore ? voce.registratore.state : 'inactive', inCorso = stato !== 'inactive';
@@ -7313,7 +7315,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         async function voceMostra(schermo, k, id) {
             voceFermaTutto();
             if (id && String(id) !== String(voce.id)) { if (!(await voceCarica(id))) schermo = 'elenco'; }
-            if (schermo !== 'elenco' && !voce.parti.length && voce.tipo !== 'voce') schermo = 'elenco';
+            if (schermo !== 'elenco' && schermo !== 'letti' && !voce.parti.length && voce.tipo !== 'voce') schermo = 'elenco';
             if (voce.schermo === 'leggio' && schermo !== 'leggio') vmEsci();
             if (schermo === 'scheda') schermo = 'copione';   // v450: una sola pagina di lettura
             voce.schermo = schermo;
@@ -7322,6 +7324,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (typeof k === 'number') voce.k = Math.max(0, Math.min(k, voce.parti.length - 1));
             document.querySelectorAll('#voce .v-schermo').forEach(s => s.classList.toggle('attivo', s.id === 'v-' + schermo));
             if (schermo === 'elenco') { voce.elencoAperto = false; voceElenco(); }   // v454: ogni apertura riparte dalla copertina
+            else if (schermo === 'letti') { voce.elencoAperto = true; const c = document.getElementById('v-cerca'); c.value = ''; voceElenco(); }   // v458: i testi gia' letti, l'ultimo in cima
             else if (schermo === 'scheda') voceDisegnaScheda();
             else if (schermo === 'copione') { document.getElementById('v-testo').dataset.id = ''; voceDisegnaCopione(); }
             else if (schermo === 'ascolto') voceDisegnaAscolto(true);
@@ -7839,10 +7842,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             parti.forEach(x => { x.classList.remove('ed-acceso'); void x.offsetWidth; x.classList.add('ed-acceso'); });
             setTimeout(() => parti.forEach(x => x.classList.remove('ed-acceso')), 2600);
         }
-        document.addEventListener('click', e => {
-            const r = e.target.closest && e.target.closest('#v-testo .v-cor[data-fr]'); if (!r) return;
-            e.stopPropagation(); e.preventDefault(); corpusVaiA(r);
-        }, true);
+        // v458: nel Montaggio un tocco gira sempre la pagina (le fonti non portano piu' ai passi)
         function paginaCorrente() {
             const el = document.getElementById('v-testo'); if (!el) return 1;
             const p = pagineRighe(el); let ora = 1; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i + 1; }); return ora;
@@ -8088,7 +8088,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const p = pagineRighe(el), tot = Math.max(1, p.inizi.length);
             let ora = 1; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i + 1; });
             const nelCorpus = p.suCorpus != null && el.scrollTop + 2 >= Math.floor(p.suCorpus - 12) && p.suCorpus !== Infinity;
-            out.textContent = tot > 1 ? (nelCorpus ? 'Corpus · ' : '') + ora + ' / ' + tot : '';
+            out.textContent = tot > 1 ? ora + ' / ' + tot : '';
+            // v458: nelle pagine del Montaggio la barra dice «Montaggio» al posto del titolo
+            const bt = document.querySelector('#v-copione .v-barra-tit'); if (bt && voce.schermo === 'copione') bt.textContent = nelCorpus ? 'Montaggio' : (voce.titolo || '');
             paginaTaglia();
             const rr = voce.registratore;
             if (rr && rr._copione && rr.state === 'recording' && rr._tempi && rr._tempi[rr._tempi.length - 1].p !== ora) rr._tempi.push({ t: rr._base + (Date.now() - rr._t0) / 1000, p: ora });

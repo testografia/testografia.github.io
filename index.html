@@ -1849,7 +1849,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 476]</div>
+    <div id="version-label">[VERSIONE 477]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -6738,6 +6738,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         p.et .m-fonte { font-size: 0.75em; color: #777; font-weight: normal; }
         sup.marca-f { font-size: 0.55em; vertical-align: super; line-height: 0; color: #888; padding-right: 2px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
         body.senza-marche sup.marca-f { display: none; }
+        /* v477: torna a Testografia: chiude la scheda dell'esportazione */
+        .torna-montaggio { position: fixed; top: 14px; left: 16px; z-index: 20; border: none; background: #fff; color: #000; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; padding: 6px 8px; cursor: pointer; }
+        .torna-montaggio:hover { text-decoration: underline; text-underline-offset: 3px; }
+        @media print { .torna-montaggio { display: none !important; } }
         .barra-documenti { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 34px 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.2; text-indent: 0; }
         .tab-doc { white-space: nowrap; padding: 8px 16px; border: 1px solid #000; border-radius: 6px; background: #fff; color: #000; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
         .tab-doc.attivo { background: #000; color: #fff; }
@@ -6770,6 +6774,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
     </style>
 </head>
 <body>
+    <button class="torna-montaggio" onclick="tornaAlMontaggio()">&#8592; Torna al montaggio</button>
     <div class="barra-documenti" id="barra-documenti">
         <button class="tab-doc" data-doc="sequenza" onclick="mostraDocumento('sequenza')">Montaggio</button>
         <button class="tab-doc attivo" data-doc="testo" onclick="mostraDocumento('testo')">Testo ricomposto</button>
@@ -6858,9 +6863,16 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             window.scrollTo(0, 0);
         }
         // una pagina ogni 1800 caratteri, spazi inclusi: la linguetta segna dove finisce la pagina, dopo la parola, mai dentro
+        function tornaAlMontaggio() {
+            try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {}
+            window.close();
+            // se il browser non lascia chiudere la scheda, la pagina lo dice
+            setTimeout(function () { if (!window.closed) { const b = document.querySelector('.torna-montaggio'); if (b) b.textContent = 'Chiudi questa scheda per tornare al montaggio'; } }, 300);
+        }
         function segnaPagine() {
             const box = document.getElementById('testo-esportato');
             box.querySelectorAll('.linguetta').forEach(s => s.remove());
+            return;   // v477: niente piu' numeri di cartella (l'autore li ha tolti)
             box.normalize();
             if (docCorrente !== 'testo') return;
             const PAG = 1800;

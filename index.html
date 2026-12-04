@@ -235,6 +235,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-copione .cp-tre .ed-tondo { flex-direction: row !important; gap: 6px !important; padding-bottom: 0 !important; }
         #voce #v-copione .cp-tre .ed-tondo i { width: 19px !important; height: 19px !important; font-size: 7.5px !important; border-width: 1px !important; }
         #voce #v-copione .cp-tre .ed-tondo.ed-rec i { width: 24px !important; height: 24px !important; font-size: 6.5px !important; }
+        /* v473: REC piu' grande; Ascolta e' un'icona senza scritta (v474: cuffiette) */
+        #voce #v-copione .cp-tre .ed-tondo.ed-rec i { width: 34px !important; height: 34px !important; font-size: 8.5px !important; }
+        #voce #v-copione .cp-tre .ed-tondo.ed-rec.in-corso i { font-size: 11px !important; }
+        #voce #v-copione .cp-orecchio { display: block; }
         #voce #v-copione .cp-tre .ed-tondo.ed-rec.in-corso i { font-size: 8.5px !important; }
         #voce #v-copione .cp-tre .ed-tondo span { font-size: 7.5px !important; margin-top: 0 !important; }
         /* v465: su Firefox la barra non si stringeva e il tempo usciva a destra: la barra prende solo lo spazio che resta */
@@ -1841,7 +1845,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 472]</div>
+    <div id="version-label">[VERSIONE 474]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1959,7 +1963,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                 </div>
                 <!-- v450: una sola pagina: Ascolta, REC (un tocco avvia, un tocco ferma), Esporta -->
                 <div class="cp-tre">
-                    <button class="ed-tondo" id="cp-ascolta" onclick="cpPlay()"><i>&#9654;&#xFE0E;</i><span>Ascolta</span></button>
+                    <button class="ed-tondo" id="cp-ascolta" onclick="cpPlay()" aria-label="Ascolta"><i><svg class="cp-orecchio" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 15.5V12a8.5 8.5 0 0 1 17 0v3.5"/><path d="M3.5 15.5a2 2 0 0 1 2-2h1.3v7H5.5a2 2 0 0 1-2-2z"/><path d="M20.5 15.5a2 2 0 0 0-2-2h-1.3v7h1.3a2 2 0 0 0 2-2z"/></svg></i></button>
                     <button class="ed-tondo ed-rec" id="v-registra" onclick="voceRegistra()" aria-label="Registra"><i>REC</i></button>
                     <button class="ed-tondo" id="v-btn-esporta" onclick="voceEsportaAudio()"><i>&#8595;</i><span>Esporta</span></button>
                 </div>
@@ -8255,9 +8259,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const b = document.getElementById('cp-play'); if (b) b.innerHTML = '&#9654;&#xFE0E;';
             cpTastoAscolta();
         }
+        const ICONA_ORECCHIO = '<svg class="cp-orecchio" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 15.5V12a8.5 8.5 0 0 1 17 0v3.5"/><path d="M3.5 15.5a2 2 0 0 1 2-2h1.3v7H5.5a2 2 0 0 1-2-2z"/><path d="M20.5 15.5a2 2 0 0 0-2-2h-1.3v7h1.3a2 2 0 0 0 2-2z"/></svg>';
         function cpTastoAscolta() {
             const b = document.getElementById('cp-ascolta'); if (!b) return;
-            b.querySelector('i').innerHTML = cp.inRiproduzione ? '&#10074;&#10074;' : '&#9654;&#xFE0E;';
+            // v474: le cuffiette da studio (prima l'orecchio); mentre si ascolta, la pausa
+            b.querySelector('i').innerHTML = cp.inRiproduzione ? '&#10074;&#10074;' : ICONA_ORECCHIO;
         }
         // v450: mentre si registra si annota quando si gira pagina; all'ascolto le pagine girano con la voce
         function cpSegui(t) {

@@ -1849,7 +1849,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 475]</div>
+    <div id="version-label">[VERSIONE 476]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -8545,7 +8545,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const el = document.getElementById('v-testo'), r = el.getBoundingClientRect();
             const lh = parseFloat(getComputedStyle(el).lineHeight) || 24, passo = Math.max(lh, (Math.floor(el.clientHeight / lh) - 1) * lh);
             if (Date.now() - paginaSfoglio < 500) return;   // il tocco che chiude uno sfoglio non conta
-            paginaGira(1);
+            // v476: come nei lettori di libri, un tocco nel quarto sinistro del testo torna indietro; altrove va avanti.
+            // (Far scorrere il dito dal bordo sinistro, su Android, e' il gesto «indietro» del telefono: per questo serve un tocco.)
+            const x = (e && e.clientX != null) ? e.clientX - r.left : r.width;
+            paginaGira(x < r.width * 0.25 ? -1 : 1);
         }
         // v442: un tocco ovunque gira la pagina in avanti; far scorrere il dito verso destra torna indietro (verso sinistra va avanti)
         let paginaSfoglio = 0, paginaX = null, paginaY = null;

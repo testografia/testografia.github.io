@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 459 (4 dicembre 2026)
+    TESTOGRAFIA — versione 460 (4 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -206,6 +206,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-elenco .v-icona label.v-scegli { background: #fff !important; border: 1.5px solid #000 !important; box-shadow: none !important; box-sizing: border-box; }
         #voce #v-elenco .v-icona label.v-scegli svg { stroke: #000 !important; }
         #voce #v-elenco .v-icona label.v-scegli svg path { stroke: #000 !important; }
+    
+        /* v460: «Nuovo testo» al centro dello schermo; la testata sopra, «Testi letti» sotto */
+        #voce #v-elenco .v-icone { top: calc(50vh - 27px) !important; transform: none !important; }
+        #voce #v-elenco .v-testata { top: 24vh !important; }
     </style>
 
     <style>
@@ -1467,7 +1471,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 459]</div>
+    <div id="version-label">[VERSIONE 460]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 

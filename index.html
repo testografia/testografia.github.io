@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 454 (3 dicembre 2026)
+    TESTOGRAFIA — versione 455 (4 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -155,6 +155,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-elenco.el-aperto #v-lista div:has(> .v-voce), #voce #v-elenco.el-aperto #v-lista { gap: 0 !important; }
         #voce #v-elenco.el-aperto #v-lista .v-voce .v-voce-testa { margin: 0 !important; align-items: baseline; }
         #voce #v-elenco.el-aperto #v-lista .v-voce .v-voce-testa .v-voce-tit { font-family: var(--font-testo), serif !important; font-size: 19px !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
+    
+        /* v455: la copertina dice che cosa mostra: «Ultima lettura», titolo intero, stato sotto, testo che riempie; «Tutte le letture (n)» sotto la scheda */
+        #voce #v-elenco .v-ultima { align-self: center; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #777; margin: 0 0 12px; }
+        #voce #v-elenco:not(.el-aperto) .v-ultima { order: 1; } #voce #v-elenco:not(.el-aperto) #v-lista { order: 2; }
+        #voce #v-elenco:not(.el-aperto) .v-conta { order: 3; margin: 22px 0 0; }
+        #voce #v-elenco:not(.el-aperto) .v-scegli-piede { order: 4; }
+        #voce #v-elenco:not(.el-aperto) #v-lista .v-voce .v-voce-testa { display: block !important; margin-bottom: 12px !important; }
+        #voce #v-elenco:not(.el-aperto) #v-lista .v-voce .v-voce-testa .v-voce-tit { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-family: var(--font-testo), serif !important; font-size: 22px !important; line-height: 1.2 !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
+        #voce #v-elenco:not(.el-aperto) #v-lista .v-voce .v-voce-stato { margin-top: 6px !important; white-space: normal !important; }
+        #voce #v-elenco.el-aperto #v-lista .v-voce .v-voce-testa .v-voce-tit { white-space: normal !important; }
     </style>
 
     <style>
@@ -1416,7 +1426,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 454]</div>
+    <div id="version-label">[VERSIONE 455]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1489,6 +1499,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div class="v-logo" id="v-logo"></div>
                 <div class="v-testata-txt"><div class="v-marchio">LE TUE LETTURE</div><div class="v-motto">Dai voce al testo</div></div>
             </div>
+            <div id="v-ultima" class="v-ultima" style="display:none">Ultima lettura</div>
             <button type="button" id="v-conta" class="v-conta" onclick="voceElencoApri()" style="display:none"></button>
             <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
@@ -7150,7 +7161,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const el = document.getElementById('v-elenco'), b = document.getElementById('v-conta'), n = voce.nLetture || 0;
             el.classList.toggle('el-aperto', !!voce.elencoAperto);
             b.style.display = n > 1 ? '' : 'none';
-            b.textContent = voce.elencoAperto ? 'chiudi' : n + ' letture';
+            b.textContent = voce.elencoAperto ? 'chiudi' : 'Tutte le letture (' + n + ')';
+            document.getElementById('v-ultima').style.display = (n > 0 && !voce.elencoAperto) ? '' : 'none';
         }
         function voceElencoApri() {
             voce.elencoAperto = !voce.elencoAperto;
@@ -7174,7 +7186,17 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             el.classList.remove('piede-sotto');
             const lista0 = document.getElementById('v-lista');
             if (voce.elencoAperto && lista0.getBoundingClientRect().bottom + 24 > window.innerHeight * 0.75 - 28) el.classList.add('piede-sotto');
-            return;   // v454: le schede non si allungano piu' a riempire lo schermo
+            // v455: nella copertina la scheda dell'ultima lettura riempie lo spazio fino alla scritta e al pulsante nero
+            if (!voce.elencoAperto && inc.length) {
+                const card = vis[0], i0 = inc[0], lh0 = parseFloat(getComputedStyle(i0).lineHeight) || 22;
+                const conta = document.getElementById('v-conta');
+                const sotto = (conta.style.display !== 'none' ? conta.getBoundingClientRect().height + 30 : 0);
+                const limite = el.querySelector('.v-scegli').getBoundingClientRect().top - 30 - sotto;
+                const libero = limite - card.getBoundingClientRect().bottom;
+                const righe = 3 + Math.max(0, Math.floor(libero / lh0));
+                i0.style.webkitLineClamp = String(Math.max(3, righe));
+            }
+            return;
             if (!inc.length) return;
             const lh = parseFloat(getComputedStyle(inc[0]).lineHeight) || 20;
             const lista = document.getElementById('v-lista'), piede = el.querySelector('.v-scegli-piede');

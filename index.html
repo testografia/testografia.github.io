@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 460 (4 dicembre 2026)
+    TESTOGRAFIA — versione 461 (4 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -210,6 +210,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         /* v460: «Nuovo testo» al centro dello schermo; la testata sopra, «Testi letti» sotto */
         #voce #v-elenco .v-icone { top: calc(50vh - 27px) !important; transform: none !important; }
         #voce #v-elenco .v-testata { top: 24vh !important; }
+    
+        /* v461 (soluzione B): lettura su bianco, bottoni più piccoli di un quinto, specchio del testo più ampio */
+        #v-copione { background: #fff !important; background-image: none !important; }
+        #v-copione .cp-tre .ed-tondo i { width: 27px !important; height: 27px !important; font-size: 10px !important; }
+        #v-copione .cp-tre .ed-tondo.ed-rec i { width: 37px !important; height: 37px !important; font-size: 9px !important; }
+        #v-copione .cp-tre .ed-tondo.ed-rec.in-corso i { font-size: 12px !important; }
+        #v-copione .cp-tre .ed-tondo span { font-size: 8.5px !important; }
+        #v-copione .cp-tre { gap: 30px !important; }
+        #v-copione #cp-play { transform: scale(.8); }
+        #v-copione .v-testo { padding-left: 22px !important; padding-right: 22px !important; font-size: 1.06em !important; line-height: 1.5 !important; }
+        #v-copione .cp-piede { padding-top: 4px !important; padding-bottom: 6px !important; }
+        #v-copione .v-barra { border-bottom: 1px solid #eee; }
     </style>
 
     <style>
@@ -1471,7 +1483,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 460]</div>
+    <div id="version-label">[VERSIONE 461]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 

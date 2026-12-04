@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <!--
-    TESTOGRAFIA — versione 455 (4 dicembre 2026)
+    TESTOGRAFIA — versione 456 (4 dicembre 2026)
     Un unico file HTML: si apre nel browser, senza server e senza account. Tutto resta nel browser (IndexedDB).
     A sinistra il Leggio: archivio dei testi (PDF, Word, EPUB, testo) e scelta dei frammenti.
     A destra il Montaggio: frammenti e interventi si uniscono nel Testo ricomposto; nella vista Risultato si inseriscono i titoli.
@@ -165,6 +165,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-elenco:not(.el-aperto) #v-lista .v-voce .v-voce-testa .v-voce-tit { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-family: var(--font-testo), serif !important; font-size: 22px !important; line-height: 1.2 !important; letter-spacing: 0 !important; text-transform: none !important; color: #111 !important; }
         #voce #v-elenco:not(.el-aperto) #v-lista .v-voce .v-voce-stato { margin-top: 6px !important; white-space: normal !important; }
         #voce #v-elenco.el-aperto #v-lista .v-voce .v-voce-testa .v-voce-tit { white-space: normal !important; }
+    
+        /* v456: il Corpus nella pagina di lettura */
+        #voce #v-copione #cp-pagina { white-space: nowrap; }
+        #voce #v-copione .v-testo.v-testo-intero, #voce #v-copione .v-testo { padding-bottom: 100vh !important; }   /* ogni pagina, anche l'ultima, può cominciare dove deve */
+        #v-copione .v-testo .ed-h-corpus { margin-top: 0.6em; }
+        #v-copione .v-testo .ed-corpus-nota { font-family: var(--font-testo); font-style: italic; font-size: 0.82em; line-height: 1.35; text-align: center; color: #555; margin: 0 0 1.4em; }
+        #v-copione .v-testo .ed-corpus-sotto { font-family: var(--font-ui); font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #888; margin: 1.2em 0 0.3em; }
+        #v-copione .v-testo .v-cor[data-fr] { cursor: pointer; }
+        #v-copione .v-testo .v-cor[data-fr] .sig { color: #A8352C; }
+        #v-copione .v-testo .ed-corpus-letture .v-cor { border-bottom: none !important; padding: 0.25em 0 !important; color: #777; }
+        #v-copione .v-testo .ed-parte.ed-acceso { animation: edAcceso 2.6s ease-out; }
+        @keyframes edAcceso { 0% { background: rgba(168,53,44,0.22); } 70% { background: rgba(168,53,44,0.12); } 100% { background: transparent; } }
     </style>
 
     <style>
@@ -1426,7 +1438,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 455]</div>
+    <div id="version-label">[VERSIONE 456]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1500,7 +1512,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 <div class="v-testata-txt"><div class="v-marchio">LE TUE LETTURE</div><div class="v-motto">Dai voce al testo</div></div>
             </div>
             <div id="v-ultima" class="v-ultima" style="display:none">Ultima lettura</div>
-            <button type="button" id="v-conta" class="v-conta" onclick="voceElencoApri()" style="display:none"></button>
+            <button type="button" id="v-tutte" class="v-conta" onclick="voceElencoApri()" style="display:none"></button>
             <input type="search" id="v-cerca" class="v-cerca" placeholder="cerca per titolo o autore" oninput="voceFiltra(this.value)" style="display:none">
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <div id="v-lista"></div>
@@ -7158,7 +7170,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
         // v454: la pagina d'apertura e' una copertina: l'ultima lettura come scheda; «n letture» apre l'elenco di tutte, a righe
         function voceElencoStato() {
-            const el = document.getElementById('v-elenco'), b = document.getElementById('v-conta'), n = voce.nLetture || 0;
+            const el = document.getElementById('v-elenco'), b = document.getElementById('v-tutte'), n = voce.nLetture || 0;
             el.classList.toggle('el-aperto', !!voce.elencoAperto);
             b.style.display = n > 1 ? '' : 'none';
             b.textContent = voce.elencoAperto ? 'chiudi' : 'Tutte le letture (' + n + ')';
@@ -7189,7 +7201,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             // v455: nella copertina la scheda dell'ultima lettura riempie lo spazio fino alla scritta e al pulsante nero
             if (!voce.elencoAperto && inc.length) {
                 const card = vis[0], i0 = inc[0], lh0 = parseFloat(getComputedStyle(i0).lineHeight) || 22;
-                const conta = document.getElementById('v-conta');
+                const conta = document.getElementById('v-tutte');
                 const sotto = (conta.style.display !== 'none' ? conta.getBoundingClientRect().height + 30 : 0);
                 const limite = el.querySelector('.v-scegli').getBoundingClientRect().top - 30 - sotto;
                 const libero = limite - card.getBoundingClientRect().bottom;
@@ -7243,9 +7255,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 primo = false;
                 const tit = /^(Titolo|Sottotitolo)$/.test(p.etichetta);
                 if (tit) return '<div class="ed-parte ed-titoletto">' + html + '</div>';
-                return '<div class="ed-parte ed-' + p.tipo + '">' + '' + html + '</div>';
+                return '<div class="ed-parte ed-' + p.tipo + '"' + (p.tipo === 'F' && p.etichetta ? ' data-f="' + voceEsc(p.etichetta) + '"' : '') + '>' + '' + html + '</div>';
             }).join('');
-            const riga = (r, letture) => '<div class="v-cor' + (letture ? ' letture' : '') + '"><span>' + (r.autore ? voceEsc(nomeCognome(r.autore)) + ', ' : '') + '<em>' + voceEsc(r.titolo) + '</em>' + (edizioneDi(r.f || {}) ? ', ' + voceEsc(edizioneDi(r.f)) : '') + '</span><span class="sig">' + voceEsc(sigleCompatte(r.fr || [])) + '</span></div>';
+            const riga = (r, letture) => '<div class="v-cor' + (letture ? ' letture' : '') + '"' + (letture ? '' : ' data-fr="' + voceEsc((r.fr || []).join(' ')) + '"') + '><span>' + (r.autore ? voceEsc(nomeCognome(r.autore)) + ', ' : '') + '<em>' + voceEsc(r.titolo) + '</em>' + (edizioneDi(r.f || {}) ? ', ' + voceEsc(edizioneDi(r.f)) : '') + '</span><span class="sig">' + voceEsc(sigleCompatte(r.fr || [])) + '</span></div>';
             const usati = (voce.corpus || []).filter(r => r.fr.length), letti = (voce.corpus || []).filter(r => !r.fr.length);
             document.getElementById('v-corpus').innerHTML = usati.map(r => riga(r, false)).join('') + letti.map(r => riga(r, true)).join('');
             const n = voce.reg.L ? 1 : 0;
@@ -7263,8 +7275,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (t.dataset.id !== String(voce.id)) {
                 voceDisegnaScheda();
                 // v450: dopo il testo, il Corpus (come nella pagina che ora non c'e' piu')
-                const cor = document.getElementById('v-corpus').innerHTML;
-                t.className = 'v-testo v-testo-intero'; t.innerHTML = document.getElementById('ed-testo').innerHTML + (cor ? '<div class="ed-h">Corpus</div><div class="ed-corpus">' + cor + '</div>' : ''); t.dataset.id = String(voce.id); t.scrollTop = 0;
+                // v456: il Corpus comincia in una pagina sua e dice che cos'e'; toccando un testo si va ai suoi passi
+                const usati = (voce.corpus || []).filter(r => r.fr.length), letti = (voce.corpus || []).filter(r => !r.fr.length);
+                const vc = document.getElementById('v-corpus');
+                const righeU = [...vc.querySelectorAll('.v-cor:not(.letture)')].map(e => e.outerHTML).join(''), righeL = [...vc.querySelectorAll('.v-cor.letture')].map(e => e.outerHTML).join('');
+                const cor = (usati.length || letti.length) ? '<div class="ed-h ed-h-corpus">Corpus</div><div class="ed-corpus-nota">I testi da cui è ricomposta questa lettura. Tocca un testo per tornare ai suoi passi.</div>'
+                    + (righeU ? '<div class="ed-corpus-sotto">Testi della ricomposizione</div><div class="ed-corpus">' + righeU + '</div>' : '')
+                    + (righeL ? '<div class="ed-corpus-sotto">Altre letture</div><div class="ed-corpus ed-corpus-letture">' + righeL + '</div>' : '') : '';
+                t.className = 'v-testo v-testo-intero'; t.innerHTML = document.getElementById('ed-testo').innerHTML + cor; t.dataset.id = String(voce.id); t.scrollTop = 0;
                 voce.daRipristinare = String(voce.id);   // v448: si torna alla pagina dove ci si era fermati
             }
             const stato = voce.registratore ? voce.registratore.state : 'inactive', inCorso = stato !== 'inactive';
@@ -7812,6 +7830,19 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const dove = pr.inizi[Math.max(0, Math.min(p, pr.inizi.length) - 1)];
             if (dove != null && Math.abs(el.scrollTop - dove) > 2) el.scrollTo({ top: dove, behavior: 'smooth' });
         }
+        function corpusVaiA(riga) {
+            const el = document.getElementById('v-testo'); const sig = (riga.dataset.fr || '').split(' ').filter(Boolean);
+            const parti = sig.map(f => el.querySelector('.ed-parte[data-f="' + f + '"]')).filter(Boolean); if (!parti.length) return;
+            const pr = pagineRighe(el), top = parti[0].getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
+            let dove = 0; pr.inizi.forEach(t => { if (t <= top + 2) dove = t; });
+            el.scrollTo({ top: dove, behavior: 'smooth' });
+            parti.forEach(x => { x.classList.remove('ed-acceso'); void x.offsetWidth; x.classList.add('ed-acceso'); });
+            setTimeout(() => parti.forEach(x => x.classList.remove('ed-acceso')), 2600);
+        }
+        document.addEventListener('click', e => {
+            const r = e.target.closest && e.target.closest('#v-testo .v-cor[data-fr]'); if (!r) return;
+            e.stopPropagation(); e.preventDefault(); corpusVaiA(r);
+        }, true);
         function paginaCorrente() {
             const el = document.getElementById('v-testo'); if (!el) return 1;
             const p = pagineRighe(el); let ora = 1; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i + 1; }); return ora;
@@ -7993,10 +8024,19 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (chiave === pagRighe.chiave) return pagRighe;
             const righe = righeDelTesto(el), alto = el.clientHeight, inizi = [0];
             const margine = Math.max(0, parseFloat(getComputedStyle(el).paddingTop) || 0);
+            const hc = el.querySelector('.ed-h-corpus');
+            const suCorpus = hc ? hc.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : Infinity;
+            let corpusAperto = false;
             righe.forEach(q => {
                 const s = inizi[inizi.length - 1];
+                if (!corpusAperto && q.su >= suCorpus - 2) {   // v456: il Corpus comincia in una pagina nuova
+                    corpusAperto = true;
+                    const t0 = Math.max(0, Math.floor(suCorpus - 12));
+                    if (t0 > s + 2) { inizi.push(t0); return; }
+                }
                 if (q.giu > s + alto - 1 && q.su - margine > s) inizi.push(Math.max(0, Math.floor(q.su - margine)));
             });
+            pagRighe.suCorpus = suCorpus;
             // l'ultima pagina comincia dove il testo può arrivare (la riga a metà in alto resta nascosta)
             const fondo = Math.max(0, el.scrollHeight - el.clientHeight);
             const raggiungibili = [];
@@ -8047,7 +8087,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             const p = pagineRighe(el), tot = Math.max(1, p.inizi.length);
             let ora = 1; p.inizi.forEach((t, i) => { if (t <= el.scrollTop + 2) ora = i + 1; });
-            out.textContent = tot > 1 ? ora + ' / ' + tot : '';
+            const nelCorpus = p.suCorpus != null && el.scrollTop + 2 >= Math.floor(p.suCorpus - 12) && p.suCorpus !== Infinity;
+            out.textContent = tot > 1 ? (nelCorpus ? 'Corpus · ' : '') + ora + ' / ' + tot : '';
             paginaTaglia();
             const rr = voce.registratore;
             if (rr && rr._copione && rr.state === 'recording' && rr._tempi && rr._tempi[rr._tempi.length - 1].p !== ora) rr._tempi.push({ t: rr._base + (Date.now() - rr._t0) / 1000, p: ora });

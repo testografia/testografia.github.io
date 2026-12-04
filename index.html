@@ -1838,7 +1838,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 469]</div>
+    <div id="version-label">[VERSIONE 470]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -6791,17 +6791,37 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         const NOMI_FILE = ${nomiJson};
         const AUTORI_FONTI = ${autoriJson};
         const TIPI_DOC = { testo: 'Ricomposizione', sequenza: 'Montaggio', fonti: 'Fonti' };
+        // v470: la copertina di ogni documento esportato: lettere in volo come uno stormo di gru, a cuneo, appena inclinato verso l'alto.
+        // Ogni lettera: carattere, x e y del centro in mm sulla pagina A4 (dentro il riquadro 35..175 x 56..112), corpo in punti, corsivo, rossa, angolo in gradi.
+        const COP_GRU = [["L",139.51,73.82,10.5,0,1,10.7],["M",136.07,73.29,8.82,0,0,18.8],["F",132.68,73.09,7.32,0,0,10.4],["D",129.19,72.29,7.03,0,0,10.5],["l",125.75,71.79,7.71,0,0,8.7],["N",122.34,71.46,7.53,1,0,4.9],["P",118.86,70.69,6.61,0,0,-0.1],["u",115.39,70.02,8.7,0,0,9.1],["b",111.84,68.85,6.69,0,0,-0.4],["G",108.41,68.41,7.23,1,0,12.8],["m",105.1,68.69,8.9,0,0,6.6],["Q",101.35,66.24,7.47,0,0,12.6],["D",98.02,66.42,8.85,0,0,7.6],["H",94.48,65.31,7.59,1,0,5.1],["m",91.14,65.44,7.54,0,0,-0.6],["V",87.75,65.27,6.83,0,0,5.6],["N",84.35,65.03,7.38,0,0,13.8],["A",80.92,64.55,8.89,1,0,6.4],["z",77.4,63.56,7.98,0,0,6.3],["M",74.01,63.37,8.61,1,0,14.7],["E",70.49,62.34,6.76,0,1,18.4],["e",136.47,75.89,7.06,0,0,3.8],["F",133.26,76.83,8.12,1,0,11.0],["R",130.18,78.65,8.87,0,1,3.5],["f",127.05,80.13,8.36,1,0,10.4],["U",123.93,81.71,7.18,0,1,-0.3],["g",120.7,82.61,8.59,0,0,16.3],["T",117.6,84.28,7.35,0,1,0.7],["v",114.4,85.33,6.82,1,0,14.9],["i",111.39,87.54,8.09,1,0,10.4],["B",108.2,88.72,6.89,1,0,17.9],["V",105.17,90.79,7.59,0,0,17.5],["h",102.23,93.48,7.64,0,0,14.0],["T",98.96,94.15,8.91,0,1,16.8],["C",96.04,96.95,8.93,1,0,3.9],["A",92.92,98.48,6.59,0,1,9.2],["G",89.77,99.87,8.75,0,0,-0.7],["d",86.69,101.67,7.25,0,0,9.5],["p",83.55,103.15,8.78,1,0,1.5],["t",80.44,104.73,8.46,0,0,2.9],["T",77.22,105.66,6.8,1,0,4.5]];
+        const COP_RIQ = { x: 35, y: 56, w: 140, h: 56 };
+        // la stessa figura come SVG (EPUB) e come immagine PNG (Word)
+        function svgCopertina() {
+            const t = COP_GRU.map(l => { const fs = l[3] * 0.3528, yb = l[2] + fs * 0.34;
+                return '<text x="' + l[1] + '" y="' + yb.toFixed(2) + '" font-size="' + fs.toFixed(2) + '" text-anchor="middle"' + (l[4] ? ' font-style="italic"' : '') + ' fill="' + (l[5] ? '#A8352C' : '#1a1a1a') + '" transform="rotate(' + (-l[6]) + ' ' + l[1] + ' ' + l[2] + ')">' + l[0] + '</text>'; }).join('');
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + COP_RIQ.x + ' ' + COP_RIQ.y + ' ' + COP_RIQ.w + ' ' + COP_RIQ.h + '" width="100%" font-family="Times New Roman, Times, serif">' + t + '</svg>';
+        }
+        function pngCopertina() {
+            const K = 12, c = document.createElement('canvas'); c.width = COP_RIQ.w * K; c.height = COP_RIQ.h * K;
+            const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+            COP_GRU.forEach(l => { const fs = l[3] * 0.3528 * K;
+                g.save(); g.translate((l[1] - COP_RIQ.x) * K, (l[2] - COP_RIQ.y) * K); g.rotate(-l[6] * Math.PI / 180);
+                g.font = (l[4] ? 'italic ' : '') + fs.toFixed(1) + 'px "Times New Roman", Times, serif'; g.fillStyle = l[5] ? '#A8352C' : '#1a1a1a';
+                g.fillText(l[0], 0, fs * 0.34); g.restore(); });
+            return c.toDataURL('image/jpeg', 0.92).split(',')[1];   // JPEG: senza trasparenza, che Word per Mac mostrerebbe nera
+        }
         const MOTTO = 'LEGGI SCRIVI USA IL TESTO';
         const LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 2 36 36" width="60" height="60"><circle cx="50" cy="20" r="16" fill="#f0f0f0"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 1 50 4 Z" fill="#d6d6d6"/><path d="M 50 24 L 34.51 24 A 16 16 0 0 0 50 36 Z" fill="#bdbdbd"/><path d="M 50 4 A 16 16 0 1 0 59.85 32.61" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><line x1="34.0" y1="24" x2="50" y2="24" stroke="#000" stroke-width="0.9"/><line x1="50" y1="10.90" x2="50" y2="36" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><text x="42" y="19" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle">più</text><text x="58.4" y="20" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#000" text-anchor="middle" transform="rotate(-90 58.4 20)">tutto</text></svg>';
         // frontespizio per Word ed EPUB (nel PDF si disegna a parte): tipo, titolo, «Ricomposizione da», Testografia
-        function htmlCopertina(conLogo) {
+        function htmlCopertina(conLogo, figura) {
             const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-            return '<div class="copertina"><p class="cop-tipo">' + esc((TIPI_DOC[docCorrente] || '').toUpperCase()) + '</p>'
+            const fig = figura === 'svg' ? '<div class="cop-figura">' + svgCopertina() + '</div>' : figura === 'img' ? '<p class="cop-figura"><img src="data:image/jpeg;base64,' + pngCopertina() + '" width="529" height="212" alt=""></p>' : '';
+            return '<div class="copertina"><p class="cop-tipo">' + esc((TIPI_DOC[docCorrente] || '').toUpperCase()) + '</p>' + fig
                 + '<p class="cop-titolo">' + esc(titoloBase) + '</p><p class="cop-linea">&#8213;</p>'
                 + (AUTORI_FONTI.length ? '<p class="cop-da">Ricomposizione da</p><p class="cop-autori">' + esc(AUTORI_FONTI.join(' · ')) + '</p>' : '')
                 + '<p class="cop-firma">TESTOGRAFIA</p>' + (conLogo ? '<div class="cop-logo">' + LOGO_SVG + '</div>' : '') + '</div>';
         }
-        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 190pt !important; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 200pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
+        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 40pt !important; } .cop-figura { text-align: center; margin: 36pt auto 0 auto !important; max-width: 397pt; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 120pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
         let docCorrente = 'testo';
         let titoloBase = ${titoloJs};
         let autoreBase = ${autoreJs};
@@ -6990,55 +7010,22 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const MONT = docCorrente === 'sequenza';
             // v469: la figura della copertina: le lettere di TESTOGRAFIA, prima sparse e poi allineate,
             // dentro un riquadro invisibile (X0..X1, Y0..Y1 in mm dall'alto). Sempre uguale: il caso ha un seme fisso.
-            function figuraLettere(variante) {
-                let seme = 469;
-                const caso = () => { seme = (seme * 1103515245 + 12345) % 2147483648; return seme / 2147483648; };
-                const X0 = 35, X1 = 175, Y0 = 56, Y1 = 112;
-                const lettera = (c, cx, cy, font, size, ang) => {
-                    const w = larghezza(c, font, size), hc = size * 0.34 / MM, a = ang * Math.PI / 180;
-                    const ox = cx - (w / 2 * Math.cos(a) - hc * Math.sin(a));
-                    const oy = (PH - cy) - (w / 2 * Math.sin(a) + hc * Math.cos(a));
-                    pagina.drawText(c, { x: ox * MM, y: oy * MM, size: size, font: font, color: NERO, rotate: degrees(ang) });
-                };
-                const PAROLA = 'TESTOGRAFIA'.split('');
-                if (variante === 'B') {
-                    // sopra la nuvola delle lettere sparse; sotto la parola allineata
-                    const posti = [];
-                    PAROLA.forEach((c, i) => {
-                        let cx, cy, k = 0;
-                        do { cx = X0 + 12 + caso() * (X1 - X0 - 24); cy = Y0 + 8 + caso() * 30; k++; }
-                        while (k < 60 && posti.some(q => Math.abs(q[0] - cx) < 11 && Math.abs(q[1] - cy) < 9));
-                        posti.push([cx, cy]);
-                        lettera(caso() < 0.4 ? c.toLowerCase() : c, cx, cy, caso() < 0.5 ? FONT.i : FONT.r, 14 + caso() * 16, (caso() * 2 - 1) * 80);
-                    });
-                    const fs = 15, sp = 3.2;
-                    const w = PAROLA.reduce((a, c) => a + larghezza(c, FONT.r, fs), 0) + sp * (PAROLA.length - 1);
-                    let x = (PW - w) / 2;
-                    PAROLA.forEach(c => { const wc = larghezza(c, FONT.r, fs); lettera(c, x + wc / 2, Y1 - 6, FONT.r, fs, 0); x += wc + sp; });
-                    return;
-                }
-                // A: una sola riga che si ricompone: le prime lettere sparse e girate, le ultime allineate
-                const fs = 22, sp = 4.2, n = PAROLA.length;
-                const w = PAROLA.reduce((a, c) => a + larghezza(c, FONT.r, fs), 0) + sp * (n - 1);
-                let x = (PW - w) / 2;
-                const base = (Y0 + Y1) / 2 + 8;
-                PAROLA.forEach((c, i) => {
-                    const t = i / (n - 1), e = 1 - Math.pow(1 - t, 1.5), lib = 1 - e;
-                    const size = fs * (0.85 + 0.15 * e + (caso() - 0.3) * 0.6 * lib);
-                    const wc = larghezza(c, FONT.r, fs);
-                    const cx = x + wc / 2 + (caso() * 2 - 1) * 7 * lib;
-                    const cy = base - (caso() * 0.8 + 0.2) * 32 * lib;
-                    lettera(c, cx, cy, lib > 0.25 && caso() < 0.45 ? FONT.i : FONT.r, size, (caso() * 2 - 1) * 110 * lib);
-                    x += wc + sp;
+            // v470: la figura della copertina: lo stormo di lettere (COP_GRU), dentro il riquadro invisibile
+            const ROSSO_TG = rgb(168 / 255, 53 / 255, 44 / 255);
+            function figuraLettere() {
+                COP_GRU.forEach(l => {
+                    const font = l[4] ? FONT.i : FONT.r, size = l[3], a = l[6] * Math.PI / 180;
+                    const w = larghezza(l[0], font, size), hc = size * 0.34 / MM;
+                    const ox = l[1] - (w / 2 * Math.cos(a) - hc * Math.sin(a));
+                    const oy = (PH - l[2]) - (w / 2 * Math.sin(a) + hc * Math.cos(a));
+                    pagina.drawText(l[0], { x: ox * MM, y: oy * MM, size: size, font: font, color: l[5] ? ROSSO_TG : NERO, rotate: degrees(l[6]) });
                 });
             }
-            const VARIANTE_COPERTINA = (window.TG_COPERTINA || 'A');
             // ---- copertina, per ogni documento: il tipo in alto, la figura, il titolo, «Ricomposizione da», TESTOGRAFIA in basso ----
             nuovaPagina();
             y = 40;
             scriviSpaziatoCentrato(tipoDoc.toUpperCase(), FONT.r, 16, 1.7, NERO);
-            figuraLettere(VARIANTE_COPERTINA);
-            if (window.TG_COPERTINA_RIQUADRO) pagina.drawRectangle({ x: 35 * MM, y: (PH - 112) * MM, width: 140 * MM, height: 56 * MM, borderColor: rgb(0.8, 0.8, 0.8), borderWidth: 0.4 });
+            figuraLettere();
             const righeTit = dividiRighe(scrivibile(titoloBase), FONT.r, 28, W, W);
             y = 130 - (righeTit.length - 1) * 6;
             righeTit.forEach(r => { scriviCentrato(r, FONT.r, 28); y += 12; });
@@ -7340,7 +7327,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const wordStyle = 'p.tit1 { font-size: 15pt; font-weight: bold; text-indent: 0; text-align: left; margin: 18pt 0 8pt 0; } p.tit2 { font-size: 13pt; font-weight: bold; text-indent: 0; text-align: left; margin: 14pt 0 6pt 0; } .num-cerchio { background: #ffffff; color: #000000; border: 1px solid #000000; font-weight: bold; padding: 0 3pt; border-radius: 8pt; } .num-cerchio.intervento { background: #000000; color: #ffffff; } p.h, p.et { font-weight: bold; text-indent: 0; } p.et { margin-top: 10pt; } p.cit { margin-left: 18pt; text-indent: 0; text-align: justify; } p.fonte { margin: 3pt 0 0 18pt; text-indent: 0; text-align: left; font-family: Arial, sans-serif; font-size: 9pt; color: #555555; } sup.marca-f { font-size: 7pt; color: #777777; } ' + '@page WordSection1 { size: 595.3pt 841.9pt; margin: 70.85pt 56.7pt 85.05pt 56.7pt; } div.WordSection1 { page: WordSection1; } body { font-family: Garamond, "EB Garamond", serif; font-size: 12pt; line-height: 1.5; text-align: justify; color: #1a1a1a; } h1 { font-family: Garamond, serif; font-size: 20pt; text-align: center; margin: 0 0 0.3em 0; font-weight: normal; letter-spacing: 0.05em; } h1 + p { margin-top: 24pt; } .author { font-size: 11pt; text-align: center; font-style: italic; color: #555; margin: 0 0 2em 0; } p { text-indent: 1.5em; margin: 0; } p:first-of-type { text-indent: 0; } sup.nota-ref-export { font-size: 0.65em; vertical-align: super; line-height: 0; padding: 0 1px; color: #555; font-weight: 600; } .endnotes { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid #ddd; } .endnotes h2 { font-size: 14pt; font-weight: normal; text-align: center; margin: 0 0 1.5em 0; letter-spacing: 0.1em; text-transform: uppercase; } p.endnote-paragraph { font-size: 10pt; line-height: 1.4; text-align: justify; margin-bottom: 8pt; padding-left: 15pt; text-indent: -15pt; } .endnote-num { font-weight: 600; } p.bib { padding-left: 18pt; text-indent: -18pt; margin: 0 0 6pt 0; text-align: left; }';
             const endnotesNode = document.getElementById('endnotes-container');
             const endnotesHtml = endnotesNode ? endnotesNode.outerHTML : '';
-            const htmlContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + String(titoloBase || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title><style>' + wordStyle + ' ' + STILE_COPERTINA + '</style></head><body><div class="WordSection1">' + htmlCopertina(false) + '<br clear="all" style="page-break-before:always">' + clone.innerHTML + endnotesHtml + '</div><!-- ' + MONTAGGIO_COMMENTO + ' --></body></html>';
+            const htmlContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + String(titoloBase || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title><style>' + wordStyle + ' ' + STILE_COPERTINA + '</style></head><body><div class="WordSection1">' + htmlCopertina(false, 'img') + '<br clear="all" style="page-break-before:always">' + clone.innerHTML + endnotesHtml + '</div><!-- ' + MONTAGGIO_COMMENTO + ' --></body></html>';
             const blob = new Blob(['\\ufeff', htmlContent], { type: "application/msword" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a"); a.href = url; a.download = nomeFile + ".doc"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
@@ -7413,7 +7400,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const autoreDiv = autoreBase ? '<div class="author">' + escXml(autoreBase) + '</div>\\n' : "";
             const testoXhtml = '<?xml version="1.0" encoding="UTF-8"?>\\n<!DOCTYPE html>\\n<html xmlns="http://www.w3.org/1999/xhtml">\\n<head><title>' + escXml(titoloBase) + '</title>\\n<style>' + epubCss + ' ' + STILE_COPERTINA.split('pt').join('px') + '</style>\\n</head>\\n<body>\\n<h1>' + escXml(titoloBase) + '</h1>\\n<p class="tipo-doc">' + escXml(TIPI_DOC[docCorrente] || '') + '</p>\\n' + autoreDiv + htmlParagrafi + endnotesXhtml + '\\n</body>\\n</html>';
             zip.file("OEBPS/testo.xhtml", testoXhtml);
-            zip.file("OEBPS/copertina.xhtml", '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + escXml(titoloBase) + '</title><style>body { font-family: Georgia, "EB Garamond", serif; margin: 5%; } ' + STILE_COPERTINA.split('pt').join('px') + '</style></head><body>' + htmlCopertina(false) + '</body></html>');
+            zip.file("OEBPS/copertina.xhtml", '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + escXml(titoloBase) + '</title><style>body { font-family: Georgia, "EB Garamond", serif; margin: 5%; } ' + STILE_COPERTINA.split('pt').join('px') + '</style></head><body>' + htmlCopertina(false, 'svg') + '</body></html>');
             zip.file("META-INF/testografia-montaggio.json", MONTAGGIO_TESTO);
             const content = await zip.generateAsync({ type: "blob" });
             const url = URL.createObjectURL(content);

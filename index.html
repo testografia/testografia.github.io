@@ -208,10 +208,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-elenco .v-icona label.v-scegli svg path { stroke: #000 !important; }
     
         /* v460: «Nuovo testo» al centro dello schermo; la testata sopra, «Testi letti» sotto */
-        #voce #v-elenco .v-icone { top: calc(40vh - 27px) !important; transform: none !important; }
+        #voce #v-elenco .v-icone { top: calc(37vh - 27px) !important; transform: none !important; }
         /* v469: un po' piu' di spazio fra i due bottoni; «Testi letti» diventa «Letture» */
         #voce #v-elenco .v-icone { gap: 36px !important; }
-        #voce #v-elenco .v-testata { top: 14vh !important; }
+        #voce #v-elenco .v-testata { top: 17vh !important; }
+        /* v481: il video del telefono, dall'icona in alto a sinistra (come sul PC); compare solo se il file c'e' */
+        #voce #v-elenco .v-video { display: none; position: fixed; top: 14px; left: 14px; width: 40px; height: 40px; padding: 8px; border: none; background: none; cursor: pointer; z-index: 6; }
+        #voce #v-elenco .v-video.pronto { display: block; }
+        #voce #v-elenco .v-video svg { display: block; width: 24px; height: 24px; }
+        body.telefono .modale-video { width: 88vw; }
+        @media (orientation: landscape) { body.telefono .modale-video { width: min(94vw, calc(80vh * 16 / 9)); } }
+        /* v480: testata un poco piu' in basso (17%), bottoni un poco piu' in alto (centro di Nuovo testo al 37%) */
         /* v462: pagina 1 più in alto di un decimo dello schermo */
     
         /* v461 (soluzione B): lettura su bianco, bottoni più piccoli di un quinto, specchio del testo più ampio */
@@ -584,6 +591,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .v-togli-si { border: none; background: #A8352C; color: #fff; border-radius: 10px; padding: 4px 14px; font-family: var(--font-ui); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; margin: 8px 14px 0 0; }
         #voce .v-togli-no { border: none; background: none; font-family: var(--font-ui); font-size: 11px; color: #555; text-decoration: underline; padding: 4px; }
         #voce .esp-btn.esp-rosso { align-self: center; padding: 5px 16px; font-size: 8.5px; border-radius: 10px; }
+        #voce .esp-coppia { display: flex; justify-content: center; gap: 12px; margin: 4px 0 2px; }
+        #voce .esp-btn.esp-due { background: #fff; color: #000; border: 1px solid #000; padding: 5px 16px; font-size: 8.5px; border-radius: 10px; min-width: 92px; }
+        #voce .esp-btn.esp-due:active { background: #f0f0f0; }
         /* v430: la prima schermata: pulsante piccolo, l'elenco numerato con l'incipit di ogni ricomposizione */
         #voce .v-apri { max-width: 140px !important; padding: 5px 8px !important; font-size: 9px !important; border-radius: 6px; background: #000 !important; border-color: #000 !important; }
         #v-lista:not(:empty) { margin-top: 30px !important; }
@@ -1849,7 +1859,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 479]</div>
+    <div id="version-label">[VERSIONE 482]</div>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 
@@ -1918,6 +1928,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     <!-- telefono: il luogo dell'ascolto e della voce. Il testo ricomposto sul PC arriva come testografia e qui si legge ad alta voce -->
     <div id="voce">
         <div class="v-schermo" id="v-elenco">
+            <button type="button" class="v-video" id="v-video" onclick="apriVideo(VIDEO_TELEFONO)" aria-label="Guarda il video"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" width="24" height="24" role="img" aria-label="Guarda il video"><rect x="5" y="8" width="30" height="20" rx="2" fill="#ffffff" stroke="#000" stroke-width="2.2"/><path d="M 16.5 13 L 25.5 18 L 16.5 23 Z" fill="#000"/><line x1="20" y1="28" x2="20" y2="32" stroke="#000" stroke-width="2.2"/><line x1="13" y1="33" x2="27" y2="33" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></button>
             <div class="v-testata">
                 <div class="v-logo" id="v-logo"></div>
                 <div class="v-testata-txt"><div class="v-marchio">LE TUE LETTURE</div><div class="v-motto">Dai voce al testo</div></div>
@@ -1975,9 +1986,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             <div class="esp" id="v-esporta" onclick="if (event.target === this) espChiudi()">
                 <div class="esp-box">
                     <div class="esp-info" id="esp-info"></div>
-                    <button class="esp-btn esp-rosso" id="esp-condividi" onclick="espCondividi()">Condividi</button>
-                    <button class="esp-btn esp-secondario" id="esp-salva" onclick="espSalva()">Salva nel telefono</button>
-                    <button class="esp-chiudi" onclick="espChiudi()">chiudi</button>
+                    <!-- v482: due pulsanti uguali, piccoli, bianchi con la scritta nera, al centro; niente «chiudi» (si chiude toccando fuori) -->
+                    <div class="esp-coppia">
+                        <button class="esp-btn esp-due" id="esp-condividi" onclick="espCondividi()">Condividi</button>
+                        <button class="esp-btn esp-due" id="esp-salva" onclick="espSalva()">Salva</button>
+                    </div>
                     <button class="esp-cancella" id="esp-cancella" onclick="espCancellaChiedi()">cancella la registrazione</button>
                     <div class="esp-conferma" id="esp-conferma">
                         <div class="esp-domanda">Cancellare la registrazione?<br>Il testo resta.</div>
@@ -4677,9 +4690,18 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.addEventListener('error', () => { videoDisponibile = false; }, { once: true });
             v.src = VIDEO_FILE;
         })();
-        function apriVideo() {
+        // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4';
+        (function () {
+            const v = document.createElement('video');
+            v.preload = 'metadata'; v.muted = true;
+            v.addEventListener('loadedmetadata', () => { v.removeAttribute('src'); v.load(); const b = document.getElementById('v-video'); if (b) b.classList.add('pronto'); }, { once: true });
+            v.src = VIDEO_TELEFONO;
+        })();
+        function apriVideo(file) {
             const v = document.getElementById('video-presentazione');
-            if (!v.getAttribute('src')) v.src = VIDEO_FILE;
+            file = (typeof file === 'string') ? file : VIDEO_FILE;
+            if (v.getAttribute('src') !== file) v.src = file;
             document.getElementById('modale-video').style.display = 'flex';
             v.currentTime = 0; v.play().catch(() => {});
         }
@@ -8520,7 +8542,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 document.getElementById('esp-info').textContent = ''; // v463: niente titolo né durata
                 // v464: Condividi c'è sempre, accanto a Salva; se il browser non condivide i file, lo dice
                 document.getElementById('esp-condividi').style.display = '';
-                const bs = document.getElementById('esp-salva'); bs.classList.add('esp-secondario'); bs.classList.remove('esp-rosso');
                 document.getElementById('v-esporta').classList.add('aperto');
             } catch (e) { console.warn(e); mostraAvviso('Non riesco a preparare il file audio.'); }
             btn.disabled = false; btn.querySelector('span').textContent = 'Esporta';

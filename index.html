@@ -1865,7 +1865,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 485]</div>
+    <div id="version-label">[VERSIONE 486]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -4705,7 +4705,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.src = VIDEO_FILE;
         })();
         // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
-        const VIDEO_TELEFONO = 'testografia_smartphone.mp4';
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=486';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
         (function () {
             const v = document.createElement('video');
             v.preload = 'metadata'; v.muted = true;
@@ -4716,6 +4716,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const v = document.getElementById('video-presentazione');
             file = (typeof file === 'string') ? file : VIDEO_FILE;
             if (v.getAttribute('src') !== file) v.src = file;
+            // v486: sul telefono il video va a tutto schermo (sparisce anche la barra del browser)
+            if (document.body.classList.contains('telefono')) { const m = document.getElementById('modale-video'); try { const r = (m.requestFullscreen || m.webkitRequestFullscreen); if (r) { const p = r.call(m); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
             document.getElementById('modale-video').style.display = 'flex';
             v.currentTime = 0; v.play().catch(() => {});
         }
@@ -4732,6 +4734,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function chiudiVideo() {
             const v = document.getElementById('video-presentazione');
             v.pause();
+            try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
             document.getElementById('modale-video').style.display = 'none';
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modale-video').style.display === 'flex') chiudiVideo(); });

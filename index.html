@@ -828,6 +828,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #barra-telefono button:focus { outline: none; }
         body.telefono #version-label { bottom: 58px; }
 
+        #version-label:not(.mia) { display: none !important; }   /* v483: la versione si vede solo sul computer dell'autore (?versione) */
         #version-label { position: fixed; bottom: 5px; left: 10px; font-size: 0.7em; color: #7a6533; z-index: 9999; pointer-events: none; font-family: var(--font-ui); }
 
         .custom-tooltip.maiuscolo { background-color: #e9e9e9; border-color: #d4d4d4; }
@@ -1859,7 +1860,15 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 482]</div>
+    <div id="version-label">[VERSIONE 483]</div>
+    <script>
+    // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
+    (function () { try {
+        const q = new URLSearchParams(location.search);
+        if (q.has('versione')) { if (q.get('versione') === 'no') localStorage.removeItem('tg-versione'); else localStorage.setItem('tg-versione', '1'); }
+        if (localStorage.getItem('tg-versione') === '1') document.getElementById('version-label').classList.add('mia');
+    } catch (e) {} })();
+    </script>
     
     <div id="global-tooltip" class="custom-tooltip"></div>
 

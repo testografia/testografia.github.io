@@ -212,6 +212,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         /* v469: un po' piu' di spazio fra i due bottoni; «Testi letti» diventa «Letture» */
         #voce #v-elenco .v-icone { gap: 36px !important; }
         #voce #v-elenco .v-testata { top: 17vh !important; }
+        /* v490: caratteri piu' grandi sulla pagina 1; «Nuovo testo» diventa «Ricomposizione», la scritta piu' grande */
+        #voce #v-elenco .v-testata .v-testata-txt .v-marchio { font-size: min(21px, 5.2vw) !important; }
+        #voce #v-elenco .v-testata .v-testata-txt .v-motto { font-size: min(38px, 9.4vw) !important; margin-top: 12px !important; }
+        #voce #v-elenco .v-icona span { font-size: 13px; letter-spacing: 0.14em; color: #111; }
+        #voce #v-elenco .v-icona span.v-et-ricomp { font-size: 16px; letter-spacing: 0.12em; color: #000; }
         /* v481: il video del telefono, dall'icona in alto a sinistra (come sul PC); compare solo se il file c'e' */
         /* v484: l'icona del video piu' piccola, al centro, in basso */
         #voce #v-elenco .v-video { display: none; position: fixed; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: 36px; height: 36px; padding: 8px; border: none; background: none; cursor: pointer; z-index: 6; }
@@ -1865,7 +1870,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 489]</div>
+    <div id="version-label">[VERSIONE 490]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -1950,7 +1955,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             <input type="file" id="v-file" accept=".pdf,.doc,.epub,.md,.montaggio,application/pdf,application/msword,application/epub+zip,text/markdown,application/json" style="display:none;" onchange="voceApriFile(this)">
             <!-- v458: estrema semplificazione: due icone. La nera sceglie un testo nuovo; la rossa apre i testi gia' letti -->
             <div class="v-icone">
-                <div class="v-icona"><label class="v-scegli" for="v-file" aria-label="Scegli un nuovo testo da leggere"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></label><span>Nuovo testo</span></div>
+                <div class="v-icona"><label class="v-scegli" for="v-file" aria-label="Scegli la ricomposizione da leggere"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></label><span class="v-et-ricomp">Ricomposizione</span></div>
                 <div class="v-icona" id="v-icona-letti"><button type="button" class="v-scegli v-scegli-rosso" onclick="voceVai('letti')" aria-label="Letture"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h4"/><path d="M19.5 14.5v5M17 17h5" stroke-width="1.8"/></svg></button><span>Letture</span></div>
             </div>
         </div>
@@ -4705,7 +4710,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.src = VIDEO_FILE;
         })();
         // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
-        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=489';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=490';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
         (function () {
             const v = document.createElement('video');
             v.preload = 'metadata'; v.muted = true;

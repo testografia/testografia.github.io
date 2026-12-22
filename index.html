@@ -1870,7 +1870,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 490]</div>
+    <div id="version-label">[VERSIONE 491]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -6457,6 +6457,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         // ---- il corpus del montaggio: tutti i testi letti, anche quelli da cui non viene nessun frammento ----
         // i passaggi del Percorso dalla sessione in cui e' stato preso il primo frammento a oggi, piu' le fonti dei frammenti
         let corpusEsportazione = [];
+        let percorsoEsportazione = [];   // v491: i passaggi della ricomposizione, per la sezione «Percorso» in fondo al Montaggio
         function cognomeDi(a) {
             a = (a || '').trim(); if (!a) return '';
             if (a.indexOf(',') > 0) return a.split(',')[0].trim();
@@ -6468,6 +6469,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             return (tratti.length === 1 && tratti[0].indexOf('–') < 0 ? 'p. ' : 'pp. ') + tratti.join(', ');
         }
         async function corpusMontaggio(pezzi) {
+            percorsoEsportazione = [];
             const frs = pezzi.filter(p => p.tipo === 'F' && p.fr);
             const tempi = frs.map(p => Number(p.fr.id)).filter(n => n > 1e12);
             let voci = [];
@@ -6479,6 +6481,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (inizio < 0) { inizio = voci.findIndex(v => new Date(v.ora).getTime() >= t0 - 3600000); if (inizio < 0) inizio = voci.length; }
                 voci = voci.slice(inizio);
             }
+            percorsoEsportazione = voci.slice();
             const righe = [], perChiave = {};
             fontiDelPercorso(voci).forEach(fo => {
                 const pt = fo.pt;
@@ -6559,6 +6562,31 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 // il «+»: ogni parte si aggiunge a tutto cio' che precede
                 h += '<p class="et"><span class="num-cerchio' + (interv ? ' intervento' : '') + '">' + (k ? '+ ' : '') + etichetta + '</span>' + (breve ? ' <span class="m-fonte">' + breve + '</span>' : '') + '</p>\n';
                 htmlTestoDocumento(p.testo).forEach(t => { h += '<p class="cit' + (interv ? ' interv' : '') + '">' + t + '</p>\n'; });
+            });
+            h += htmlPercorsoDocumento(percorsoEsportazione);
+            return h;
+        }
+        // v491: in fondo al Montaggio, il Percorso: per ogni passaggio, l'ora, dove si lascia un testo e dove se ne inizia un altro
+        function htmlPercorsoDocumento(voci) {
+            voci = (voci || []).filter(v => v && (v.da || v.a));
+            if (!voci.length) return '';
+            const punto = pt => {
+                if (!pt) return '';
+                let x = '<em>' + escapeHtmlText((pt.titolo || '').trim() || 'Testo senza titolo') + '</em>';
+                if (pt.pagina) x += ', p. ' + escapeHtmlText(pt.pagina);
+                else if (pt.sezione) x += ', «' + escapeHtmlText(pt.sezione) + '»';
+                return x;
+            };
+            let h = '<p class="h-corpus h-percorso">Percorso</p>\n<p class="perc-nota" style="text-indent:0">I passaggi da un testo all\u2019altro, registrati durante la lettura: da dove si lascia un testo, dove se ne inizia un altro.</p>\n';
+            let giorno = '';
+            voci.forEach(v => {
+                const g = giornoDi(v.ora);
+                if (g !== giorno) { giorno = g; h += '<p class="perc-giorno" style="text-indent:0">' + escapeHtmlText(g) + '</p>\n'; }
+                let riga;
+                if (v.da && v.a) riga = punto(v.da) + ' \u2192 ' + punto(v.a);
+                else if (v.a) riga = 'inizia ' + punto(v.a);
+                else riga = 'lascia ' + punto(v.da);
+                h += '<p class="perc" style="text-indent:0">' + oraDi(v.ora) + ' \u00b7 ' + riga + '</p>\n';
             });
             return h;
         }
@@ -6777,6 +6805,10 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         p.fonte { text-align: right !important; margin-right: 0; }
         p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.75em; color: #333; margin: 1.6em 0 0.8em 0; }
         table.corpus { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-bottom: 1em; }
+        p.h-percorso { margin-top: 2.6em !important; }
+        p.perc-nota { text-align: center !important; font-style: italic; font-size: 0.85em; color: #666; margin: 0 0 1em 0 !important; }
+        p.perc-giorno { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.7em; letter-spacing: 0.14em; text-transform: uppercase; color: #777; margin: 1.1em 0 0.3em 0 !important; text-align: left !important; }
+        p.perc { font-size: 0.88em; line-height: 1.45; color: #333; margin: 0 0 0.25em 0 !important; text-align: left !important; padding-left: 3.6em; text-indent: -3.6em !important; }
         table.corpus td { padding: 0.35em 0.3em; border-bottom: 1px solid #ddd; vertical-align: top; text-align: left; }
         table.corpus td.c-luogo { color: #666; }
         table.corpus td.c-fr { text-align: right; white-space: nowrap; font-size: 0.85em; color: #555; line-height: 1.5; }
@@ -6888,7 +6920,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 + (AUTORI_FONTI.length ? '<p class="cop-da">Ricomposizione da</p><p class="cop-autori">' + esc(AUTORI_FONTI.join(' · ')) + '</p>' : '')
                 + '<p class="cop-firma">TESTOGRAFIA</p>' + (conLogo ? '<div class="cop-logo">' + LOGO_SVG + '</div>' : '') + '</div>';
         }
-        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 40pt !important; } .cop-figura { text-align: center; margin: 36pt auto 0 auto !important; max-width: 397pt; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 120pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
+        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 40pt !important; } .cop-figura { text-align: center; margin: 36pt auto 0 auto !important; max-width: 397pt; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 120pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } p.perc-nota { text-align: center !important; font-style: italic; font-size: 9pt; color: #666666; } p.perc-giorno { font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 1.5pt; text-transform: uppercase; color: #777777; margin: 10pt 0 3pt 0 !important; } p.perc { font-size: 9.5pt; color: #333333; margin: 0 0 2pt 0 !important; text-align: left !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
         let docCorrente = 'testo';
         let titoloBase = ${titoloJs};
         let autoreBase = ${autoreJs};
@@ -7021,6 +7053,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 const base = ch.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
                 if (base && base !== ch && prova(base)) return base;
                 if (/[\\u2010-\\u2015\\u2212]/.test(ch)) return '-';
+                if (ch === '\\u2192') return '\\u00bb';   // v491: la freccia del Percorso (Times non ce l'ha)
                 if (/[\\u2032\\u02B9]/.test(ch)) return "'";
                 if (/[\\u2033\\u02BA]/.test(ch)) return '"';
                 return '?';
@@ -7280,6 +7313,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             voci.forEach((v, idx) => {
                 if (v.bib) { scriviVoceBibliografia(v.el); return; }
+                if (v.el && v.el.classList.contains('h-percorso')) { if (fineMargine > y) y = fineMargine; y += 9; if (y + LH * 4 > MAX_Y) nuovaPagina(); scriviSpaziatoCentrato('PERCORSO', FONT.h, 7.5, 1.2, GRIGIO_NUM); y += LH * 1.6; return; }   // v491
                 if (MONT && v.hCorpus) return;
                 if (v.hSotto) {
                     if (MONT) return;

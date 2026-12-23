@@ -1293,6 +1293,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .modale-archivio-container { max-width: 500px; }
         #modale-archivio .modale-archivio-container { box-sizing: border-box; height: min(460px, 86vh); display: flex; flex-direction: column; }   /* stessa altezza per le due schede: passando al Percorso la finestra non salta */
         #modale-archivio .lista-archivio-body { flex: 1 1 auto; max-height: none; min-height: 0; }
+        .archivio-piede { text-align: center; padding: 14px 0 4px; border-top: 1px solid #eee; margin-top: 8px; }
+        .btn-percorso-esporta { background: #fff; color: #000; border: 1px solid #000; border-radius: 16px; padding: 6px 16px; font-family: var(--font-ui); font-size: 0.85em; cursor: pointer; }
+        .btn-percorso-esporta:hover { background: #f2f2f2; }
         .archivio-search-bar { width: 100%; padding: 10px 15px; border: 1px solid #ccc; border-radius: 20px; font-family: var(--font-ui); font-size: 0.9em; margin-bottom: 15px; box-sizing: border-box; }
         .lista-archivio-body { max-height: 45vh; overflow-y: auto; overflow-x: hidden; margin-bottom: 15px; padding-right: 5px; text-align: left; }
 
@@ -1870,7 +1873,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 494]</div>
+    <div id="version-label">[VERSIONE 497]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -2099,6 +2102,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             <div class="modale-montaggio-titolo">Archivio Testi</div>
             <input type="text" class="archivio-search-bar" id="input-cerca-archivio" placeholder="Cerca per titolo o autore..." oninput="filtraArchivio()">
             <div class="lista-archivio-body" id="lista-archivio-body"></div>
+            <div class="archivio-piede"><button type="button" class="btn-percorso-esporta" onclick="esportaPercorsoLettura()">Esporta il percorso</button></div>
         </div>
     </div>
 
@@ -4733,7 +4737,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         // ---- Video di presentazione: il file testografia.mp4 sta accanto all'app (sul sito); se non c'e', il pulsante non compare ----
-        const VIDEO_FILE = 'testografia.mp4?v=489';
+        const VIDEO_FILE = 'testografia.mp4?v=497';
         let videoDisponibile = false;
         (function () {
             const v = document.createElement('video');
@@ -6583,6 +6587,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (corpus.some(r => (r.dove || []).some(d => /p\.\s*\d|\u00a7/.test(d.luogo || '')))) h += '<p class="c-nota" style="text-indent:0">Le pagine (p.) e i paragrafi (\u00a7) si riferiscono al documento caricato nel corpus</p>\n';   // v493
             }
             h += '<p class="h-montaggio">Montaggio</p>\n';
+            const sin = htmlSinossiVersioni(pezzi, corpus);   // v495: le versioni affiancate
+            if (sin) h += sin;
             pezzi.forEach((p, k) => {
                 let etichetta, breve = '', interv = false;
                 if (p.tipo === 'F') { etichetta = 'F' + p.n; breve = breveDiFrammento(p.fr, corpus); }
@@ -6594,12 +6600,119 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     if (p.fr && p.fr.titoloTesto) breve = escapeHtmlText(titoloBreve(p.fr.titoloTesto));
                 }
                 // il «+»: ogni parte si aggiunge a tutto cio' che precede
-                h += '<p class="et"><span class="num-cerchio' + (interv ? ' intervento' : '') + '">' + (k ? '+ ' : '') + etichetta + '</span>' + (breve ? ' <span class="m-fonte">' + breve + '</span>' : '') + '</p>\n';
-                htmlTestoDocumento(p.testo).forEach(t => { h += '<p class="cit' + (interv ? ' interv' : '') + '">' + t + '</p>\n'; });
+                const lin = sin ? ' lin' : '';   // con la sinossi, l'elenco serve solo all'EPUB e al Markdown
+                h += '<p class="et' + lin + '"><span class="num-cerchio' + (interv ? ' intervento' : '') + '">' + (k ? '+ ' : '') + etichetta + '</span>' + (breve ? ' <span class="m-fonte">' + breve + '</span>' : '') + '</p>\n';
+                htmlTestoDocumento(p.testo).forEach(t => { h += '<p class="cit' + (interv ? ' interv' : '') + lin + '">' + t + '</p>\n'; });
             });
             h += htmlPercorsoDocumento(percorsoEsportazione);
             return h;
         }
+        // v495: le versioni del testo ricomposto, affiancate. Ogni «Unisci» e' un passaggio (t1 + t2 = t3): la versione k riprende tutta la k-1 e vi aggiunge.
+        // Una colonna per versione (da leggere dall'alto in basso), una riga per parte; in nero cio' che entra in quella versione, in grigio cio' che c'era gia'.
+        function versioniMontaggio(pezzi) {
+            const cat = (stato.catena || []).filter(ev => ev && typeof ev.testoAccumulato === 'string');
+            if (!cat.length) return null;
+            const testi = cat.map(ev => pulisciTesto(ev.testoAccumulato || ''));
+            const base0 = cat[0].sinistro ? pulisciTesto(cat[0].sinistro.isTerzo ? (cat[0].sinistro.testoAccumulato || '') : (cat[0].sinistro.testo || '')) : '';
+            const righe = pezzi.map(p => {
+                const t = pulisciTesto(p.testo || '');
+                let da = -1;
+                if (!(base0 && t && base0.indexOf(t) >= 0)) { da = testi.findIndex(x => t && x.indexOf(t) >= 0); if (da < 0) da = testi.length - 1; }
+                return { p: p, da: da };
+            });
+            return { n: testi.length, righe: righe };
+        }
+        function etichettaPezzo(p, k, corpus) {
+            let etichetta, breve = '', interv = false;
+            if (p.tipo === 'F') { etichetta = 'F' + p.n; breve = breveDiFrammento(p.fr, corpus); }
+            else if (p.tipo === 'I') { const t = String(p.testo || '').match(TITOLO_RE); etichetta = (t ? (t[1] === '1' ? 'Titolo' : 'Sottotitolo') : 'Intervento') + ' ' + p.n; interv = true; }
+            else { etichetta = 'Testo di partenza'; if (p.fr && p.fr.titoloTesto) breve = escapeHtmlText(titoloBreve(p.fr.titoloTesto)); }
+            return { etichetta: etichetta, breve: breve, interv: interv };
+        }
+        function htmlSinossiVersioni(pezzi, corpus) {
+            const V = versioniMontaggio(pezzi);
+            if (!V || V.n < 1 || pezzi.length < 2) return '';
+            const corta = e => e.replace(/^Intervento /, 'I').replace(/^Titolo /, 'T').replace(/^Sottotitolo /, 'S').replace(/^Testo di partenza$/, 'R');
+            const sigle = V.righe.map((r, i) => corta(etichettaPezzo(r.p, i, corpus).etichetta));
+            const formula = k => {
+                const prima = V.righe.map((r, i) => r.da < k ? sigle[i] : null).filter(Boolean);
+                const nuove = V.righe.map((r, i) => r.da === k ? sigle[i] : null).filter(Boolean);
+                let b = prima.length > 4 ? prima[0] + ' + \u2026 + ' + prima[prima.length - 1] : prima.join(' + ');
+                if (k > 0 && prima.length > 1) b = '(' + b + ')';
+                return (b ? b + ' <span class="s-piu">+</span> ' : '') + (nuove.join(' + ') || '\u2014');
+            };
+            let h = '<p class="s-nota" style="text-indent:0">Le versioni del testo, affiancate: ogni colonna \u00e8 una versione intera, da leggere dall\u2019alto in basso. In nero, in ogni colonna, ci\u00f2 che vi entra per la prima volta; in grigio ci\u00f2 che c\u2019era gi\u00e0.</p>\n';
+            h += '<p class="s-gioca-riga" style="text-indent:0"><button type="button" class="s-gioca" onclick="apriScorrimento()">\u25B6 Come \u00e8 composto</button></p>\n';
+            const GR = 4;
+            for (let g0 = 0; g0 < V.n; g0 += GR) {
+                const ks = []; for (let k = g0; k < Math.min(V.n, g0 + GR); k++) ks.push(k);
+                h += '<table class="sinossi" data-colonne="' + ks.length + '"><tr class="s-testa"><td class="s-et"></td>' + ks.map(k => '<td class="s-ver" data-k="' + k + '" data-formula="' + escapeHtmlText(formula(k).replace(/<[^>]+>/g, '')) + '">Versione ' + (k + 1) + '<br><span class="s-form">' + formula(k) + '</span></td>').join('') + '</tr>\n';
+                V.righe.forEach((r, i) => {
+                    if (r.da > ks[ks.length - 1]) return;
+                    const e = etichettaPezzo(r.p, i, corpus);
+                    const testo = htmlTestoDocumento(r.p.testo).join('<br>');
+                    h += '<tr class="s-riga" data-da="' + r.da + '"><td class="s-et">' + e.etichetta + (e.breve ? '<br><span class="m-fonte">' + e.breve + '</span>' : '') + '</td>'
+                        + ks.map(k => k < r.da ? '<td class="s-no"></td>' : '<td class="' + (k === r.da ? 's-nuovo' : 's-gia') + (e.interv ? ' s-interv' : '') + '">' + testo + '</td>').join('') + '</tr>\n';
+                });
+                h += '</table>\n';
+            }
+            return h + '<p class="sinossi-segno" style="text-indent:0"></p>\n';
+        }
+
+        // v496: il Percorso di lettura da solo (primo livello): tutte le sessioni, una dopo l'altra; ciascuna con titolo, testi letti e partitura.
+        // Si apre in una scheda: il titolo si scrive li' (e resta); poi si stampa in PDF o si salva per Word.
+        async function salvaTitoloSessione(id, testo) {
+            try { await db.from('percorso').update({ titolo_sessione: String(testo || '').trim() }).eq('id', Number(id)); } catch (e) { console.warn(e); }
+        }
+        async function esportaPercorsoLettura() {
+            const voci = (await leggiPercorso()).filter(v => v && (v.da || v.a));
+            if (!voci.length) { mostraAvviso('Non c\u2019\u00e8 ancora nessun percorso: si registra quando passi da un testo all\u2019altro.'); return; }
+            const sess = sessioniPercorso(voci).filter(sv => segmentiPercorso(sv).length > 0);
+            const giorni = []; sess.forEach(sv => { const g = giornoDi(sv[0].ora); if (giorni.indexOf(g) < 0) giorni.push(g); });
+            let corpo = '<h1>Percorso di lettura</h1><p class="sp testa">' + sess.length + (sess.length === 1 ? ' sessione' : ' sessioni') + ' \u00b7 ' + escapeHtmlText(giorni.length > 1 ? giorni[0] + ' \u2013 ' + giorni[giorni.length - 1] : (giorni[0] || '')) + '</p>';
+            sess.forEach(sv => {
+                const seg = segmentiPercorso(sv);
+                const testi = []; seg.forEach(g => { if (!testi.some(t => String(t.testo_id) === String(g.pt.testo_id))) testi.push(g.pt); });
+                const tit = (sv[0].titolo_sessione || '').trim();
+                corpo += '<div class="sessione"><p class="sp">' + escapeHtmlText(giornoDi(sv[0].ora)) + '</p>';
+                corpo += '<p class="tit-sess' + (tit ? '' : ' vuoto') + '" contenteditable="true" spellcheck="false" data-id="' + Number(sv[0].id) + '" data-segnaposto="Senza titolo">' + escapeHtmlText(tit) + '</p>';
+                corpo += '<p class="sp">Testi letti</p><p class="letti">' + testi.map(t => (t.autore ? escapeHtmlText(nomeCognome(t.autore)) + '. ' : '') + '<em>' + escapeHtmlText(t.titolo || 'Testo senza titolo') + '</em>.').join('<br>') + '</p>';
+                corpo += seg.length > 1 ? htmlPercorsoDocumento(sv).replace('<p class="h-corpus h-percorso">Percorso</p>', '<p class="sp">Percorso</p>') : '<p class="sp">Percorso</p><p class="perc-nota">Un solo testo, senza passaggi.</p>';
+                corpo += '</div>';
+            });
+            const stile = 'body{margin:0;background:#fff;color:#111;font-family:"EB Garamond",Garamond,Georgia,serif}'
+                + '.foglio{max-width:860px;margin:0 auto;padding:56px 40px 80px}'
+                + 'h1{font-weight:normal;text-align:center;font-size:34px;margin:0 0 4px}'
+                + '.sp{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#888;text-align:center;margin:18px 0 6px}'
+                + '.sp.testa{margin:0 0 34px}'
+                + '.sessione{border-top:1px solid #ddd;padding-top:16px;margin-top:14px;break-inside:auto}'
+                + '.tit-sess{text-align:center;font-size:25px;margin:6px auto 4px;outline:none;min-height:1.2em;max-width:640px}'
+                + '.tit-sess.vuoto:empty:before{content:attr(data-segnaposto);font-style:italic;color:#aaa}'
+                + '.tit-sess:focus{background:#faf7f4}'
+                + '.letti{text-align:center;font-size:15px;line-height:1.6;margin:0}'
+                + 'p.perc-nota{text-align:center;font-style:italic;font-size:13px;color:#666;margin:2px 0 16px}'
+                + 'table.percorso{width:100%;border-collapse:collapse;table-layout:fixed;margin:4px 0 22px}'
+                + 'table.percorso td.perc-th{font-weight:normal;text-align:center;vertical-align:bottom;padding:0 6px 12px;font-size:13px;line-height:1.3;color:#555;border-left:none}'
+                + 'table.percorso .perc-aut{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#888}'
+                + 'table.percorso td{vertical-align:top;padding:0 8px;border-left:1px solid #f0f0f0;font-size:14px;line-height:1.35;text-align:left}'
+                + 'table.percorso td:first-child{border-left:none} table.percorso tr.perc-salto td{padding:0;border:none} table.percorso tr.perc-salto svg{display:block} table.percorso .perc-freccia{display:none}'
+                + 'table.percorso .perc-out{font-style:italic;color:#666} table.percorso .perc-dentro{border-left:1px dotted #aaa;height:16px;margin:4px 0 4px 8px}'
+                + '.comandi{position:fixed;top:14px;right:16px;display:flex;gap:8px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}'
+                + '.comandi button{background:#fff;border:1px solid #000;border-radius:16px;padding:6px 14px;font-size:12px;cursor:pointer}'
+                + '.consiglio{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:11px;color:#999;text-align:center;margin:-22px 0 26px}'
+                + '@media print{.comandi,.consiglio{display:none}.tit-sess.vuoto:empty{display:none}.tit-sess:focus{background:none}@page{margin:18mm 16mm}}';
+            const script = 'document.querySelectorAll(".tit-sess").forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();el.blur();}});el.addEventListener("input",function(){el.classList.toggle("vuoto",!el.textContent.trim());});el.addEventListener("blur",function(){try{window.opener&&window.opener.salvaTitoloSessione(el.getAttribute("data-id"),el.textContent);}catch(e){}});});'
+                + 'function salvaWord(){var c=document.querySelector(".foglio").cloneNode(true);c.querySelectorAll(".tit-sess").forEach(function(t){if(!t.textContent.trim())t.remove();else t.removeAttribute("contenteditable");});c.querySelectorAll(".consiglio").forEach(function(t){t.remove();});c.querySelectorAll("svg").forEach(function(t){t.remove();});c.querySelectorAll(".perc-freccia").forEach(function(t){t.style.display="inline";t.style.color="#B5534A";});c.querySelectorAll("tr.perc-salto td").forEach(function(t){t.setAttribute("align","center");});'
+                + 'var h="<html><head><meta charset=\\"utf-8\\"><style>"+document.querySelector("style").textContent+" table.percorso td.perc-cella{text-align:left} th{font-weight:normal}</style></head><body>"+c.outerHTML+"</body></html>";'
+                + 'var b=new Blob(["\\ufeff",h],{type:"application/msword"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Percorso di lettura.doc";document.body.appendChild(a);a.click();a.remove();}';
+            const pagina = '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorso di lettura</title><style>' + stile + '</style></head><body>'
+                + '<div class="comandi"><button type="button" onclick="window.print()">Salva in PDF</button><button type="button" onclick="salvaWord()">Salva per Word</button></div>'
+                + '<div class="foglio">' + corpo.replace('</p><div class="sessione">', '</p><p class="consiglio">Tocca \u00abSenza titolo\u00bb per dare un titolo a una sessione</p><div class="sessione">') + '</div><script>' + script + '<\/script></body></html>';
+            const w = window.open('', '_blank');
+            if (!w) { mostraAvviso('Il browser ha bloccato la nuova scheda: consenti le finestre per testografia.it.'); return; }
+            w.document.open(); w.document.write(pagina); w.document.close();
+        }
+
         // v492: in fondo al Montaggio, il Percorso come una partitura: una colonna per testo; ogni lettura va dalla frase in cui si entra a quella in cui si esce; fra una lettura e l'altra, il salto
         function segmentiPercorso(voci) {
             voci = (voci || []).filter(v => v && (v.da || v.a));
@@ -6856,6 +6969,47 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         p.fonte { text-align: right !important; margin-right: 0; }
         p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.75em; color: #333; margin: 1.6em 0 0.8em 0; }
         table.corpus { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-bottom: 1em; }
+        /* v495: le versioni affiancate */
+        p.lin { display: none !important; }
+        p.s-nota { text-align: center !important; font-style: italic; font-size: 0.85em; color: #666; margin: 0.2em auto 0.6em !important; max-width: 620px; }
+        p.s-gioca-riga { text-align: center !important; margin: 0 0 1.4em !important; }
+        button.s-gioca { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12px; letter-spacing: .04em; background: #fff; color: #000; border: 1px solid #000; border-radius: 16px; padding: 6px 16px; cursor: pointer; }
+        button.s-gioca:hover { background: #f2f2f2; }
+        p.sinossi-segno { display: none; }
+        table.sinossi { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 1.8em; }
+        table.sinossi td { vertical-align: top; padding: 7px 8px; border-top: 1px solid #ececec; font-size: 0.86em; line-height: 1.35; text-align: left; }
+        table.sinossi td.s-et { width: 88px; text-align: right; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.62em; color: #555; letter-spacing: .04em; }
+        table.sinossi td.s-et .m-fonte { color: #888; }
+        table.sinossi tr.s-testa td { border-top: none; text-align: center; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.62em; letter-spacing: .18em; text-transform: uppercase; color: #888; padding-bottom: 8px; }
+        table.sinossi .s-form { text-transform: none; letter-spacing: .02em; color: #222; font-size: 1.12em; }
+        table.sinossi .s-piu { color: #B5534A; }
+        table.sinossi td.s-gia { color: #9a9a9a; border-left: 1px solid #f3f3f3; }
+        table.sinossi td.s-nuovo { color: #111; background: #fbf6f5; border-left: 2px solid #B5534A; }
+        table.sinossi td.s-no { border-left: 1px solid #f3f3f3; }
+        table.sinossi td.s-interv { font-style: italic; }
+        @media print { button.s-gioca, p.s-gioca-riga { display: none !important; } }
+        @media (max-width: 720px) { table.sinossi td { font-size: 0.78em; padding: 5px 4px; } table.sinossi td.s-et { width: 52px; } }
+        /* v495: lo scorrimento: come il testo e' composto, versione dopo versione */
+        #scorrimento { position: fixed; inset: 0; background: #fff; z-index: 3000; display: none; font-family: "EB Garamond", Garamond, Georgia, serif; }
+        #scorrimento.aperto { display: block; }
+        #scorrimento .sc-testa { position: absolute; top: 0; left: 0; right: 0; height: 110px; background: #fff; z-index: 3; text-align: center; padding-top: 26px; box-sizing: border-box; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+        #scorrimento .sc-num { font-size: 11px; letter-spacing: .3em; color: #888; text-transform: uppercase; }
+        #scorrimento .sc-form { font-size: 17px; color: #222; margin-top: 8px; }
+        #scorrimento .sc-form .s-piu { color: #B5534A; }
+        #scorrimento .sc-vela { position: absolute; top: 110px; left: 0; right: 0; height: 30%; background: linear-gradient(#fff 0%, rgba(255,255,255,.85) 35%, rgba(255,255,255,0) 100%); z-index: 2; pointer-events: none; }
+        #scorrimento .sc-colonna { position: absolute; left: 50%; width: min(640px, calc(100vw - 150px)); transform: translateX(-50%); top: 0; transition: transform 1.1s ease; }
+        #scorrimento .sc-pezzo { display: flex; gap: 16px; margin: 0 0 18px; transition: color .9s ease, opacity .9s ease; }
+        #scorrimento .sc-et { flex: 0 0 90px; text-align: right; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; color: #888; padding-top: 6px; line-height: 1.35; }
+        #scorrimento .sc-tx { font-size: 21px; line-height: 1.45; }
+        #scorrimento .sc-pezzo.futuro { opacity: 0; }
+        #scorrimento .sc-pezzo.gia { color: #a3a3a3; }
+        #scorrimento .sc-pezzo.nuovo { color: #111; }
+        #scorrimento .sc-pezzo.interv .sc-tx { font-style: italic; }
+        #scorrimento .sc-riga { position: absolute; left: calc(50% - min(320px, calc(50vw - 75px)) - 40px); width: 26px; border-top: 2px solid #B5534A; z-index: 1; }
+        #scorrimento .sc-comandi { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; z-index: 4; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+        #scorrimento .sc-comandi button { background: #fff; border: 1px solid #000; border-radius: 16px; padding: 6px 14px; margin: 0 4px; font-size: 13px; cursor: pointer; }
+        #scorrimento .sc-chiudi { position: absolute; top: 18px; right: 22px; z-index: 5; background: #fff; border: 1px solid #000; border-radius: 50%; width: 36px; height: 36px; font-size: 20px; line-height: 32px; cursor: pointer; }
+        @media (max-width: 720px) { #scorrimento .sc-tx { font-size: 18px; } #scorrimento .sc-et { flex-basis: 54px; font-size: 10px; } #scorrimento .sc-colonna { width: calc(100vw - 40px); } #scorrimento .sc-riga { left: 6px; } }
         p.h-percorso { margin-top: 2.6em !important; }
         p.perc-nota { text-align: center !important; font-style: italic; font-size: 0.85em; color: #666; margin: 0 0 1em 0 !important; }
         p.c-nota { text-align: center !important; font-style: italic; font-size: 0.8em; color: #777; margin: 0.4em 0 1.6em 0 !important; }
@@ -7020,6 +7174,69 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             box.insertAdjacentHTML('afterbegin', '<div class="testa-gru" aria-hidden="true"><div class="gru">' + svg + '</div><div class="gru">' + svg + '</div></div>');
         }
         // una pagina ogni 1800 caratteri, spazi inclusi: la linguetta segna dove finisce la pagina, dopo la parola, mai dentro
+        // v495: lo scorrimento. Il testo si compone davanti al lettore: a ogni versione, cio' che c'era sale, ingrigisce e sfuma; cio' che entra arriva nero sulla riga rossa.
+        // Alla fine il testo intero torna nero, da leggere una volta sola.
+        let SC = null;
+        function apriScorrimento() {
+            const tabs = Array.from(document.querySelectorAll('#testo-esportato table.sinossi'));
+            if (!tabs.length) return;
+            const versioni = [];
+            tabs.forEach(t => t.querySelectorAll('tr.s-testa td.s-ver').forEach(td => { versioni[Number(td.getAttribute('data-k'))] = td.querySelector('.s-form') ? td.querySelector('.s-form').innerHTML : ''; }));
+            const righe = [], visti = {};
+            tabs.forEach(t => t.querySelectorAll('tr.s-riga').forEach(tr => {
+                const et = tr.children[0].innerHTML, chiave = tr.children[0].textContent;
+                if (visti[chiave]) return; visti[chiave] = 1;
+                const cella = tr.querySelector('td.s-nuovo, td.s-gia');
+                righe.push({ da: Number(tr.getAttribute('data-da')), et: et, tx: cella ? cella.innerHTML : '', interv: !!(cella && cella.classList.contains('s-interv')) });
+            }));
+            let box = document.getElementById('scorrimento');
+            if (!box) { box = document.createElement('div'); box.id = 'scorrimento'; document.body.appendChild(box); }
+            box.innerHTML = '<button type="button" class="sc-chiudi" onclick="chiudiScorrimento()" aria-label="Chiudi">\u00d7</button>'
+                + '<div class="sc-testa"><div class="sc-num"></div><div class="sc-form"></div></div><div class="sc-vela"></div><div class="sc-riga"></div>'
+                + '<div class="sc-colonna">' + righe.map((r, i) => '<div class="sc-pezzo futuro' + (r.interv ? ' interv' : '') + '" data-i="' + i + '"><div class="sc-et">' + r.et + '</div><div class="sc-tx">' + r.tx + '</div></div>').join('') + '</div>'
+                + '<div class="sc-comandi"><button type="button" onclick="passoScorrimento(-1)">\u25C0</button><button type="button" class="sc-pausa" onclick="pausaScorrimento()">II</button><button type="button" onclick="passoScorrimento(1)">\u25B6</button></div>';
+            box.classList.add('aperto');
+            SC = { box: box, righe: righe, versioni: versioni, n: versioni.length, k: -1, timer: null, pausa: false };
+            mostraVersione(-1);
+            SC.timer = setTimeout(avanzaScorrimento, 1800);
+        }
+        function mostraVersione(k) {
+            if (!SC) return;
+            SC.k = k;
+            const fine = k >= SC.n, col = SC.box.querySelector('.sc-colonna'), H = window.innerHeight;
+            const rigaY = Math.round(H * 0.56);
+            SC.box.querySelector('.sc-riga').style.top = (rigaY + 12) + 'px';
+            SC.box.querySelector('.sc-riga').style.display = fine ? 'none' : '';
+            SC.box.querySelector('.sc-vela').style.display = fine ? 'none' : '';
+            const pezzi = Array.from(col.children);
+            pezzi.forEach((el, i) => {
+                const da = SC.righe[i].da;
+                el.classList.remove('futuro', 'gia', 'nuovo');
+                if (fine) el.classList.add('nuovo');
+                else if (k < 0) el.classList.add(da < 0 ? 'nuovo' : 'futuro');
+                else el.classList.add(da < k ? 'gia' : (da === k ? 'nuovo' : 'futuro'));
+            });
+            // la riga d'ingresso: il primo pezzo che entra sta sulla riga rossa
+            let primo = pezzi.find((el, i) => !fine && (k < 0 ? SC.righe[i].da < 0 : SC.righe[i].da === k));
+            let ty = fine ? 130 : rigaY - (primo ? primo.offsetTop : 0);
+            if (fine) { col.style.transform = 'translate(-50%, ' + ty + 'px)'; }
+            else col.style.transform = 'translate(-50%, ' + ty + 'px)';
+            SC.box.querySelector('.sc-num').textContent = fine ? 'Il testo ricomposto' : (k < 0 ? 'Il punto di partenza' : 'Versione ' + (k + 1) + ' di ' + SC.n);
+            SC.box.querySelector('.sc-form').innerHTML = fine || k < 0 ? '' : (SC.versioni[k] || '');
+            if (fine) SC.box.style.overflowY = 'auto'; else { SC.box.style.overflowY = 'hidden'; SC.box.scrollTop = 0; }
+        }
+        function avanzaScorrimento() {
+            if (!SC || SC.pausa) return;
+            if (SC.k >= SC.n) return;
+            mostraVersione(SC.k + 1);
+            const nuovi = SC.righe.filter(r => r.da === SC.k).map(r => r.tx.replace(/<[^>]+>/g, '').length).reduce((a, b) => a + b, 0);
+            if (SC.k < SC.n) SC.timer = setTimeout(avanzaScorrimento, Math.min(9000, 2600 + nuovi * 22));
+        }
+        function passoScorrimento(d) { if (!SC) return; clearTimeout(SC.timer); SC.pausa = true; SC.box.querySelector('.sc-pausa').textContent = '\u25B6\u25B6'; mostraVersione(Math.max(-1, Math.min(SC.n, SC.k + d))); }
+        function pausaScorrimento() { if (!SC) return; SC.pausa = !SC.pausa; SC.box.querySelector('.sc-pausa').textContent = SC.pausa ? '\u25B6\u25B6' : 'II'; clearTimeout(SC.timer); if (!SC.pausa) avanzaScorrimento(); }
+        function chiudiScorrimento() { if (!SC) return; clearTimeout(SC.timer); SC.box.classList.remove('aperto'); SC = null; }
+        document.addEventListener('keydown', e => { if (SC && e.key === 'Escape') chiudiScorrimento(); });
+
         function tornaAlMontaggio() {
             try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {}
             window.close();
@@ -7157,6 +7374,61 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (testo) pagina.drawText(testo, { x: x * MM, y: (PH - y) * MM, size: size, font: font, color: colore || NERO });
             }
             function scriviCentrato(testo, font, size, colore) { scrivi(testo, (PW - larghezza(testo, font, size)) / 2, font, size, colore); }
+            // v495: la sinossi delle versioni: una colonna per versione, una riga per parte; in nero cio' che entra, in grigio cio' che c'era gia'
+            function disegnaSinossi() {
+                const tabelle = Array.from(document.querySelectorAll('#testo-esportato table.sinossi'));
+                if (!tabelle.length) return;
+                const ROSSO_S = rgb(0.71, 0.33, 0.29), CHIARO = rgb(0.62, 0.62, 0.62), FILO = rgb(0.9, 0.9, 0.9);
+                const nota = document.querySelector('#testo-esportato p.s-nota');
+                y += 2;
+                if (nota) { dividiRighe(scrivibile(nota.textContent), FONT.i, 8.5, W * 0.85, W * 0.85).forEach(r => { scriviCentrato(r, FONT.i, 8.5, GRIGIO); y += 4; }); y += 5; }
+                const ET = 22, FS = 8.6, LHS = FS * 0.46;
+                tabelle.forEach((tab, nt) => {
+                    const teste = Array.from(tab.querySelectorAll('tr.s-testa td.s-ver'));
+                    const k = teste.length, cw = (W - ET) / k;
+                    const cx = j => ML + ET + cw * j;
+                    const intestazione = () => {
+                        let hM = 0;
+                        teste.forEach((td, j) => {
+                            let yy = y;
+                            const t1 = ('VERSIONE ' + (Number(td.getAttribute('data-k')) + 1));
+                            const l1 = larghezza(t1, FONT.h, 6);
+                            pagina.drawText(t1, { x: (cx(j) + cw / 2 - l1 / 2) * MM, y: (PH - yy) * MM, size: 6, font: FONT.h, color: GRIGIO_NUM }); yy += 3.8;
+                            dividiRighe(scrivibile(td.getAttribute('data-formula') || ''), FONT.h, 6.6, cw - 4, cw - 4).forEach(r => { const l = larghezza(r, FONT.h, 6.6); pagina.drawText(r, { x: (cx(j) + cw / 2 - l / 2) * MM, y: (PH - yy) * MM, size: 6.6, font: FONT.h, color: NERO }); yy += 3.3; });
+                            hM = Math.max(hM, yy - y);
+                        });
+                        y += hM + 2.5;
+                        pagina.drawLine({ start: { x: ML * MM, y: (PH - y) * MM }, end: { x: (ML + W) * MM, y: (PH - y) * MM }, thickness: 0.4, color: FILO });
+                        y += 3;
+                    };
+                    if (nt > 0) y += 6;
+                    if (y + 30 > MAX_Y) nuovaPagina();
+                    intestazione();
+                    Array.from(tab.querySelectorAll('tr.s-riga')).forEach(tr => {
+                        const celle = Array.from(tr.children);
+                        const et = celle[0];
+                        const etR = (et.innerHTML || '').replace(/<br[^>]*>/gi, '|').split('|').map(x => scrivibile(x.replace(/<[^>]+>/g, '').trim())).filter(Boolean);
+                        const col = celle.slice(1).map(td => {
+                            if (td.classList.contains('s-no')) return null;
+                            const tx = scrivibile((td.textContent || '').split(String.fromCharCode(10)).join(' ').split(' ').filter(Boolean).join(' '));
+                            return { nuovo: td.classList.contains('s-nuovo'), interv: td.classList.contains('s-interv'), righe: dividiRighe(tx, td.classList.contains('s-interv') ? FONT.i : FONT.r, FS, cw - 4, cw - 4) };
+                        });
+                        const nR = Math.max(1, ...col.map(c => c ? c.righe.length : 0));
+                        const alt = Math.max(nR * LHS, etR.length * 3.2) + 3.5;
+                        if (y + alt > MAX_Y) { nuovaPagina(); intestazione(); }
+                        etR.forEach((r, i) => { const f = i === 0 ? FONT.h : FONT.h; const sz = i === 0 ? 6.4 : 5.6; const l = larghezza(r, f, sz); pagina.drawText(r, { x: (ML + ET - 2.5 - l) * MM, y: (PH - (y + 2.6 + i * 3)) * MM, size: sz, font: f, color: i === 0 ? NERO : GRIGIO_NUM }); });
+                        col.forEach((c, j) => {
+                            if (!c) return;
+                            let yy = y + LHS * 0.8;
+                            c.righe.forEach(r => { pagina.drawText(r, { x: (cx(j) + 2) * MM, y: (PH - yy) * MM, size: FS, font: c.interv ? FONT.i : FONT.r, color: c.nuovo ? NERO : CHIARO }); yy += LHS; });
+                            if (c.nuovo) pagina.drawLine({ start: { x: (cx(j) + 0.6) * MM, y: (PH - (y + 0.6)) * MM }, end: { x: (cx(j) + 0.6) * MM, y: (PH - (y + nR * LHS + 0.4)) * MM }, thickness: 0.9, color: ROSSO_S });
+                        });
+                        y += alt;
+                        pagina.drawLine({ start: { x: ML * MM, y: (PH - (y - 1.6)) * MM }, end: { x: (ML + W) * MM, y: (PH - (y - 1.6)) * MM }, thickness: 0.3, color: FILO });
+                    });
+                });
+                y += 6;
+            }
             // v492: il Percorso come partitura: una colonna per testo; ogni lettura dalla frase d'ingresso a quella d'uscita; i salti in rosso
             function disegnaPartitura() {
                 const tab = document.querySelector('#testo-esportato table.percorso');
@@ -7425,6 +7697,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             voci.forEach((v, idx) => {
                 if (v.bib) { scriviVoceBibliografia(v.el); return; }
                 if (v.el && (v.el.classList.contains('c-nota') || v.el.classList.contains('perc-nota'))) return;
+                if (v.el && v.el.classList.contains('s-nota')) { if (fineMargine > y) y = fineMargine; disegnaSinossi(); return; }   // v495: la nota apre la sinossi
+                if (v.el && (v.el.classList.contains('lin') || v.el.classList.contains('s-gioca-riga') || v.el.classList.contains('sinossi-segno'))) return;
                 if (v.el && v.el.classList.contains('h-percorso')) { if (fineMargine > y) y = fineMargine; disegnaPartitura(); return; }   // v492
                 if (MONT && v.hCorpus) return;
                 if (v.hSotto) {
@@ -7539,6 +7813,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const clone = node.cloneNode(true);
             clone.querySelectorAll("p").forEach(p => p.removeAttribute("style"));
             clone.querySelectorAll('.num-par, .linguetta, .tipo-schermo, .testa-gru').forEach(d => d.remove());
+            if (clone.querySelector('table.sinossi')) clone.querySelectorAll('p.lin, p.s-gioca-riga, p.sinossi-segno').forEach(d => d.remove());   // v495
+            clone.querySelectorAll('table.sinossi').forEach(t => { t.setAttribute('width', '100%'); t.setAttribute('style', 'width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:12pt'); const k = Number(t.getAttribute('data-colonne')) || 1; t.querySelectorAll('td').forEach(td => { td.setAttribute('valign', 'top'); td.setAttribute('align', 'left'); td.setAttribute('width', td.classList.contains('s-et') ? '13%' : (87 / k).toFixed(1) + '%'); let st = 'font-size:9.5pt; padding:4pt 5pt; border-top:1px solid #e6e6e6;'; if (td.classList.contains('s-gia')) st += ' color:#9a9a9a;'; if (td.classList.contains('s-nuovo')) st += ' color:#000000; border-left:2px solid #B5534A;'; if (td.classList.contains('s-et')) st += ' font-family:Arial,Helvetica,sans-serif; font-size:7.5pt; color:#555555; text-align:right;'; if (td.classList.contains('s-ver')) st = 'font-family:Arial,Helvetica,sans-serif; font-size:7.5pt; color:#555555; text-align:center; padding:0 4pt 5pt;'; td.setAttribute('style', st); }); });
             if (document.body.classList.contains('senza-marche')) clone.querySelectorAll('.marca-f').forEach(s => s.remove());
             // Word legge meglio gli stili scritti sugli elementi: corpus in tabella, sigle piccole, testo continuo
             clone.querySelectorAll('table.corpus').forEach(t => { t.setAttribute('width', '100%'); t.setAttribute('style', 'width:100%; border-collapse:collapse; font-size:10.5pt'); });
@@ -7581,6 +7857,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             if (autoreBase) mdContent += "*" + autoreBase + "*\\n\\n";
             const paragrafi = document.querySelectorAll("#testo-esportato p");
             paragrafi.forEach(p => {
+                if (p.classList.contains('s-nota') || p.classList.contains('s-gioca-riga') || p.classList.contains('sinossi-segno')) return;   // v495
                 let inner = htmlParagrafo(p);
                 inner = inner.replace(/<sup class="nota-ref-export" data-nota="(\\d+)">\\d+<\\/sup>/g, '[^$1]');
                 inner = inner.replace(new RegExp('<sup class="marca-f">([^<]*)</sup>', 'g'), '[$1] ');
@@ -7629,6 +7906,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             let htmlParagrafi = "";
             const paragrafi = document.querySelectorAll("#testo-esportato p");
             paragrafi.forEach(p => {
+                if (p.classList.contains('s-nota') || p.classList.contains('s-gioca-riga') || p.classList.contains('sinossi-segno')) return;   // v495
                 const inner = htmlParagrafo(p).replace(/<sup class="nota-ref-export" data-nota="(\\d+)">(\\d+)<\\/sup>/g, '<sup><a href="#endnote-$1">$2</a></sup>');
                 if (p.classList.contains('h') || p.classList.contains('tit1')) htmlParagrafi += "<h2>" + inner + "</h2>\\n";
                 else if (p.classList.contains('tit2')) htmlParagrafi += "<h3>" + inner + "</h3>\\n";

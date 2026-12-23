@@ -1169,7 +1169,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         .riga-modalita { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
         .strumento-risultato { display: none !important; }
         .strumenti-visibili .strumento-risultato.btn-concludi { display: inline-block !important; }
-        .strumenti-visibili .riga-titolo { display: flex !important; }
+        .strumenti-visibili.ha-ricomposizione .riga-titolo { display: flex !important; }   /* v498: la T solo quando un testo e' stato ricomposto */
         .riga-titolo { position: relative; justify-content: center; }
         .riga-titolo .suggerimento-titolo { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 8px; white-space: nowrap; z-index: 5; }
         .btn-ins-titolo { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #000; background: #fff; color: #000; font-family: var(--font-testo); font-weight: 600; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
@@ -1873,7 +1873,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 497]</div>
+    <div id="version-label">[VERSIONE 498]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -2742,6 +2742,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             } catch (e) { return ''; }
         }
 
+        // v498: la T compare solo se c'e' un testo ricomposto (almeno un «Unisci»)
+        function segnaRicomposizione() {
+            const h = document.querySelector('.header-montage');
+            if (!h) return;
+            const c = !!(stato && stato.catena && stato.catena.length);
+            h.classList.toggle('ha-ricomposizione', c);
+            if (!c && typeof alternaModoTitolo === 'function') { try { alternaModoTitolo(false); } catch (e) {} }
+        }
         function applicaModalitaDestra() {
             const toggleM = document.getElementById('toggle-montaggio');
             const toggleR = document.getElementById('toggle-risultato');
@@ -2885,6 +2893,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         function disegnaRisultato() {
+            segnaRicomposizione();
             const container = document.getElementById('risultato-container');
             const P = paragrafiRisultato();
             if (!P.length) { container.innerHTML = ''; return; }
@@ -5987,6 +5996,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         function disegnaMontaggio() {
+            segnaRicomposizione();
             setTimeout(aggiornaStrisciaMontaggio, 0);
             const container = document.getElementById('montaggio-container');
             container.innerHTML = '';
@@ -6664,6 +6674,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         async function salvaTitoloSessione(id, testo) {
             try { await db.from('percorso').update({ titolo_sessione: String(testo || '').trim() }).eq('id', Number(id)); } catch (e) { console.warn(e); }
         }
+        // v498: eliminare il percorso, una sessione o tutto
+        async function eliminaVociPercorso(ids) {
+            for (const id of (ids || [])) { try { await db.from('percorso').delete().eq('id', Number(id)); } catch (e) { console.warn(e); } }
+            try { percorsoCache = await leggiPercorso(); } catch (e) {}
+            return true;
+        }
+        async function eliminaTuttoPercorso() { try { await db.from('percorso').delete(); } catch (e) { console.warn(e); } return true; }
         async function esportaPercorsoLettura() {
             const voci = (await leggiPercorso()).filter(v => v && (v.da || v.a));
             if (!voci.length) { mostraAvviso('Non c\u2019\u00e8 ancora nessun percorso: si registra quando passi da un testo all\u2019altro.'); return; }
@@ -6674,7 +6691,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 const seg = segmentiPercorso(sv);
                 const testi = []; seg.forEach(g => { if (!testi.some(t => String(t.testo_id) === String(g.pt.testo_id))) testi.push(g.pt); });
                 const tit = (sv[0].titolo_sessione || '').trim();
-                corpo += '<div class="sessione"><p class="sp">' + escapeHtmlText(giornoDi(sv[0].ora)) + '</p>';
+                corpo += '<div class="sessione" data-ids="' + sv.map(v => Number(v.id)).join(',') + '"><p class="elimina-sess"><button type="button" class="el" onclick="chiediElimina(this)">elimina questa sessione</button><span class="conferma">Eliminare questa sessione del percorso? <button type="button" onclick="eliminaSess(this)">Elimina</button> <button type="button" onclick="annullaElimina(this)">Annulla</button></span></p><p class="sp">' + escapeHtmlText(giornoDi(sv[0].ora)) + '</p>';
                 corpo += '<p class="tit-sess' + (tit ? '' : ' vuoto') + '" contenteditable="true" spellcheck="false" data-id="' + Number(sv[0].id) + '" data-segnaposto="Senza titolo">' + escapeHtmlText(tit) + '</p>';
                 corpo += '<p class="sp">Testi letti</p><p class="letti">' + testi.map(t => (t.autore ? escapeHtmlText(nomeCognome(t.autore)) + '. ' : '') + '<em>' + escapeHtmlText(t.titolo || 'Testo senza titolo') + '</em>.').join('<br>') + '</p>';
                 corpo += seg.length > 1 ? htmlPercorsoDocumento(sv).replace('<p class="h-corpus h-percorso">Percorso</p>', '<p class="sp">Percorso</p>') : '<p class="sp">Percorso</p><p class="perc-nota">Un solo testo, senza passaggi.</p>';
@@ -6700,14 +6717,21 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 + '.comandi{position:fixed;top:14px;right:16px;display:flex;gap:8px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}'
                 + '.comandi button{background:#fff;border:1px solid #000;border-radius:16px;padding:6px 14px;font-size:12px;cursor:pointer}'
                 + '.consiglio{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:11px;color:#999;text-align:center;margin:-22px 0 26px}'
+                + '.elimina-sess{text-align:right;margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:11px}.elimina-sess button{background:none;border:none;color:#999;cursor:pointer;font-size:11px;text-decoration:underline;padding:0 2px}.elimina-sess button:hover{color:#B5534A}.elimina-sess .conferma{display:none;color:#B5534A}.elimina-sess.chiede .el{display:none}.elimina-sess.chiede .conferma{display:inline}.elimina-sess.chiede .conferma button{color:#B5534A}'
+                + '.piede{text-align:center;margin-top:40px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:11px}.piede button{background:none;border:none;color:#999;cursor:pointer;text-decoration:underline;font-size:11px}.piede .conferma{display:none;color:#B5534A}.piede.chiede .el{display:none}.piede.chiede .conferma{display:inline}.piede.chiede .conferma button{color:#B5534A}'
+                + '@media print{.elimina-sess,.piede{display:none}}'
                 + '@media print{.comandi,.consiglio{display:none}.tit-sess.vuoto:empty{display:none}.tit-sess:focus{background:none}@page{margin:18mm 16mm}}';
             const script = 'document.querySelectorAll(".tit-sess").forEach(function(el){el.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();el.blur();}});el.addEventListener("input",function(){el.classList.toggle("vuoto",!el.textContent.trim());});el.addEventListener("blur",function(){try{window.opener&&window.opener.salvaTitoloSessione(el.getAttribute("data-id"),el.textContent);}catch(e){}});});'
+                + 'function chiediElimina(b){b.parentNode.classList.add("chiede");}function annullaElimina(b){b.parentNode.parentNode.classList.remove("chiede");}'
+                + 'function eliminaSess(b){var d=b.closest(".sessione");var ids=d.getAttribute("data-ids").split(",");try{window.opener.eliminaVociPercorso(ids).then(function(){d.remove();aggiornaConto();});}catch(e){alert("Torna alla scheda di Testografia e riprova.");}}'
+                + 'function eliminaTutto(){try{window.opener.eliminaTuttoPercorso().then(function(){document.querySelector(".foglio").innerHTML="<h1>Percorso di lettura</h1><p class=\\"sp testa\\">Il percorso \u00e8 stato eliminato</p>";});}catch(e){alert("Torna alla scheda di Testografia e riprova.");}}'
+                + 'function aggiornaConto(){var n=document.querySelectorAll(".sessione").length;var t=document.querySelector(".sp.testa");if(!n){eliminaTutto();return;}if(t)t.textContent=n+(n===1?" sessione":" sessioni");}'
                 + 'function salvaWord(){var c=document.querySelector(".foglio").cloneNode(true);c.querySelectorAll(".tit-sess").forEach(function(t){if(!t.textContent.trim())t.remove();else t.removeAttribute("contenteditable");});c.querySelectorAll(".consiglio").forEach(function(t){t.remove();});c.querySelectorAll("svg").forEach(function(t){t.remove();});c.querySelectorAll(".perc-freccia").forEach(function(t){t.style.display="inline";t.style.color="#B5534A";});c.querySelectorAll("tr.perc-salto td").forEach(function(t){t.setAttribute("align","center");});'
                 + 'var h="<html><head><meta charset=\\"utf-8\\"><style>"+document.querySelector("style").textContent+" table.percorso td.perc-cella{text-align:left} th{font-weight:normal}</style></head><body>"+c.outerHTML+"</body></html>";'
                 + 'var b=new Blob(["\\ufeff",h],{type:"application/msword"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Percorso di lettura.doc";document.body.appendChild(a);a.click();a.remove();}';
             const pagina = '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Percorso di lettura</title><style>' + stile + '</style></head><body>'
                 + '<div class="comandi"><button type="button" onclick="window.print()">Salva in PDF</button><button type="button" onclick="salvaWord()">Salva per Word</button></div>'
-                + '<div class="foglio">' + corpo.replace('</p><div class="sessione">', '</p><p class="consiglio">Tocca \u00abSenza titolo\u00bb per dare un titolo a una sessione</p><div class="sessione">') + '</div><script>' + script + '<\/script></body></html>';
+                + '<div class="foglio">' + corpo.replace('</p><div class="sessione">', '</p><p class="consiglio">Tocca \u00abSenza titolo\u00bb per dare un titolo a una sessione</p><div class="sessione">') + '<p class="piede"><button type="button" class="el" onclick="this.parentNode.classList.add(\'chiede\')">elimina tutto il percorso</button><span class="conferma">Eliminare tutto il percorso di lettura? <button type="button" onclick="eliminaTutto()">Elimina</button> <button type="button" onclick="this.parentNode.parentNode.classList.remove(\'chiede\')">Annulla</button></span></p></div><script>' + script + '<\/script></body></html>';
             const w = window.open('', '_blank');
             if (!w) { mostraAvviso('Il browser ha bloccato la nuova scheda: consenti le finestre per testografia.it.'); return; }
             w.document.open(); w.document.write(pagina); w.document.close();

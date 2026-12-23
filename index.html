@@ -1870,7 +1870,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 491]</div>
+    <div id="version-label">[VERSIONE 494]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -3955,9 +3955,41 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         let percorsoCache = [];
 
         // pagina (o sezione) che si sta leggendo ora nel Leggio
+        // v492: la frase che sta sulla riga di lettura (40 px sotto il bordo del pannello), nel testo aperto: e' il punto in cui si lascia o si entra in un testo
+        function fraseAllaRiga() {
+            try {
+                const pan = document.getElementById('panel-left'); if (!pan) return '';
+                const y = pan.getBoundingClientRect().top + 40;
+                const foglio = document.querySelector('#testi-container .testo-in-lettura') || document.getElementById('testi-container');
+                if (!foglio) return '';
+                let par = null;
+                for (const p of foglio.querySelectorAll('p.testo-originale, .textLayer > span')) { const b = p.getBoundingClientRect(); if (b.height && b.bottom >= y) { par = p; break; } }
+                if (!par) return '';
+                const b = par.getBoundingClientRect(), yy = Math.max(y, b.top + 4);
+                // il primo carattere che sta sulla riga di lettura (si misura il testo stesso: vale anche se sopra c'e' una finestra aperta)
+                const testo = par.innerText || '';
+                let i = 0, trovato = false, conta = 0;
+                const w = document.createTreeWalker(par, NodeFilter.SHOW_TEXT), r = document.createRange(); let n;
+                while (!trovato && (n = w.nextNode())) {
+                    for (let k = 0; k < n.length; k++) {
+                        r.setStart(n, k); r.setEnd(n, k + 1);
+                        const q = r.getBoundingClientRect();
+                        if (q.height && q.bottom >= yy) { i = conta + k; trovato = true; break; }
+                    }
+                    conta += n.length;
+                }
+                // la frase: fra due punti fermi (o due a capo, per i versi)
+                const fini = /[.!?…]+[»”"]?\s|\n/g; let ini = 0, fine = testo.length, m;
+                while ((m = fini.exec(testo))) { if (m.index < i) ini = m.index + m[0].length; else { fine = m.index + 1; break; } }
+                let f = testo.substring(ini, fine).replace(/\s+/g, ' ').trim();
+                if (f.length > 260) f = f.substring(0, 257).replace(/\s+\S*$/, '') + '…';
+                return f;
+            } catch (e) { return ''; }
+        }
+
         function paginaCorrenteLeggio() {
             const pos = leggiPosizioneCorrente();
-            if (pos.tipo === 'pdf') return { pos: pos, pagina: String(pos.pagina), sezione: '' };
+            if (pos.tipo === 'pdf') return { pos: pos, pagina: String(pos.pagina), sezione: '', frase: fraseAllaRiga() };
             const riga = document.getElementById('panel-left').getBoundingClientRect().top + 40;
             const foglio = document.querySelector('#testi-container .testo-in-lettura');
             let pagina = '', sezione = '';
@@ -3976,7 +4008,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     }
                 }
             }
-            return { pos: pos, pagina: pagina, sezione: sezione };
+            return { pos: pos, pagina: pagina, sezione: sezione, frase: fraseAllaRiga() };
         }
 
         function datiDaPosizione(pos) {
@@ -3984,13 +4016,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         function puntoDi(t, dati) {
-            return { testo_id: t.id, titolo: (t.titolo || '').trim(), autore: t.autore || '', tipo: t.tipo || 'originale', pagina: dati.pagina || '', sezione: dati.sezione || '', pos: dati.pos || null };
+            return { testo_id: t.id, titolo: (t.titolo || '').trim(), autore: t.autore || '', tipo: t.tipo || 'originale', pagina: dati.pagina || '', sezione: dati.sezione || '', frase: dati.frase || '', pos: dati.pos || null };
         }
 
         // dove si lascia il testo aperto ora
         function puntoUscita() {
             if (!testoInLettura) return null;
             const dati = salvataggioPosizioneAttivo ? paginaCorrenteLeggio() : datiDaPosizione(posizioneSalvata(testoInLettura.id));
+            if (!dati.frase) dati.frase = fraseAllaRiga();   // v492: la frase sulla riga di lettura, anche quando la posizione non si sta salvando
             return puntoDi(testoInLettura, dati);
         }
 
@@ -4010,7 +4043,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const p = passaggioInAttesa;
             if (!p || !testoInLettura || String(testoInLettura.id) !== p.testoId) return;
             const dati = paginaCorrenteLeggio();
-            p.voce.a.pagina = dati.pagina; p.voce.a.sezione = dati.sezione; p.voce.a.pos = dati.pos;
+            p.voce.a.pagina = dati.pagina; p.voce.a.sezione = dati.sezione; p.voce.a.pos = dati.pos; p.voce.a.frase = dati.frase || '';
             scriviPassaggioInAttesa();
         }
         function scriviPassaggioInAttesa() {
@@ -6547,6 +6580,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 h += '<p class="h-corpus">Corpus</p>\n';
                 if (usati.length) h += '<p class="h-sotto">Testi della ricomposizione</p>\n<table class="corpus">' + usati.map(rigaCorpus).join('') + '</table>\n';
                 if (letti.length) h += '<p class="h-sotto">Altre letture della ricomposizione</p>\n<table class="corpus letture">' + letti.map(rigaCorpus).join('') + '</table>\n';
+                if (corpus.some(r => (r.dove || []).some(d => /p\.\s*\d|\u00a7/.test(d.luogo || '')))) h += '<p class="c-nota" style="text-indent:0">Le pagine (p.) e i paragrafi (\u00a7) si riferiscono al documento caricato nel corpus</p>\n';   // v493
             }
             h += '<p class="h-montaggio">Montaggio</p>\n';
             pezzi.forEach((p, k) => {
@@ -6566,29 +6600,46 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             h += htmlPercorsoDocumento(percorsoEsportazione);
             return h;
         }
-        // v491: in fondo al Montaggio, il Percorso: per ogni passaggio, l'ora, dove si lascia un testo e dove se ne inizia un altro
-        function htmlPercorsoDocumento(voci) {
+        // v492: in fondo al Montaggio, il Percorso come una partitura: una colonna per testo; ogni lettura va dalla frase in cui si entra a quella in cui si esce; fra una lettura e l'altra, il salto
+        function segmentiPercorso(voci) {
             voci = (voci || []).filter(v => v && (v.da || v.a));
-            if (!voci.length) return '';
-            const punto = pt => {
-                if (!pt) return '';
-                let x = '<em>' + escapeHtmlText((pt.titolo || '').trim() || 'Testo senza titolo') + '</em>';
-                if (pt.pagina) x += ', p. ' + escapeHtmlText(pt.pagina);
-                else if (pt.sezione) x += ', «' + escapeHtmlText(pt.sezione) + '»';
-                return x;
-            };
-            let h = '<p class="h-corpus h-percorso">Percorso</p>\n<p class="perc-nota" style="text-indent:0">I passaggi da un testo all\u2019altro, registrati durante la lettura: da dove si lascia un testo, dove se ne inizia un altro.</p>\n';
-            let giorno = '';
+            const seg = [];
+            const soglia = pt => pt ? (pt.frase || (pt.pagina ? 'p. ' + pt.pagina : (pt.sezione ? '«' + pt.sezione + '»' : ''))) : '';
             voci.forEach(v => {
-                const g = giornoDi(v.ora);
-                if (g !== giorno) { giorno = g; h += '<p class="perc-giorno" style="text-indent:0">' + escapeHtmlText(g) + '</p>\n'; }
-                let riga;
-                if (v.da && v.a) riga = punto(v.da) + ' \u2192 ' + punto(v.a);
-                else if (v.a) riga = 'inizia ' + punto(v.a);
-                else riga = 'lascia ' + punto(v.da);
-                h += '<p class="perc" style="text-indent:0">' + oraDi(v.ora) + ' \u00b7 ' + riga + '</p>\n';
+                if (v.da) {
+                    const ult = seg[seg.length - 1];
+                    if (ult && String(ult.pt.testo_id) === String(v.da.testo_id) && !ult.uscita) ult.uscita = soglia(v.da);
+                    else if (!ult || String(ult.pt.testo_id) !== String(v.da.testo_id)) seg.push({ pt: v.da, ingresso: '', uscita: soglia(v.da) });
+                }
+                if (v.a) seg.push({ pt: v.a, ingresso: soglia(v.a), uscita: '' });
             });
-            return h;
+            return seg;
+        }
+        function htmlPercorsoDocumento(voci) {
+            const seg = segmentiPercorso(voci);
+            if (seg.length < 2) return '';
+            const testi = [];
+            seg.forEach(g => { if (!testi.some(t => String(t.testo_id) === String(g.pt.testo_id))) testi.push(g.pt); });
+            const k = testi.length, col = pt => testi.findIndex(t => String(t.testo_id) === String(pt.testo_id));
+            let h = '<p class="h-corpus h-percorso">Percorso</p>\n<p class="perc-nota" style="text-indent:0">I passaggi da un testo all\u2019altro, registrati durante la lettura: dove si lascia un testo e dove se ne inizia un altro.</p>\n';
+            h += '<table class="percorso" data-colonne="' + k + '"><tr class="perc-testa">' + testi.map(t => '<td class="perc-th" align="center" valign="bottom" width="' + (100 / k).toFixed(1) + '%">' + (t.autore ? '<span class="perc-aut">' + escapeHtmlText(t.autore) + '</span><br>' : '') + '<em>' + escapeHtmlText(t.titolo || 'Testo senza titolo') + '</em></td>').join('') + '</tr>\n';
+            seg.forEach((g, n) => {
+                const j = col(g.pt);
+                if (n > 0) {
+                    const i = col(seg[n - 1].pt), x1 = ((i + 0.5) / k * 100).toFixed(2), x2 = ((j + 0.5) / k * 100).toFixed(2);
+                    h += '<tr class="perc-salto" data-da="' + i + '" data-a="' + j + '"><td colspan="' + k + '" align="center"><svg viewBox="0 0 100 10" preserveAspectRatio="none" width="100%" height="34"><line x1="' + x1 + '" y1="0.6" x2="' + x2 + '" y2="9.4" stroke="#B5534A" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><span class="perc-freccia">\u2193</span></td></tr>\n';
+                }
+                h += '<tr class="perc-seg">';
+                for (let c = 0; c < k; c++) {
+                    if (c !== j) { h += '<td></td>'; continue; }
+                    if (g.uscita && g.uscita === g.ingresso) g.uscita = '';
+                    h += '<td class="perc-cella" align="left" valign="top">' + (g.ingresso ? '<div class="perc-in">' + escapeHtmlText(g.ingresso) + '</div>' : '')
+                        + (g.ingresso && g.uscita ? '<div class="perc-dentro"></div>' : '')
+                        + (g.uscita ? '<div class="perc-out">' + escapeHtmlText(g.uscita) + '</div>' : '') + '</td>';
+                }
+                h += '</tr>\n';
+            });
+            return h + '</table>\n';
         }
 
         // il montaggio ha bisogno di un nome: e' il titolo della testografia (Testo ricomposto, Montaggio, Fonti)
@@ -6807,8 +6858,18 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         table.corpus { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-bottom: 1em; }
         p.h-percorso { margin-top: 2.6em !important; }
         p.perc-nota { text-align: center !important; font-style: italic; font-size: 0.85em; color: #666; margin: 0 0 1em 0 !important; }
-        p.perc-giorno { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.7em; letter-spacing: 0.14em; text-transform: uppercase; color: #777; margin: 1.1em 0 0.3em 0 !important; text-align: left !important; }
-        p.perc { font-size: 0.88em; line-height: 1.45; color: #333; margin: 0 0 0.25em 0 !important; text-align: left !important; padding-left: 3.6em; text-indent: -3.6em !important; }
+        p.c-nota { text-align: center !important; font-style: italic; font-size: 0.8em; color: #777; margin: 0.4em 0 1.6em 0 !important; }
+        table.percorso { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0.6em 0 2em; }
+        table.percorso td.perc-th { font-weight: normal; text-align: center; border-left: none; vertical-align: bottom; padding: 0 6px 12px; font-size: 0.82em; line-height: 1.3; color: #555; }
+        table.percorso .perc-aut { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.72em; letter-spacing: 0.16em; text-transform: uppercase; color: #888; }
+        table.percorso td { vertical-align: top; padding: 0 8px; border-left: 1px solid #f0f0f0; font-size: 0.86em; line-height: 1.35; }
+        table.percorso td:first-child { border-left: none; }
+        table.percorso tr.perc-salto td { padding: 0; border: none; }
+        table.percorso tr.perc-salto svg { display: block; }
+        table.percorso .perc-freccia { display: none; }
+        table.percorso td.perc-cella { text-align: left; hyphens: auto; }
+        table.percorso .perc-out { font-style: italic; color: #666; }
+        table.percorso .perc-dentro { border-left: 1px dotted #aaa; height: 16px; margin: 4px 0 4px 8px; }
         table.corpus td { padding: 0.35em 0.3em; border-bottom: 1px solid #ddd; vertical-align: top; text-align: left; }
         table.corpus td.c-luogo { color: #666; }
         table.corpus td.c-fr { text-align: right; white-space: nowrap; font-size: 0.85em; color: #555; line-height: 1.5; }
@@ -6920,7 +6981,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 + (AUTORI_FONTI.length ? '<p class="cop-da">Ricomposizione da</p><p class="cop-autori">' + esc(AUTORI_FONTI.join(' · ')) + '</p>' : '')
                 + '<p class="cop-firma">TESTOGRAFIA</p>' + (conLogo ? '<div class="cop-logo">' + LOGO_SVG + '</div>' : '') + '</div>';
         }
-        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 40pt !important; } .cop-figura { text-align: center; margin: 36pt auto 0 auto !important; max-width: 397pt; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 120pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } p.perc-nota { text-align: center !important; font-style: italic; font-size: 9pt; color: #666666; } p.perc-giorno { font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 1.5pt; text-transform: uppercase; color: #777777; margin: 10pt 0 3pt 0 !important; } p.perc { font-size: 9.5pt; color: #333333; margin: 0 0 2pt 0 !important; text-align: left !important; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
+        const STILE_COPERTINA = '.copertina p { text-align: center !important; text-indent: 0 !important; margin: 0; } .cop-tipo { font-size: 16pt; letter-spacing: 5pt; margin-top: 50pt !important; } .cop-titolo { font-size: 28pt; margin-top: 40pt !important; } .cop-figura { text-align: center; margin: 36pt auto 0 auto !important; max-width: 397pt; } .cop-linea { margin: 10pt 0 !important; } .cop-da { font-style: italic; } .cop-autori { font-size: 13pt; } .cop-firma { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; letter-spacing: 3pt; margin-top: 120pt !important; } .cop-logo { text-align: center; margin-top: 8pt; } p.tipo-doc { text-align: center !important; text-indent: 0 !important; font-style: italic; color: #555555; font-size: 11pt; margin: 0 0 18pt 0 !important; } .num-cerchio, .num-cerchio.intervento { display: inline; min-width: 0; height: auto; padding: 0; border: none; border-radius: 0; background: none; color: #555555; font-family: Arial, Helvetica, sans-serif; font-weight: normal; font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } p.cit { margin-left: 0 !important; } p.cit.interv { font-style: italic; } p.fonte { text-align: right !important; margin-left: 0 !important; font-family: inherit !important; font-size: 9pt; } p.h-corpus, p.h-montaggio { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase; margin: 18pt 0 8pt 0 !important; } table.corpus { width: 100%; border-collapse: collapse; font-size: 10.5pt; } table.corpus td { padding: 3pt; border-bottom: 0.5pt solid #cccccc; vertical-align: top; text-align: left; } td.c-luogo { color: #555555; } p.h-sotto { text-align: center !important; text-indent: 0 !important; font-family: Arial, Helvetica, sans-serif; font-size: 7.5pt; letter-spacing: 2pt; text-transform: uppercase; color: #555555; margin: 14pt 0 8pt 0 !important; } table.corpus.letture td, p.bib.letture { color: #8a8a8a; } td.c-fr { text-align: right; font-size: 9pt; color: #555555; } .c-sigla { font-family: Arial, sans-serif; font-size: 8pt; color: #111111; } p.et { font-weight: normal !important; } p.perc-nota { text-align: center !important; font-style: italic; font-size: 9pt; color: #666666; } p.c-nota { text-align: center !important; font-style: italic; font-size: 8.5pt; color: #777777; } table.percorso { width: 100%; border-collapse: collapse; } table.percorso th { font-weight: normal; font-size: 8.5pt; color: #555555; text-align: center; padding: 0 4pt 8pt; } table.percorso td { vertical-align: top; font-size: 9.5pt; padding: 3pt 5pt; } table.percorso .perc-out { font-style: italic; color: #666666; } table { table-layout: fixed; } table.percorso th { font-weight: normal !important; } table.percorso td { text-align: left !important; } table.percorso tr.perc-salto td { text-align: center !important; color: #B5534A; font-size: 11pt; padding: 2pt 0; } .m-fonte { font-size: 8.5pt; color: #777777; font-weight: normal; }';
         let docCorrente = 'testo';
         let titoloBase = ${titoloJs};
         let autoreBase = ${autoreJs};
@@ -7096,6 +7157,55 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (testo) pagina.drawText(testo, { x: x * MM, y: (PH - y) * MM, size: size, font: font, color: colore || NERO });
             }
             function scriviCentrato(testo, font, size, colore) { scrivi(testo, (PW - larghezza(testo, font, size)) / 2, font, size, colore); }
+            // v492: il Percorso come partitura: una colonna per testo; ogni lettura dalla frase d'ingresso a quella d'uscita; i salti in rosso
+            function disegnaPartitura() {
+                const tab = document.querySelector('#testo-esportato table.percorso');
+                if (!tab) return;
+                const ROSSO_P = rgb(0.71, 0.33, 0.29), FILO = rgb(0.92, 0.92, 0.92);
+                const testa = Array.from(tab.querySelectorAll('tr.perc-testa td'));
+                const k = testa.length, cw = W / k, FS = k > 4 ? 8.2 : 9, LHP = FS * 0.47;
+                const cx = j => ML + cw * j + cw / 2;
+                y += 9; if (y + 60 > MAX_Y) nuovaPagina();
+                scriviSpaziatoCentrato('PERCORSO', FONT.h, 7.5, 1.2, GRIGIO_NUM); y += LH * 1.4;
+                const nota = 'I passaggi da un testo all' + String.fromCharCode(8217) + 'altro, registrati durante la lettura: dove si lascia un testo e dove se ne inizia un altro.';
+                dividiRighe(scrivibile(nota), FONT.i, 8.5, W * 0.8, W * 0.8).forEach(r => { scriviCentrato(r, FONT.i, 8.5, GRIGIO); y += 4; });
+                y += 6;
+                // le testate delle colonne: autore in maiuscoletto, titolo in corsivo
+                const intestazioni = () => {
+                    let hMax = 0;
+                    testa.forEach((th, j) => {
+                        const au = th.querySelector('.perc-aut'), ti = th.querySelector('em');
+                        let yy = y;
+                        if (au) { const t = scrivibile(au.textContent).toUpperCase(); const l = larghezza(t, FONT.h, 6); pagina.drawText(t, { x: (cx(j) - l / 2) * MM, y: (PH - yy) * MM, size: 6, font: FONT.h, color: GRIGIO_NUM }); yy += 3.8; }
+                        if (ti) dividiRighe(scrivibile(ti.textContent), FONT.i, 8.5, cw - 6, cw - 6).forEach(r => { const l = larghezza(r, FONT.i, 8.5); pagina.drawText(r, { x: (cx(j) - l / 2) * MM, y: (PH - yy) * MM, size: 8.5, font: FONT.i, color: GRIGIO }); yy += 3.9; });
+                        hMax = Math.max(hMax, yy - y);
+                    });
+                    y += hMax + 4;
+                };
+                intestazioni();
+                const colonne = j => { for (let c = 1; c < k; c++) pagina.drawLine({ start: { x: (ML + cw * c) * MM, y: (PH - (y - 3)) * MM }, end: { x: (ML + cw * c) * MM, y: (PH - (y + 1)) * MM }, thickness: 0.3, color: FILO }); };
+                let fineSeg = null;
+                Array.from(tab.querySelectorAll('tr.perc-seg')).forEach(tr => {
+                    const celle = Array.from(tr.children); const j = celle.findIndex(td => td.classList.contains('perc-cella'));
+                    if (j < 0) return;
+                    const td = celle[j], ri = td.querySelector('.perc-in'), ro = td.querySelector('.perc-out');
+                    const rIn = ri ? dividiRighe(scrivibile(ri.textContent), FONT.r, FS, cw - 5, cw - 5) : [];
+                    const rOut = ro ? dividiRighe(scrivibile(ro.textContent), FONT.i, FS, cw - 5, cw - 5) : [];
+                    const alt = (rIn.length + rOut.length) * LHP + (rIn.length && rOut.length ? 7 : 0);
+                    const salto = fineSeg ? 11 : 0;
+                    if (y + salto + alt + 4 > MAX_Y) { nuovaPagina(); intestazioni(); fineSeg = null; }
+                    else y += salto;
+                    const yIni = y;
+                    if (fineSeg) pagina.drawLine({ start: { x: cx(fineSeg.j) * MM, y: (PH - fineSeg.y) * MM }, end: { x: cx(j) * MM, y: (PH - (yIni - 1.5)) * MM }, thickness: 0.8, color: ROSSO_P });
+                    const x0 = ML + cw * j + 2.5;
+                    y += LHP * 0.75;
+                    rIn.forEach(r => { scrivi(r, x0, FONT.r, FS, NERO); y += LHP; });
+                    if (rIn.length && rOut.length) { pagina.drawLine({ start: { x: (x0 + 2) * MM, y: (PH - (y - 1.5)) * MM }, end: { x: (x0 + 2) * MM, y: (PH - (y + 3.5)) * MM }, thickness: 0.4, color: rgb(0.7, 0.7, 0.7), dashArray: [0.6, 1.2] }); y += 7; }
+                    rOut.forEach(r => { scrivi(r, x0, FONT.i, FS, GRIGIO); y += LHP; });
+                    fineSeg = { j: j, y: y - LHP * 0.4 + 1.5 };
+                });
+                y += 8;
+            }
 
             // lettere spaziate, centrate (pdf-lib non ha la spaziatura: si scrive lettera per lettera)
             function scriviSpaziatoCentrato(t, font, size, sp, colore) {
@@ -7230,6 +7340,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                         pagina.drawLine({ start: { x: ML * MM, y: (PH - y) * MM }, end: { x: (ML + W) * MM, y: (PH - y) * MM }, thickness: 0.4, color: rgb(0.8, 0.8, 0.8) });
                         y += 2.5;
                     });
+                    if (document.querySelector('#testo-esportato p.c-nota')) { y += 4; scriviCentrato(scrivibile(document.querySelector('#testo-esportato p.c-nota').textContent), FONT.i, 8, GRIGIO); }   // v492
                 }
                 nuovaPagina();
             }
@@ -7313,7 +7424,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             voci.forEach((v, idx) => {
                 if (v.bib) { scriviVoceBibliografia(v.el); return; }
-                if (v.el && v.el.classList.contains('h-percorso')) { if (fineMargine > y) y = fineMargine; y += 9; if (y + LH * 4 > MAX_Y) nuovaPagina(); scriviSpaziatoCentrato('PERCORSO', FONT.h, 7.5, 1.2, GRIGIO_NUM); y += LH * 1.6; return; }   // v491
+                if (v.el && (v.el.classList.contains('c-nota') || v.el.classList.contains('perc-nota'))) return;
+                if (v.el && v.el.classList.contains('h-percorso')) { if (fineMargine > y) y = fineMargine; disegnaPartitura(); return; }   // v492
                 if (MONT && v.hCorpus) return;
                 if (v.hSotto) {
                     if (MONT) return;
@@ -7453,6 +7565,17 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a"); a.href = url; a.download = nomeFile + ".doc"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
         }
+        // v492: il Percorso in forma lineare, per l'EPUB e il Markdown (la partitura a colonne resta nel PDF, nel Word e nella finestra)
+        function letturePercorso() {
+            const tab = document.querySelector('#testo-esportato table.percorso');
+            if (!tab) return [];
+            const testa = Array.from(tab.querySelectorAll('tr.perc-testa td')).map(th => { const au = th.querySelector('.perc-aut'), ti = th.querySelector('em'); return { autore: au ? au.textContent.trim() : '', titolo: ti ? ti.textContent.trim() : '' }; });
+            return Array.from(tab.querySelectorAll('tr.perc-seg')).map(tr => {
+                const celle = Array.from(tr.children), j = celle.findIndex(td => td.classList.contains('perc-cella'));
+                const td = celle[j] || null, ri = td && td.querySelector('.perc-in'), ro = td && td.querySelector('.perc-out');
+                return { testo: testa[j] || { autore: '', titolo: '' }, ingresso: ri ? ri.textContent.trim() : '', uscita: ro ? ro.textContent.trim() : '' };
+            }).filter(l => l.ingresso || l.uscita);
+        }
         function scaricaMarkdown(nomeFile) {
             let mdContent = "# " + titoloBase + "\\n\\n";
             if (autoreBase) mdContent += "*" + autoreBase + "*\\n\\n";
@@ -7469,6 +7592,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 else if (p.classList.contains('cit')) mdContent += "> " + plain + "\\n\\n";
                 else if (p.classList.contains('fonte')) mdContent += "— " + plain + "\\n\\n";
                 else mdContent += plain + "\\n\\n";
+                if (p.classList.contains('perc-nota')) letturePercorso().forEach((l, n) => {
+                    if (n) mdContent += "↓\\n\\n";
+                    mdContent += "**" + (l.testo.autore ? l.testo.autore + ", " : "") + "*" + l.testo.titolo + "***\\n\\n";
+                    if (l.ingresso) mdContent += "> " + l.ingresso + "\\n";
+                    if (l.ingresso && l.uscita) mdContent += ">\\n> […]\\n>\\n";
+                    if (l.uscita) mdContent += "> *" + l.uscita + "*\\n";
+                    mdContent += "\\n";
+                });
             });
             const endnotesEl = document.getElementById('endnotes-container');
             if (endnotesEl) {
@@ -7502,6 +7633,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 if (p.classList.contains('h') || p.classList.contains('tit1')) htmlParagrafi += "<h2>" + inner + "</h2>\\n";
                 else if (p.classList.contains('tit2')) htmlParagrafi += "<h3>" + inner + "</h3>\\n";
                 else htmlParagrafi += "<p" + (p.className ? ' class="' + p.className + '"' : '') + ">" + inner + "</p>\\n";
+                if (p.classList.contains('perc-nota')) letturePercorso().forEach((l, n) => {
+                    if (n) htmlParagrafi += '<p class="perc-salto">↓</p>\\n';
+                    htmlParagrafi += '<p class="perc-testo">' + (l.testo.autore ? escXml(l.testo.autore) + ', ' : '') + '<em>' + escXml(l.testo.titolo) + '</em></p>\\n';
+                    if (l.ingresso) htmlParagrafi += '<p class="perc-in">' + escXml(l.ingresso) + '</p>\\n';
+                    if (l.ingresso && l.uscita) htmlParagrafi += '<p class="perc-dentro">[…]</p>\\n';
+                    if (l.uscita) htmlParagrafi += '<p class="perc-out"><em>' + escXml(l.uscita) + '</em></p>\\n';
+                });
             });
             let endnotesXhtml = "";
             const endnotesEl = document.getElementById('endnotes-container');
@@ -7517,7 +7655,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     endnotesXhtml += '</div>';
                 }
             }
-            const epubCss = '.num-cerchio { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; border-radius: 0.75em; background: #fff; color: #000; border: 1px solid #000; font-size: 0.85em; margin-right: 0.4em; } .num-cerchio.intervento { background: #000; color: #fff; } p.et { font-weight: bold; text-indent: 0; margin-top: 1em; text-align: left; } p.cit { margin-left: 1.2em; text-indent: 0; text-align: justify; } p.fonte { margin: 0.3em 0 0 1.2em; text-indent: 0; text-align: left; font-size: 0.8em; color: #555; } sup.marca-f { font-size: 0.65em; line-height: 0; color: #777777; } ' + 'body { font-family: Georgia, "EB Garamond", serif; text-align: justify; margin: 5%; font-size: 1.05em; line-height: 1.6; color: #1a1a1a; } h1 { text-align: center; font-weight: normal; letter-spacing: 0.05em; font-size: 1.8em; margin: 1em 0 0.3em 0; } h1 + p { margin-top: 2em; } .author { text-align: center; font-style: italic; color: #555; margin: 0 0 2em 0; } p { text-indent: 1.5em; margin: 0; } p:first-of-type { text-indent: 0; } sup { font-size: 0.7em; vertical-align: super; } .endnotes { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid #ddd; } .endnotes h2 { font-size: 1.2em; font-weight: normal; text-align: center; margin: 0 0 1.5em 0; letter-spacing: 0.1em; text-transform: uppercase; } p.endnote-paragraph { font-size: 0.85em; line-height: 1.5; text-align: justify; margin-bottom: 10px; padding-left: 20px; text-indent: -20px; } .endnote-num { font-weight: 600; } p.bib { padding-left: 1.5em; text-indent: -1.5em; margin: 0 0 0.7em 0; text-align: left; }';
+            const epubCss = '.num-cerchio { display: inline-block; min-width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; border-radius: 0.75em; background: #fff; color: #000; border: 1px solid #000; font-size: 0.85em; margin-right: 0.4em; } .num-cerchio.intervento { background: #000; color: #fff; } p.et { font-weight: bold; text-indent: 0; margin-top: 1em; text-align: left; } p.cit { margin-left: 1.2em; text-indent: 0; text-align: justify; } p.fonte { margin: 0.3em 0 0 1.2em; text-indent: 0; text-align: left; font-size: 0.8em; color: #555; } sup.marca-f { font-size: 0.65em; line-height: 0; color: #777777; } ' + 'body { font-family: Georgia, "EB Garamond", serif; text-align: justify; margin: 5%; font-size: 1.05em; line-height: 1.6; color: #1a1a1a; } h1 { text-align: center; font-weight: normal; letter-spacing: 0.05em; font-size: 1.8em; margin: 1em 0 0.3em 0; } h1 + p { margin-top: 2em; } .author { text-align: center; font-style: italic; color: #555; margin: 0 0 2em 0; } p { text-indent: 1.5em; margin: 0; } p:first-of-type { text-indent: 0; } sup { font-size: 0.7em; vertical-align: super; } .endnotes { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid #ddd; } .endnotes h2 { font-size: 1.2em; font-weight: normal; text-align: center; margin: 0 0 1.5em 0; letter-spacing: 0.1em; text-transform: uppercase; } p.endnote-paragraph { font-size: 0.85em; line-height: 1.5; text-align: justify; margin-bottom: 10px; padding-left: 20px; text-indent: -20px; } .endnote-num { font-weight: 600; } p.bib { padding-left: 1.5em; text-indent: -1.5em; margin: 0 0 0.7em 0; text-align: left; } p.perc-nota, p.c-nota { text-align: center; font-style: italic; font-size: 0.85em; color: #666; text-indent: 0; margin: 0.5em 0 1.2em; } p.perc-testo { text-indent: 0; font-size: 0.8em; color: #777; margin-top: 0.6em; text-align: left; } p.perc-in, p.perc-out, p.perc-dentro { text-indent: 0; text-align: left; } p.perc-out { color: #555; } p.perc-dentro { color: #999; } p.perc-salto { text-indent: 0; text-align: center; color: #B5534A; margin: 0.4em 0; }';
             const autoreDiv = autoreBase ? '<div class="author">' + escXml(autoreBase) + '</div>\\n' : "";
             const testoXhtml = '<?xml version="1.0" encoding="UTF-8"?>\\n<!DOCTYPE html>\\n<html xmlns="http://www.w3.org/1999/xhtml">\\n<head><title>' + escXml(titoloBase) + '</title>\\n<style>' + epubCss + ' ' + STILE_COPERTINA.split('pt').join('px') + '</style>\\n</head>\\n<body>\\n<h1>' + escXml(titoloBase) + '</h1>\\n<p class="tipo-doc">' + escXml(TIPI_DOC[docCorrente] || '') + '</p>\\n' + autoreDiv + htmlParagrafi + endnotesXhtml + '\\n</body>\\n</html>';
             zip.file("OEBPS/testo.xhtml", testoXhtml);

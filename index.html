@@ -1873,7 +1873,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 502]</div>
+    <div id="version-label">[VERSIONE 503]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -2799,9 +2799,37 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         // I titoli stanno in stato.titoli, ognuno agganciato al paragrafo che lo segue (riconosciuto dal suo inizio).
         // Se quel paragrafo sparisce dal montaggio, il titolo passa al paragrafo che ne ha preso il posto.
         function paragrafiRisultato() {
-            const T = getTestoAccumulato();
+            const T = testoCucito();
             if (!T.trim()) return [];
             return impaginaTestoFinale(T).split('\n\n').map(p => p.trim()).filter(Boolean);
+        }
+        // Nel testo ricomposto un pezzo continua la frase del pezzo precedente, invece di andare a capo, quando:
+        // comincia con la minuscola o con una parentesi quadra (spazio prima), comincia con una punteggiatura di chiusura
+        // (nessuno spazio), oppure il pezzo precedente e' solo una punteggiatura di apertura, come « (nessuno spazio).
+        // Il Montaggio resta com'e', pezzo per pezzo con le sue fonti.
+        function testoCucito() {
+            const T = getTestoAccumulato() || '';
+            if (!T.trim()) return T;
+            let pezzi;
+            try { pezzi = costruisciPezzi().pezzi.filter(p => p.inizio >= 0).sort((a, b) => a.inizio - b.inizio); } catch (e) { return T; }
+            if (pezzi.length < 2) return T;
+            const APRE = /^[«“‘(\[]+$/, CHIUDE = /^[.,;:!?»”’)\]…]/, MINUSCOLA = /^[a-zàèéìíòóùú\[]/;
+            let out = T.slice(0, pezzi[0].inizio + pezzi[0].testo.length);
+            for (let k = 1; k < pezzi.length; k++) {
+                const prec = pezzi[k - 1], p = pezzi[k];
+                const fineP = prec.inizio + prec.testo.length;
+                const sep = T.slice(fineP, p.inizio);
+                const t = p.testo.trimStart();
+                let unione = null;
+                if (/^\s*$/.test(sep)) {
+                    if (APRE.test(prec.testo.trim()) || CHIUDE.test(t)) unione = '';
+                    else if (MINUSCOLA.test(t)) unione = ' ';
+                }
+                out += (unione === null ? sep : unione) + T.slice(p.inizio, p.inizio + p.testo.length);
+            }
+            const ult = pezzi[pezzi.length - 1];
+            out += T.slice(ult.inizio + ult.testo.length);
+            return out;
         }
         function firmaParagrafo(p) {
             return String(p || '').replace(/⟦[^⟧]*⟧/g, '').replace(/[-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -4746,7 +4774,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         // ---- Video di presentazione: il file testografia.mp4 sta accanto all'app (sul sito); se non c'e', il pulsante non compare ----
-        const VIDEO_FILE = 'testografia.mp4?v=502';
+        const VIDEO_FILE = 'testografia.mp4?v=503';
         let videoDisponibile = false;
         (function () {
             const v = document.createElement('video');
@@ -4756,7 +4784,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.src = VIDEO_FILE;
         })();
         // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
-        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=502';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=503';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
         (function () {
             const v = document.createElement('video');
             v.preload = 'metadata'; v.muted = true;
@@ -6828,8 +6856,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
         function apriFinestraEsportazione(titolo, autore, finestraPronta) {
             const costruito = costruisciPezzi();
-            // il testo ricomposto si legge pulito: nessun segno di montaggio
-            const testoGrezzo = costruito.T;
+            // il testo ricomposto si legge pulito: nessun segno di montaggio; i pezzi che continuano una frase restano sulla stessa riga
+            const testoGrezzo = testoCucito();
             
             const testoPulitoFinale = impaginaTestoFinale(testoGrezzo);
 

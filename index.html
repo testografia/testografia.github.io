@@ -6832,6 +6832,22 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const testi = [];
             seg.forEach(g => { if (!testi.some(t => String(t.testo_id) === String(g.pt.testo_id))) testi.push(g.pt); });
             const k = testi.length, col = pt => testi.findIndex(t => String(t.testo_id) === String(pt.testo_id));
+            // v503: con molti testi le colonne della partitura diventano troppo strette: una riga per passaggio, con la pista a sinistra
+            if (k >= 5) {
+                let h = '<p class="h-corpus h-percorso">Percorso</p>\n<p class="perc-nota" style="text-indent:0">I passaggi da un testo all\u2019altro, registrati durante la lettura: dove si entra in un testo e dove lo si lascia.</p>\n';
+                seg.forEach((g, n) => {
+                    const j = col(g.pt);
+                    let pista = '<svg class="perc-pista" width="' + (12 * k + 4) + '" height="14" viewBox="0 0 ' + (12 * k + 4) + ' 14">';
+                    for (let c = 0; c < k; c++) pista += c === j ? '<circle cx="' + (7 + c * 12) + '" cy="7" r="4.2" fill="#B5534A"/>' : '<circle cx="' + (7 + c * 12) + '" cy="7" r="1.6" fill="#c9c2b6"/>';
+                    pista += '</svg>';
+                    if (g.uscita && g.uscita === g.ingresso) g.uscita = '';
+                    if (n > 0) h += '<p class="perc-giu" style="text-indent:0">\u2193</p>\n';
+                    h += '<p class="perc-voce" style="text-indent:0">' + pista + '<span class="perc-aut2">' + escapeHtmlText(autoreNaturale(g.pt.autore || '')) + '</span>' + (g.pt.autore ? ' \u00b7 ' : '') + '<em>' + escapeHtmlText(g.pt.titolo || 'Testo senza titolo') + '</em></p>\n';
+                    if (g.ingresso) h += '<p class="perc-in2" style="text-indent:0">' + escapeHtmlText(g.ingresso) + '</p>\n';
+                    if (g.uscita) h += '<p class="perc-out2" style="text-indent:0">\u2026 ' + escapeHtmlText(g.uscita) + '</p>\n';
+                });
+                return h;
+            }
             let h = '<p class="h-corpus h-percorso">Percorso</p>\n<p class="perc-nota" style="text-indent:0">I passaggi da un testo all\u2019altro, registrati durante la lettura: dove si lascia un testo e dove se ne inizia un altro.</p>\n';
             h += '<table class="percorso" data-colonne="' + k + '"><tr class="perc-testa">' + testi.map(t => '<td class="perc-th" align="center" valign="bottom" width="' + (100 / k).toFixed(1) + '%">' + (t.autore ? '<span class="perc-aut">' + escapeHtmlText(t.autore) + '</span><br>' : '') + '<em>' + escapeHtmlText(t.titolo || 'Testo senza titolo') + '</em></td>').join('') + '</tr>\n';
             seg.forEach((g, n) => {
@@ -7018,6 +7034,13 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         @media (max-width: 720px) { .testa-gru { display: none; } #testo-esportato.con-gru h1 { max-width: none; } }
         @media print { .testa-gru { display: none !important; } }
         p.h-corpus, p.h-montaggio { position: relative; }
+        p.perc-voce { position: relative; padding-left: 150px; margin: 1.1em 0 0.15em 0; border-top: 1px solid #eee; padding-top: 0.7em; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 0.62em; letter-spacing: 0.14em; text-transform: uppercase; color: #555; text-align: left !important; }
+        p.perc-voce em { font-family: var(--font-testo, "EB Garamond", serif); font-size: 1.45em; letter-spacing: 0; text-transform: none; }
+        p.perc-voce .perc-pista { position: absolute; left: 0; top: 0.8em; }
+        p.perc-in2, p.perc-out2 { padding-left: 150px; margin: 0.15em 0 !important; text-align: left !important; }
+        p.perc-out2 { font-style: italic; color: #666; }
+        p.perc-giu { padding-left: 60px; margin: 0.2em 0 !important; color: #B5534A; text-align: left !important; }
+        @media (max-width: 720px) { p.perc-voce, p.perc-in2, p.perc-out2 { padding-left: 0; } p.perc-voce .perc-pista { position: static; display: block; margin-bottom: 4px; } p.perc-giu { padding-left: 20px; } }
         .gru-mini { position: absolute; left: 0; top: 50%; transform: translateY(-58%); pointer-events: none; }
         .gru-mini svg { display: block; height: 72px; width: auto; opacity: .7; }
         @media (max-width: 720px) { .gru-mini { display: none; } }
@@ -7447,7 +7470,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             function scrivibile(t) {
                 let out = '';
-                for (const ch of String(t || '').normalize('NFC')) {
+                for (const ch of String(t || "").split(String.fromCharCode(8595)).join("|").normalize("NFC")) {
                     if (cacheCaratteri[ch] === undefined) cacheCaratteri[ch] = carattereScrivibile(ch);
                     out += cacheCaratteri[ch];
                 }

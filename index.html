@@ -2932,6 +2932,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             return firme;
         }
 
+        function iniziaConPezzo(inizi, p) {
+            const f = firmaParagrafo(p);
+            if (inizi.has(f)) return true;
+            for (const x of inizi) if (x && f.startsWith(x)) return true;
+            return false;
+        }
         function disegnaRisultato() {
             segnaRicomposizione();
             const container = document.getElementById('risultato-container');
@@ -2948,7 +2954,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     if (!seg.raw) return;
                     const t = seg.raw.match(TITOLO_RE);
                     if (t) htmlPar += `<h${+t[1] + 1} class="titolo-ris" data-i="${i}" data-off="${seg.off}">${renderNoteRefsMontaggio(escapeHtmlText(seg.raw.replace(TITOLO_RE, '')))}</h${+t[1] + 1}>`;
-                    else htmlPar += `<p data-i="${i}" data-off="${seg.off}"${(seg.titoli.length || (j === 0 && inizi.has(firmaParagrafo(p)))) ? ' class="dopo-titolo"' : ''}>${renderNoteRefsMontaggio(escapeHtmlText(seg.raw))}</p>`;
+                    else htmlPar += `<p data-i="${i}" data-off="${seg.off}"${(seg.titoli.length || (j === 0 && iniziaConPezzo(inizi, p))) ? ' class="dopo-titolo"' : ''}>${renderNoteRefsMontaggio(escapeHtmlText(seg.raw))}</p>`;
                 });
             });
             container.innerHTML = `
@@ -3295,14 +3301,14 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
             const pdfComeTesto = !!(testo.pdf_url && document.body.classList.contains('telefono'));
             if (pdfComeTesto) {
-                html += `<div class="copertina-libro"><h1>${escapeHtmlText(testo.titolo)}</h1>${testo.autore ? `<h2>${escapeHtmlText(testo.autore)}</h2>` : ''}</div><div class="pdf-come-testo"><div class="pdf-testo-attesa">Preparo il testo…</div></div>`;
+                html += `<div class="copertina-libro"><h1>${escapeHtmlText(testo.titolo)}</h1>${testo.autore ? `<h2>${escapeHtmlText(autoreNaturale(testo.autore))}</h2>` : ''}</div><div class="pdf-come-testo"><div class="pdf-testo-attesa">Preparo il testo…</div></div>`;
             } else if (testo.pdf_url) {
                 html += `<div id="pdf-viewer-container" class="pdf-viewer-container"><div class="pdf-pages-wrapper"><div class="pdf-caricamento"><div class="pdf-spinner"></div><div class="pdf-caricamento-msg">Caricamento del PDF…</div></div></div></div>`;
             } else {
                 html += `
                     <div class="copertina-libro">
                         <h1>${escapeHtmlText(testo.titolo)}</h1>
-                        ${testo.autore ? `<h2>${escapeHtmlText(testo.autore)}</h2>` : ''}
+                        ${testo.autore ? `<h2>${escapeHtmlText(autoreNaturale(testo.autore))}</h2>` : ''}
                     </div>
                 `;
                 
@@ -3422,6 +3428,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
         // Poesia nel leggio: se il testo e' fatto di righe brevi (versi), tutte le righe partono dallo stesso punto, senza rientro,
         // e il numero di ogni strofa (I, II, III...) sta da solo su una riga, sopra i suoi versi.
+        // «Vargas Llosa, Mario» sulla copertina del leggio diventa «Mario Vargas Llosa» (la bibliografia resta Cognome, Nome)
+        function autoreNaturale(a) {
+            const v = String(a || '').split(',');
+            return (v.length === 2 && v[0].trim() && v[1].trim()) ? v[1].trim() + ' ' + v[0].trim() : String(a || '');
+        }
         function impaginaVersi(container) {
             try {
                 const foglio = container.querySelector('.foglio-libro') || container;
@@ -6945,7 +6956,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             paragrafiProcessed.map(p => p.replace(MARCA_RE, '<sup class="marca-f">$1</sup>')).forEach((p, k) => {
                 const t = p.match(TITOLO_RE);
                 if (t) { paragrafiHtml += '<p class="tit' + t[1] + '">' + p.replace(TITOLO_RE, '') + '</p>\n'; dopoTitolo = true; return; }
-                const style = (dopoTitolo || iniziPezzi.has(firmaParagrafo(paragrafiRaw[k]))) ? 'text-indent: 0;' : 'text-indent: 1.5em;';
+                const style = (dopoTitolo || iniziaConPezzo(iniziPezzi, paragrafiRaw[k])) ? 'text-indent: 0;' : 'text-indent: 1.5em;';
                 dopoTitolo = false;
                 if (!primaMaiuscola) { p = maiuscolaIniziale(p); primaMaiuscola = true; }
                 paragrafiHtml += '<p style="' + style + '">' + p + '</p>\n';
@@ -7006,6 +7017,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         #testo-esportato.con-gru .tipo-schermo { margin-bottom: 2.6em; }
         @media (max-width: 720px) { .testa-gru { display: none; } #testo-esportato.con-gru h1 { max-width: none; } }
         @media print { .testa-gru { display: none !important; } }
+        p.h-corpus, p.h-montaggio { position: relative; }
+        .gru-mini { position: absolute; left: 0; top: 50%; transform: translateY(-58%); pointer-events: none; }
+        .gru-mini svg { display: block; height: 72px; width: auto; opacity: .7; }
+        @media (max-width: 720px) { .gru-mini { display: none; } }
+        @media print { .gru-mini { display: none !important; } }
         .tipo-schermo + p, .tipo-schermo + p.tit1, .tipo-schermo + p.tit2 { margin-top: 1.9em !important; }
         /* titoli dell'autore */
         p.tit1, p.tit2 { text-indent: 0 !important; text-align: left; font-weight: 600; line-height: 1.3; }
@@ -7024,8 +7040,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         p.endnote-paragraph { font-size: 0.82em; line-height: 1.5; text-align: justify; margin-bottom: 10px; padding-left: 20px; text-indent: -20px; }
         .endnote-num { font-weight: 600; }
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(2px); }
-        .modal-salva { background: #fff; border: 1px solid #ccc; border-radius: 8px; width: 90%; max-width: 280px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-family: "Segoe UI", Arial, sans-serif; padding: 18px 20px; }
-        .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: #000; text-align: center; }
+        .modal-salva { background: #fff; border: 1px solid #ccc; border-radius: 10px; width: 90%; max-width: 230px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-family: "Segoe UI", Arial, sans-serif; padding: 26px 22px 24px; }
+        .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 18px; color: #000; text-align: center; }
         .modal-row { display: flex; flex-direction: column; margin-bottom: 10px; }
         .nome-field { display: flex; align-items: stretch; border: 1px solid #ccc; border-radius: 4px; background: #fff; overflow: hidden; }
         .nome-field:focus-within { border-color: #000; }
@@ -7035,7 +7051,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         .modal-row input, .modal-row select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; font-family: inherit; color: #000; width: 100%; box-sizing: border-box; background-color: #fff; accent-color: #000; }
         select option { background-color: #fff; color: #000; }
         select option:checked, select option:hover { background-color: #000 !important; color: #fff !important; }
-        .modal-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+        .modal-buttons { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
         .modal-btn { padding: 6px 18px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; }
         .modal-btn.cancel { background: #fff; border-color: #ccc; color: #333; }
         .modal-btn.cancel:hover { background: #f0f0f0; border-color: #999; }
@@ -7253,12 +7269,17 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const box = document.getElementById('testo-esportato');
             box.querySelectorAll('.testa-gru').forEach(e => e.remove());
             box.classList.toggle('con-gru', docCorrente === 'testo');
-            if (docCorrente !== 'testo') return;
+            box.querySelectorAll('.gru-mini').forEach(e => e.remove());
             const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + COP_RIQ.x + ' ' + COP_RIQ.y + ' ' + COP_RIQ.w + ' ' + COP_RIQ.h + '" font-family="EB Garamond, Times New Roman, serif">'
                 + COP_GRU.map(l => { const fs = l[3] * 0.3528 * 1.25, yb = l[2] + fs * 0.34;
                     return '<text x="' + l[1] + '" y="' + yb.toFixed(2) + '" font-size="' + fs.toFixed(2) + '" text-anchor="middle"' + (l[4] ? ' font-style="italic"' : '') + ' fill="' + (l[5] ? '#A8352C' : '#1a1a1a') + '" transform="rotate(' + (-l[6]) + ' ' + l[1] + ' ' + l[2] + ')">' + l[0] + '</text>'; }).join('')
                 + '</svg>';
-            box.insertAdjacentHTML('afterbegin', '<div class="testa-gru" aria-hidden="true"><div class="gru">' + svg + '</div><div class="gru">' + svg + '</div></div>');
+            if (docCorrente === 'testo') {
+                box.insertAdjacentHTML('afterbegin', '<div class="testa-gru" aria-hidden="true"><div class="gru">' + svg + '</div><div class="gru">' + svg + '</div></div>');
+                return;
+            }
+            // nel Montaggio: il cuneo in piccolo, in alto a sinistra di ogni sezione (Corpus, Montaggio, Percorso), solo a schermo
+            box.querySelectorAll('p.h-corpus, p.h-montaggio').forEach(p => p.insertAdjacentHTML('afterbegin', '<span class="gru-mini" aria-hidden="true">' + svg + '</span>'));
         }
         // una pagina ogni 1800 caratteri, spazi inclusi: la linguetta segna dove finisce la pagina, dopo la parola, mai dentro
         // v495: lo scorrimento. Il testo si compone davanti al lettore: a ogni versione, cio' che c'era sale, ingrigisce e sfuma; cio' che entra arriva nero sulla riga rossa.
@@ -7368,11 +7389,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         function htmlParagrafo(p) {
             const c = p.cloneNode(true);
             if (document.body.classList.contains('senza-marche')) c.querySelectorAll('.marca-f').forEach(s => s.remove());
-            c.querySelectorAll('.num-par, .linguetta, .testa-gru').forEach(s => s.remove());
+            c.querySelectorAll('.num-par, .linguetta, .testa-gru, .gru-mini').forEach(s => s.remove());
             return c.innerHTML;
         }
         function testoPerPdf(p) {
             const c = p.cloneNode(true);
+            c.querySelectorAll('.gru-mini').forEach(s => s.remove());
             c.querySelectorAll('.marca-f').forEach(s => { if (document.body.classList.contains('senza-marche')) s.remove(); else s.textContent = ' ‹' + s.textContent + '› '; });
             return c.textContent.trim();
         }
@@ -7760,7 +7782,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     const c = p.querySelector('.num-cerchio');
                     const np = p.querySelector('.num-par');
                     let t = testoPerPdf(p);
-                    if (c || np) { const cl = p.cloneNode(true); cl.querySelectorAll('.num-cerchio, .num-par, .linguetta').forEach(x => x.remove()); t = cl.textContent.trim(); }
+                    if (c || np) { const cl = p.cloneNode(true); cl.querySelectorAll('.num-cerchio, .num-par, .linguetta, .gru-mini').forEach(x => x.remove()); t = cl.textContent.trim(); }
                     return { el: p, t: scrivibile(t).trim(), interv: p.classList.contains('interv'), h: p.classList.contains('h'), et: p.classList.contains('et'), cit: p.classList.contains('cit'), fonte: p.classList.contains('fonte'), bib: p.classList.contains('bib'),
                              tit: p.classList.contains('tit1') ? 1 : (p.classList.contains('tit2') ? 2 : 0), hCorpus: p.classList.contains('h-corpus'), hSotto: p.classList.contains('h-sotto'), hMont: p.classList.contains('h-montaggio'), num: np ? np.textContent.trim() : '', senzaRientro: p.style.textIndent !== '' && parseFloat(p.style.textIndent) === 0,
                              cerchio: c ? { n: c.textContent.trim(), intervento: c.classList.contains('intervento') } : null };
@@ -7899,7 +7921,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const node = document.getElementById("testo-esportato");
             const clone = node.cloneNode(true);
             clone.querySelectorAll("p").forEach(p => p.removeAttribute("style"));
-            clone.querySelectorAll('.num-par, .linguetta, .tipo-schermo, .testa-gru').forEach(d => d.remove());
+            clone.querySelectorAll('.num-par, .linguetta, .tipo-schermo, .testa-gru, .gru-mini').forEach(d => d.remove());
             if (clone.querySelector('table.sinossi')) clone.querySelectorAll('p.lin, p.s-gioca-riga, p.sinossi-segno').forEach(d => d.remove());   // v495
             clone.querySelectorAll('table.sinossi').forEach(t => { t.setAttribute('width', '100%'); t.setAttribute('style', 'width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:12pt'); const k = Number(t.getAttribute('data-colonne')) || 1; t.querySelectorAll('td').forEach(td => { td.setAttribute('valign', 'top'); td.setAttribute('align', 'left'); td.setAttribute('width', td.classList.contains('s-et') ? '13%' : (87 / k).toFixed(1) + '%'); let st = 'font-size:9.5pt; padding:4pt 5pt; border-top:1px solid #e6e6e6;'; if (td.classList.contains('s-gia')) st += ' color:#9a9a9a;'; if (td.classList.contains('s-nuovo')) st += ' color:#000000; border-left:2px solid #B5534A;'; if (td.classList.contains('s-et')) st += ' font-family:Arial,Helvetica,sans-serif; font-size:7.5pt; color:#555555; text-align:right;'; if (td.classList.contains('s-ver')) st = 'font-family:Arial,Helvetica,sans-serif; font-size:7.5pt; color:#555555; text-align:center; padding:0 4pt 5pt;'; td.setAttribute('style', st); }); });
             if (document.body.classList.contains('senza-marche')) clone.querySelectorAll('.marca-f').forEach(s => s.remove());

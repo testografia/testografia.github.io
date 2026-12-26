@@ -513,6 +513,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce .ed-parte { margin-bottom: 0.9em; position: relative; }
         #voce .ed-I { font-style: italic; }
         #voce .ed-titoletto { text-align: center; font-size: 1.05em; margin: 1.2em 0 0.8em; }
+        /* v504: i titoli e i numeri messi con la T, come nel PDF: a sinistra, in neretto */
+        #voce .ed-titoletto.ed-tit { text-align: left; font-weight: 700; font-style: normal; font-size: 1.12em; margin: 1.1em 0 0.5em !important; }
+        #voce .ed-titoletto.ed-tit.t2 { font-size: 1.02em; }
+        #voce .ed-titoletto.ed-tit:first-child { margin-top: 0.3em !important; }
         #voce .ed-sigla { font-family: var(--font-ui); font-style: normal; font-size: 8.5px; letter-spacing: 0.08em; color: #999; display: block; margin-bottom: 1px; }
         #voce .ed-h { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #333; margin: 34px 0 10px; }
         #voce .ed-piede { flex: 0 0 auto; display: flex; justify-content: center; gap: 22px; padding: 8px 12px 12px; border-top: 1px solid #eee; }
@@ -8340,6 +8344,9 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const pezzi = voceConStato(m.stato, () => costruisciPezzi().pezzi);
             voce.pezzi = pezzi;
             voce.parti = conChiaviPC(voceCostruisciParti(voce.titolo, pezzi).filter(p => p.tipo !== 'S'), m.id);
+            // v504: sul telefono il testo ricomposto si legge come nel PDF: con i titoli e i numeri messi con la T, e i pezzi ricuciti
+            voce.ricomposto = null;
+            try { voce.ricomposto = voceConStato(m.stato, () => paragrafiConTitoli()); } catch (e) { voce.ricomposto = null; }
             voce.reg = {}; cp.durata = {};
             await letturaRecupera(m.id);
             try { const b = await db.leggiFile('voce/' + m.id + '/intera'); if (b) voce.reg.L = b; } catch (e) {}
@@ -8348,12 +8355,37 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             voce.corpus = corpus;
             return true;
         }
+        // v504: il testo ricomposto come nel PDF (paragrafi ricuciti, titoli al loro posto, nessun corsivo per gli interventi);
+        // ogni paragrafo porta le sigle dei frammenti che contiene, per i rimandi dal Corpus
+        function voceHtmlRicomposto(P, pezzi) {
+            const norm = x => testoVisibile(senzaMarcaTitolo(String(x || ''))).replace(MARCA_RE, '').replace(/\s+/g, ' ').trim();
+            const NP = P.map(norm), sigle = P.map(() => []);
+            let da = 0;
+            pezzi.filter(p => p.tipo === 'F').forEach(p => {
+                const k = norm(p.testo).slice(0, 30); if (!k) return;
+                let i = NP.findIndex((t, j) => j >= da && t.indexOf(k) >= 0);
+                if (i < 0) i = NP.findIndex(t => t.indexOf(k) >= 0);
+                if (i >= 0) { sigle[i].push('F' + p.n); da = i; }
+            });
+            let primo = true;
+            return P.map((raw, i) => {
+                const t = String(raw).match(TITOLO_RE);
+                if (t) return '<div class="ed-parte ed-titoletto ed-tit t' + t[1] + '"><p>' + voceEsc(testoVisibile(String(raw).replace(TITOLO_RE, ''))) + '</p></div>';
+                let html = htmlTestoDocumento(String(raw).replace(MARCA_RE, '')).map(x => '<p>' + x + '</p>').join('');
+                if (primo) html = html.replace(/^(<p>(?:<[^>]*>|[\s«"“‘'(\[—–-])*)(\p{Ll})/u, (m, pre, l) => pre + l.toLocaleUpperCase('it'));
+                primo = false;
+                return '<div class="ed-parte ed-R"' + (sigle[i].length ? ' data-f="' + voceEsc(sigle[i].join(' ')) + '"' : '') + '>' + html + '</div>';
+            }).join('');
+        }
         function voceDisegnaScheda() {
             document.getElementById('v-tit').textContent = voce.titolo;
             const autori = voceAutori(voce.pezzi || []);
             document.getElementById('v-da').textContent = '';
             // il testo ricomposto per intero; ogni frammento porta la sua sigla, piccola; gli interventi in corsivo
             let primo = true;
+            if (voce.tipo !== 'voce' && Array.isArray(voce.ricomposto) && voce.ricomposto.length) {
+                document.getElementById('ed-testo').innerHTML = voceHtmlRicomposto(voce.ricomposto, voce.pezzi || []);
+            } else
             document.getElementById('ed-testo').innerHTML = voce.parti.map(p => {
                 let html = p.html;
                 if (primo && p.tipo !== 'I') html = html.replace(/^(<p>(?:<[^>]*>|[\s«"“‘'(\[—–-])*)(\p{Ll})/u, (m, pre, l) => pre + l.toLocaleUpperCase('it'));
@@ -8947,7 +8979,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
         function corpusVaiA(riga) {
             const el = document.getElementById('v-testo'); const sig = (riga.dataset.fr || '').split(' ').filter(Boolean);
-            const parti = sig.map(f => el.querySelector('.ed-parte[data-f="' + f + '"]')).filter(Boolean); if (!parti.length) return;
+            const parti = sig.map(f => el.querySelector('.ed-parte[data-f~="' + f + '"]')).filter(Boolean); if (!parti.length) return;
             const pr = pagineRighe(el), top = parti[0].getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
             let dove = 0; pr.inizi.forEach(t => { if (t <= top + 2) dove = t; });
             el.scrollTo({ top: dove, behavior: 'smooth' });

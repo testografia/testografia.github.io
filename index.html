@@ -1023,6 +1023,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
 
         .foglio-libro h3.titolo-sezione + p.testo-originale, .foglio-libro .segnapagina + p.testo-originale, .copertina-libro + p.testo-originale { text-indent: 0; }
+        .foglio-libro.versi p.testo-originale { text-indent: 0 !important; text-align: left !important; hyphens: manual; margin: 0 0 0.1em 0 !important; }
+        .foglio-libro.versi p.numero-strofa { font-family: var(--font-testo); text-indent: 0; text-align: left; margin: 1.1em 0 0.35em 0; font-weight: normal; user-select: none; -webkit-user-select: none; }
+        .foglio-libro.versi p.numero-strofa:first-of-type { margin-top: 0; }
 
         .foglio-libro p.testo-metadati { font-family: var(--font-ui) !important; color: #555 !important; line-height: 1.5 !important; text-align: left !important; margin-bottom: 30px !important; background: #f7f7f7; padding: 15px 20px !important; border-left: 3px solid #999; text-indent: 0 !important; border-radius: 4px; font-size: 0.85em; }
         .foglio-libro p.testo-abstract { line-height: 1.7 !important; margin: 30px 0 !important; font-style: italic; color: #333; text-indent: 0 !important; font-size: 1em; }
@@ -3388,6 +3391,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 
             html += `</div>`;
             container.innerHTML = html;
+            impaginaVersi(container);
 
             const posIniziale = posizioneSalvata(testo.id);
             if (pdfComeTesto) {
@@ -3405,6 +3409,28 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                     completaPassaggio();
                 });
             }
+        }
+
+        // Poesia nel leggio: se il testo e' fatto di righe brevi (versi), tutte le righe partono dallo stesso punto, senza rientro,
+        // e il numero di ogni strofa (I, II, III...) sta da solo su una riga, sopra i suoi versi.
+        function impaginaVersi(container) {
+            try {
+                const foglio = container.querySelector('.foglio-libro') || container;
+                const els = Array.from(foglio.querySelectorAll('p.testo-originale, h3.titolo-sezione'));
+                if (els.length < 6) return;
+                const NUM = /^\s*[IVXLC]{1,6}\.?\s*$/;
+                const brevi = els.filter(e => e.textContent.trim().length <= 70).length;
+                if (brevi / els.length < 0.85) return;
+                foglio.classList.add('versi');
+                els.forEach(e => {
+                    if (NUM.test(e.textContent)) {
+                        const p = document.createElement('p');
+                        p.className = 'numero-strofa';
+                        p.textContent = e.textContent.trim();
+                        e.replaceWith(p);
+                    }
+                });
+            } catch (err) {}
         }
 
         let pdfResizeObserver = null;

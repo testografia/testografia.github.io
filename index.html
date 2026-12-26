@@ -971,6 +971,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             border-radius: 8px;
         }
 
+        /* due buchini in alto, come un foglio da appendere */
+        .copertina-libro::before, .copertina-libro::after {
+            content: ''; position: absolute; top: 16px; width: 13px; height: 13px; border-radius: 50%;
+            background: radial-gradient(circle at 45% 40%, #6d6a64 0%, #4a4843 55%, #3a3833 100%);
+            box-shadow: 0 0 0 2.5px rgba(255,255,255,0.75), 0 0 0 3.5px rgba(0,0,0,0.10), inset 0 1px 2px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        .copertina-libro::before { left: 18px; }
+        .copertina-libro::after { right: 18px; }
         .copertina-libro h1 { 
             font-family: var(--font-titoli); 
             font-size: clamp(1.6em, 2.5vw, 2.8em);

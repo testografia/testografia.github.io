@@ -273,7 +273,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #voce #v-copione .cp-barra { flex: 1 1 0 !important; min-width: 0 !important; width: 0; }
         #voce #v-copione .cp-ora { flex: 0 0 auto !important; min-width: 0 !important; }
         #voce #v-copione .cp-tre { gap: 16px !important; }
-    </style>
+            /* v505: i tasti in fondo (REC) piu' in alto, lontani dal bordo e dagli angoli arrotondati del telefono; il testo si accorcia */
+        #voce .ed-piede, #voce #v-copione .cp-piede { padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)) !important; }
+</style>
 
     <style>
         :root {

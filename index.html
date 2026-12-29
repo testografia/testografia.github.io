@@ -1899,7 +1899,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 509]</div>
+    <div id="version-label">[VERSIONE 510]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -2097,7 +2097,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                     </div>
                     <div class="riga-titolo strumento-risultato" id="riga-titolo">
                         <button class="btn-ins-titolo" id="btn-ins-titolo" onclick="alternaModoTitolo()" aria-label="Inserisci un titolo">T</button>
-                        <div class="suggerimento-titolo" id="suggerimento-titolo">Inserisci un titolo di capitolo, paragrafo, etc.</div>
+                        <div class="suggerimento-titolo" id="suggerimento-titolo">Inserisci un titolo, un capitolo, un paragrafo, etc.</div>
                     </div>
                 </div>
 
@@ -2239,7 +2239,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
             <input type="text" id="nome-montaggio-export" class="modale-input" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confermaNomeMontaggio(); }">
             <div class="modale-bottoni-row" style="margin-top: 15px;">
                 <button class="btn-modale-bn btn-annulla-modal" onclick="chiudiModaleNomeMontaggio()">Annulla</button>
-                <button class="btn-modale-bn btn-salva-modal" onclick="confermaNomeMontaggio()">Continua</button>
+                <button class="btn-modale-bn btn-salva-modal" onclick="confermaNomeMontaggio()">Esporta</button>
             </div>
         </div>
     </div>
@@ -4834,7 +4834,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         // ---- Video di presentazione: il file testografia.mp4 sta accanto all'app (sul sito); se non c'e', il pulsante non compare ----
-        const VIDEO_FILE = 'testografia.mp4?v=509';
+        const VIDEO_FILE = 'testografia.mp4?v=510';
         let videoDisponibile = false;
         (function () {
             const v = document.createElement('video');
@@ -4844,7 +4844,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.src = VIDEO_FILE;
         })();
         // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
-        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=509';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=510';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
         (function () {
             const v = document.createElement('video');
             v.preload = 'metadata'; v.muted = true;
@@ -7012,7 +7012,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }).replace(/</g, '\\u003c');
             const noteJson = JSON.stringify(hasNotes ? '<h2>Note</h2>' + endnotesHtml : '').replace(/</g, '\\u003c');
             const montaggioJson = JSON.stringify(contenutoMontaggio(titolo, stato)).replace(/</g, '\\u003c');
-            const nomiJson = JSON.stringify({ testo: nomeDoc + ' - Testo ricomposto', sequenza: nomeDoc + ' - Montaggio', fonti: nomeDoc + ' - Fonti' }).replace(/</g, '\\u003c');
+            const nomiJson = JSON.stringify({ testo: nomeDoc, sequenza: nomeDoc + ' - Montaggio', fonti: nomeDoc + ' - Fonti' }).replace(/</g, '\\u003c');
             // frontespizio: «Ricomposizione da» e gli autori dei frammenti, nell'ordine in cui entrano, nella forma Nome Cognome
             const autoriFonti = [];
             costruito.pezzi.forEach(pz => {
@@ -7092,8 +7092,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         .modal-btn { padding: 6px 18px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; }
         .modal-btn.cancel { background: #fff; border-color: #ccc; color: #333; }
         .modal-btn.cancel:hover { background: #f0f0f0; border-color: #999; }
-        .modal-btn.save { background: #000; color: #fff; border-color: #000; }
-        .modal-btn.save:hover { background: #333; border-color: #333; }
+        .modal-btn.save { background: #B5534A; color: #fff; border-color: #B5534A; }
+        .modal-btn.save:hover { background: #A2463E; border-color: #A2463E; }
         .export-footer { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 40px; position: relative; z-index: 100; }
         .btn-salva-unico { padding: 10px 24px; background: #B5534A; color: #ffffff; border: 1px solid #B5534A; border-radius: 6px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
         .btn-salva-unico:hover { background: #A2463E; }
@@ -7228,7 +7228,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         <div class="modal-salva">
             <div class="modal-title" id="titolo-salva">Scarica</div>
             <div class="modal-row"><div class="nome-field"><input type="text" id="nome-file" value="" autocomplete="off"><select id="formato-file"><option value="pdf">.pdf</option><option value="doc">.doc</option><option value="epub">.epub</option><option value="md">.md</option></select></div></div>
-            <div class="modal-buttons"><button class="modal-btn cancel" onclick="chiudiSalvaModale()">Annulla</button><button class="modal-btn save" onclick="eseguiDownload()">Scarica</button></div>
+            <div class="modal-buttons"><button class="modal-btn cancel" onclick="chiudiSalvaModale()">Annulla</button><button class="modal-btn save" onclick="eseguiDownload()">Salva</button></div>
         </div>
     </div>
     <script>
@@ -7435,18 +7435,78 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             c.querySelectorAll('.marca-f').forEach(s => { if (document.body.classList.contains('senza-marche')) s.remove(); else s.textContent = ' ‹' + s.textContent + '› '; });
             return c.textContent.trim();
         }
-        const TITOLI_SALVA = { testo: "Scarica il Testo ricomposto", sequenza: "Scarica il Montaggio", fonti: "Scarica le Fonti" };   // v509: si da' un nome al lavoro una volta sola; qui si scarica il documento
-        function apriSalvaModale() { document.getElementById("titolo-salva").textContent = TITOLI_SALVA[docCorrente] || "Scarica"; document.getElementById("modale-salva").style.display = "flex"; const campo = document.getElementById("nome-file"); campo.value = NOMI_FILE[docCorrente] || ""; campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); }
+        const TITOLI_SALVA = { testo: "Testo ricomposto, fonti e percorso di lettura", sequenza: "Testo ricomposto, fonti e percorso di lettura", fonti: "Testo ricomposto, fonti e percorso di lettura" };   // v510: un solo file   // v510   // v509: si da' un nome al lavoro una volta sola; qui si scarica il documento
+        function apriSalvaModale() { document.getElementById("titolo-salva").textContent = TITOLI_SALVA[docCorrente] || "Scarica"; document.getElementById("modale-salva").style.display = "flex"; const campo = document.getElementById("nome-file"); campo.value = NOMI_FILE.testo || ""; campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); }
         function chiudiSalvaModale() { document.getElementById("modale-salva").style.display = "none"; }
-        function eseguiDownload() {
+        // v510: sul computer (Chrome, Edge) si apre la finestra del sistema e il lettore sceglie dove salvare; altrove si scarica nella cartella dei download
+        let MANIGLIA = null;
+        let RACCOLTA = null;   // v510: mentre si prepara il file unico, ogni parte si raccoglie qui invece di essere salvata
+        async function consegna(blob, nome) {
+            if (RACCOLTA) { RACCOLTA.push(blob); return; }
+            if (MANIGLIA) { const m = MANIGLIA; MANIGLIA = null; try { const w = await m.createWritable(); await w.write(blob); await w.close(); return; } catch (e) { console.warn(e); } }
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+        }
+        const TIPI_FILE = { pdf: ['application/pdf', '.pdf', 'PDF'], doc: ['application/msword', '.doc', 'Word'], epub: ['application/epub+zip', '.epub', 'ePub'], md: ['text/markdown', '.md', 'Markdown'] };
+        async function eseguiDownload() {
             const nomeScelto = document.getElementById("nome-file").value.trim() || "Montaggio_senza_titolo";
             const formato = document.getElementById("formato-file").value;
             const nomeFilePulito = nomeScelto.replace(/[^\\w\\sÀ-ÿ-]/g, '').trim().replace(/\\s+/g, '_') || 'Montaggio';
+            MANIGLIA = null;
+            if (window.showSaveFilePicker && !window.matchMedia('(max-width: 799px)').matches) {
+                const t = TIPI_FILE[formato]; const acc = {}; acc[t[0]] = [t[1]];
+                try { MANIGLIA = await window.showSaveFilePicker({ suggestedName: nomeFilePulito + t[1], types: [{ description: t[2], accept: acc }] }); }
+                catch (e) { if (e && e.name === 'AbortError') return; MANIGLIA = null; }
+            }
             chiudiSalvaModale();
-            if (formato === 'pdf') scaricaPDF(nomeFilePulito);
-            else if (formato === 'doc') scaricaWord(nomeFilePulito);
-            else if (formato === 'epub') scaricaEPUB(nomeFilePulito);
-            else if (formato === 'md') scaricaMarkdown(nomeFilePulito);
+            await salvaUnico(formato, nomeFilePulito);
+        }
+        // v510: si salva un solo file: il Testo ricomposto e, di seguito, il Montaggio (fonti, frammenti e interventi, Percorso di lettura)
+        async function salvaUnico(formato, nome) {
+            const vista = docCorrente, parti = [];
+            try {
+                for (const k of ['testo', 'sequenza']) {
+                    if (!DOCUMENTI[k]) continue;
+                    mostraDocumento(k); RACCOLTA = [];
+                    if (formato === 'pdf') await scaricaPDF(nome);
+                    else if (formato === 'doc') scaricaWord(nome);
+                    else if (formato === 'epub') await scaricaEPUB(nome);
+                    else scaricaMarkdown(nome);
+                    if (RACCOLTA[0]) parti.push(RACCOLTA[0]);
+                }
+            } finally { RACCOLTA = null; mostraDocumento(vista); }
+            if (!parti.length) return;
+            let finale, est;
+            if (formato === 'pdf') {
+                const { PDFDocument } = window.PDFLib;
+                const out = await PDFDocument.create();
+                out.setTitle(titoloBase || 'Testografia'); out.setCreator('Testografia'); out.setProducer('Testografia'); out.setLanguage('it-IT');
+                for (const b of parti) { const d = await PDFDocument.load(await b.arrayBuffer()); const pp = await out.copyPages(d, d.getPageIndices()); pp.forEach(pg => out.addPage(pg)); }
+                await out.attach(new TextEncoder().encode(MONTAGGIO_TESTO), 'testografia-montaggio.json', { mimeType: 'application/json', description: 'Montaggio di Testografia' });
+                finale = new Blob([await out.save()], { type: 'application/pdf' }); est = '.pdf';
+            } else if (formato === 'md') {
+                const t = await Promise.all(parti.map(b => b.text()));
+                const pulito = x => x.split('<!-- ' + MONTAGGIO_COMMENTO + ' -->').join('').trim();
+                finale = new Blob([t.map(pulito).join('\\n\\n---\\n\\n') + '\\n\\n<!-- ' + MONTAGGIO_COMMENTO + ' -->\\n'], { type: 'text/markdown;charset=utf-8' }); est = '.md';
+            } else if (formato === 'doc') {
+                const t = await Promise.all(parti.map(b => b.text()));
+                const corpo = x => { const i = x.indexOf('<body'), j = x.indexOf('>', i), k = x.lastIndexOf('</body>'); return x.slice(j + 1, k); };
+                const salto = '<br clear="all" style="page-break-before:always">';
+                const k = t[0].lastIndexOf('</body>');
+                finale = new Blob([t[0].slice(0, k) + t.slice(1).map(x => salto + corpo(x)).join('') + t[0].slice(k)], { type: 'application/msword' }); est = '.doc';
+            } else {
+                const z1 = await JSZip.loadAsync(parti[0]);
+                if (parti[1]) {
+                    const z2 = await JSZip.loadAsync(parti[1]);
+                    z1.file('OEBPS/montaggio.xhtml', await z2.file('OEBPS/testo.xhtml').async('string'));
+                    let opf = await z1.file('OEBPS/content.opf').async('string');
+                    opf = opf.replace('</manifest>', '<item id="montaggio" href="montaggio.xhtml" media-type="application/xhtml+xml"/>\\n</manifest>').replace('</spine>', '<itemref idref="montaggio"/>\\n</spine>');
+                    z1.file('OEBPS/content.opf', opf);
+                    let nav = await z1.file('OEBPS/nav.xhtml').async('string');
+                    z1.file('OEBPS/nav.xhtml', nav.replace('</ol>', '<li><a href="montaggio.xhtml">Montaggio</a></li></ol>'));
+                }
+                finale = await z1.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' }); est = '.epub';
+            }
+            await consegna(finale, nome + est);
         }
         // PDF costruito con pdf-lib (incorporata): caratteri Times standard, testo giustificato, numeri di pagina
         async function scaricaPDF(nomeFile) {
@@ -7952,8 +8012,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             await pdf.attach(new TextEncoder().encode(MONTAGGIO_TESTO), 'testografia-montaggio.json', { mimeType: 'application/json', description: 'Montaggio di Testografia: si riapre con «Apri da file»' });
             const bytes = await pdf.save();
             const blob = new Blob([bytes], { type: 'application/pdf' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = nomeFile + '.pdf'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+            consegna(blob, nomeFile + '.pdf');
         }
         function scaricaWord(nomeFile) {
             const node = document.getElementById("testo-esportato");
@@ -7985,8 +8044,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const endnotesHtml = endnotesNode ? endnotesNode.outerHTML : '';
             const htmlContent = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + String(titoloBase || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</title><style>' + wordStyle + ' ' + STILE_COPERTINA + '</style></head><body><div class="WordSection1">' + htmlCopertina(false, 'img') + '<br clear="all" style="page-break-before:always">' + clone.innerHTML + endnotesHtml + '</div><!-- ' + MONTAGGIO_COMMENTO + ' --></body></html>';
             const blob = new Blob(['\\ufeff', htmlContent], { type: "application/msword" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a"); a.href = url; a.download = nomeFile + ".doc"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+            consegna(blob, nomeFile + '.doc');
         }
         // v492: il Percorso in forma lineare, per l'EPUB e il Markdown (la partitura a colonne resta nel PDF, nel Word e nella finestra)
         function letturePercorso() {
@@ -8037,8 +8095,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }
             mdContent += "\\n<!-- " + MONTAGGIO_COMMENTO + " -->\\n";
             const blob = new Blob([mdContent], { type: "text/markdown;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a"); a.href = url; a.download = nomeFile + ".md"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+            consegna(blob, nomeFile + '.md');
         }
         async function scaricaEPUB(nomeFile) {
             const escXml = function(v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
@@ -8087,8 +8144,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             zip.file("OEBPS/copertina.xhtml", '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>' + escXml(titoloBase) + '</title><style>body { font-family: Georgia, "EB Garamond", serif; margin: 5%; } ' + STILE_COPERTINA.split('pt').join('px') + '</style></head><body>' + htmlCopertina(false, 'svg') + '</body></html>');
             zip.file("META-INF/testografia-montaggio.json", MONTAGGIO_TESTO);
             const content = await zip.generateAsync({ type: "blob" });
-            const url = URL.createObjectURL(content);
-            const a = document.createElement("a"); a.href = url; a.download = nomeFile + ".epub"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+            consegna(content, nomeFile + '.epub');
         }
         segnaPagine();
         decoraTitolo();

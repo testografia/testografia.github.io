@@ -1899,7 +1899,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 503]</div>
+    <div id="version-label">[VERSIONE 509]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -4834,7 +4834,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         // ---- Video di presentazione: il file testografia.mp4 sta accanto all'app (sul sito); se non c'e', il pulsante non compare ----
-        const VIDEO_FILE = 'testografia.mp4?v=508';
+        const VIDEO_FILE = 'testografia.mp4?v=509';
         let videoDisponibile = false;
         (function () {
             const v = document.createElement('video');
@@ -4844,7 +4844,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.src = VIDEO_FILE;
         })();
         // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
-        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=508';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=509';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
         (function () {
             const v = document.createElement('video');
             v.preload = 'metadata'; v.muted = true;
@@ -7012,7 +7012,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             }).replace(/</g, '\\u003c');
             const noteJson = JSON.stringify(hasNotes ? '<h2>Note</h2>' + endnotesHtml : '').replace(/</g, '\\u003c');
             const montaggioJson = JSON.stringify(contenutoMontaggio(titolo, stato)).replace(/</g, '\\u003c');
-            const nomiJson = JSON.stringify({ testo: nomeDoc, sequenza: nomeDoc + ' montaggio', fonti: nomeDoc + ' fonti' }).replace(/</g, '\\u003c');
+            const nomiJson = JSON.stringify({ testo: nomeDoc + ' - Testo ricomposto', sequenza: nomeDoc + ' - Montaggio', fonti: nomeDoc + ' - Fonti' }).replace(/</g, '\\u003c');
             // frontespizio: «Ricomposizione da» e gli autori dei frammenti, nell'ordine in cui entrano, nella forma Nome Cognome
             const autoriFonti = [];
             costruito.pezzi.forEach(pz => {
@@ -7077,7 +7077,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         p.endnote-paragraph { font-size: 0.82em; line-height: 1.5; text-align: justify; margin-bottom: 10px; padding-left: 20px; text-indent: -20px; }
         .endnote-num { font-weight: 600; }
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(2px); }
-        .modal-salva { background: #fff; border: 1px solid #ccc; border-radius: 10px; width: 90%; max-width: 230px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-family: "Segoe UI", Arial, sans-serif; padding: 26px 22px 24px; }
+        .modal-salva { background: #fff; border: 1px solid #ccc; border-radius: 10px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); font-family: "Segoe UI", Arial, sans-serif; padding: 26px 22px 24px; }
         .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 18px; color: #000; text-align: center; }
         .modal-row { display: flex; flex-direction: column; margin-bottom: 10px; }
         .nome-field { display: flex; align-items: stretch; border: 1px solid #ccc; border-radius: 4px; background: #fff; overflow: hidden; }
@@ -7223,12 +7223,12 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         ${paragrafiHtml}
     </div>
     ${hasNotes ? '<div class="endnotes" id="endnotes-container"><h2>Note</h2>' + endnotesHtml + '</div>' : ''}
-    <div class="export-footer" id="export-controls"><button class="btn-salva-unico" onclick="apriSalvaModale()">Salva</button></div>
+    <div class="export-footer" id="export-controls"><button class="btn-salva-unico" onclick="apriSalvaModale()">Scarica</button></div>
     <div class="modal-overlay" id="modale-salva">
         <div class="modal-salva">
-            <div class="modal-title">Salva con nome</div>
+            <div class="modal-title" id="titolo-salva">Scarica</div>
             <div class="modal-row"><div class="nome-field"><input type="text" id="nome-file" value="" autocomplete="off"><select id="formato-file"><option value="pdf">.pdf</option><option value="doc">.doc</option><option value="epub">.epub</option><option value="md">.md</option></select></div></div>
-            <div class="modal-buttons"><button class="modal-btn cancel" onclick="chiudiSalvaModale()">Annulla</button><button class="modal-btn save" onclick="eseguiDownload()">Salva</button></div>
+            <div class="modal-buttons"><button class="modal-btn cancel" onclick="chiudiSalvaModale()">Annulla</button><button class="modal-btn save" onclick="eseguiDownload()">Scarica</button></div>
         </div>
     </div>
     <script>
@@ -7435,7 +7435,8 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             c.querySelectorAll('.marca-f').forEach(s => { if (document.body.classList.contains('senza-marche')) s.remove(); else s.textContent = ' ‹' + s.textContent + '› '; });
             return c.textContent.trim();
         }
-        function apriSalvaModale() { document.getElementById("modale-salva").style.display = "flex"; const campo = document.getElementById("nome-file"); campo.value = NOMI_FILE[docCorrente] || ""; campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); }
+        const TITOLI_SALVA = { testo: "Scarica il Testo ricomposto", sequenza: "Scarica il Montaggio", fonti: "Scarica le Fonti" };   // v509: si da' un nome al lavoro una volta sola; qui si scarica il documento
+        function apriSalvaModale() { document.getElementById("titolo-salva").textContent = TITOLI_SALVA[docCorrente] || "Scarica"; document.getElementById("modale-salva").style.display = "flex"; const campo = document.getElementById("nome-file"); campo.value = NOMI_FILE[docCorrente] || ""; campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); }
         function chiudiSalvaModale() { document.getElementById("modale-salva").style.display = "none"; }
         function eseguiDownload() {
             const nomeScelto = document.getElementById("nome-file").value.trim() || "Montaggio_senza_titolo";

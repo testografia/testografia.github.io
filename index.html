@@ -1296,9 +1296,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
         
         .usa-testo { font-size: 0.8em; }
-        .crediti-leggio { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-family: var(--font-testo); font-size: 12.5px; line-height: 1.55; color: #7a7a7a; padding: 0 12px; }   /* v513: crediti, solo sul PC */
-        .crediti-leggio a { color: #7a7a7a; text-decoration: underline; }
-        body.telefono .crediti-leggio { display: none; }
         body.telefono .empty-desk { padding-top: 5vh; }
         body.telefono .empty-desk-text { font-size: 2em; }
         /* video di presentazione: si apre dal logo; finestra piccola, comandi sotto l'immagine (non coprono le didascalie) */
@@ -1903,7 +1900,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 513]</div>
+    <div id="version-label">[VERSIONE 514]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -3300,7 +3297,6 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
                 container.innerHTML = `
                     <div class="empty-desk">
                         <div class="empty-desk-text">leggi<br>scrivi<br><span class="usa-testo">usa il testo</span></div>
-                        <div class="crediti-leggio">Testografia · ideazione e progetto di Francesco Vettori, INDIRE<br>con riferimento all’articolo «<a href="https://doi.org/10.7347/EdL-02-2026-04" target="_blank" rel="noopener">La lettura come montaggio</a>», <i>Effetti di Lettura</i>, 5(2), 2026 · CC BY-NC-SA 4.0</div>
                         <div class="guida-telefono"><p><b>+ Nuovo Testo</b> per caricare un testo, <b>Archivio</b> per riaprirlo</p><p class="vm-guida">tocca le frasi che ti interessano e raccoglile</p><p class="guida-montaggio">IL TUO MONTAGGIO<svg viewBox="0 0 12 22" width="9" height="16" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="1" x2="6" y2="20"/><polyline points="2 16 6 20.5 10 16"/></svg></p></div>
                     </div>
                 `;

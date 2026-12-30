@@ -1900,7 +1900,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 511]</div>
+    <div id="version-label">[VERSIONE 512]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -7097,11 +7097,11 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         .modal-btn { padding: 6px 18px; border-radius: 4px; font-size: 14px; cursor: pointer; border: 1px solid transparent; font-weight: 500; }
         .modal-btn.cancel { background: #fff; border-color: #ccc; color: #333; }
         .modal-btn.cancel:hover { background: #f0f0f0; border-color: #999; }
-        .modal-btn.save { background: #B5534A; color: #fff; border-color: #B5534A; }
-        .modal-btn.save:hover { background: #A2463E; border-color: #A2463E; }
+        .modal-btn.save { background: #fff; color: #000; border-color: #B5534A; border-width: 1.5px; }   /* v512: contorno rosso, testo nero */
+        .modal-btn.save:hover { background: #fbf1ef; border-color: #A2463E; }
         .export-footer { display: flex; justify-content: center; margin-top: 40px; margin-bottom: 40px; position: relative; z-index: 100; }
-        .btn-salva-unico { padding: 10px 24px; background: #B5534A; color: #ffffff; border: 1px solid #B5534A; border-radius: 6px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .btn-salva-unico:hover { background: #A2463E; }
+        .btn-salva-unico { padding: 10px 24px; background: #ffffff; color: #000000; border: 1.5px solid #B5534A; border-radius: 6px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .btn-salva-unico:hover { background: #fbf1ef; }
         p.h { font-weight: 600; text-indent: 0 !important; margin-top: 1.6em; text-align: left; }
         p.et { text-indent: 0 !important; margin-top: 1.1em; text-align: left; font-size: 0.78em; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #444; letter-spacing: 0.02em; line-height: 1.5; }
         p.cit { margin-left: 1.2em; text-indent: 0 !important; text-align: justify; }
@@ -7228,7 +7228,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         ${paragrafiHtml}
     </div>
     ${hasNotes ? '<div class="endnotes" id="endnotes-container"><h2>Note</h2>' + endnotesHtml + '</div>' : ''}
-    <div class="export-footer" id="export-controls"><button class="btn-salva-unico" onclick="apriSalvaModale()">Scarica</button></div>
+    <div class="export-footer" id="export-controls"><button class="btn-salva-unico" onclick="apriSalvaModale()">Salva</button></div>
     <div class="modal-overlay" id="modale-salva">
         <div class="modal-salva">
             <div class="modal-title" id="titolo-salva">Scarica</div>

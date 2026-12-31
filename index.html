@@ -1900,7 +1900,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 514]</div>
+    <div id="version-label">[VERSIONE 515]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -4838,7 +4838,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
         }
 
         // ---- Video di presentazione: il file testografia.mp4 sta accanto all'app (sul sito); se non c'e', il pulsante non compare ----
-        const VIDEO_FILE = 'testografia.mp4?v=510';
+        const VIDEO_FILE = 'testografia.mp4?v=515';   // v515: video del PC nuovo (finale breve con i crediti)
         let videoDisponibile = false;
         (function () {
             const v = document.createElement('video');
@@ -4848,7 +4848,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             v.src = VIDEO_FILE;
         })();
         // v481: il video del telefono, accanto all'app; se non c'e', l'icona non compare
-        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=510';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
+        const VIDEO_TELEFONO = 'testografia_smartphone.mp4?v=515';   // v486: il numero obbliga il telefono a scaricare il video nuovo (non quello vecchio in memoria)
         (function () {
             const v = document.createElement('video');
             v.preload = 'metadata'; v.muted = true;
@@ -6852,7 +6852,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
             const k = testi.length, col = pt => testi.findIndex(t => String(t.testo_id) === String(pt.testo_id));
             // v503: con molti testi le colonne della partitura diventano troppo strette: una riga per passaggio, con la pista a sinistra
             if (k >= 5) {
-                let h = '<p class="h-corpus h-percorso">Percorso</p>\n<p class="perc-nota" style="text-indent:0">I passaggi da un testo all\u2019altro, registrati durante la lettura: dove si entra in un testo e dove lo si lascia.</p>\n';
+                let h = '<p class="h-corpus h-percorso">Percorso</p>\n';   // v515: tolta la frase di spiegazione (come nel PDF)
                 seg.forEach((g, n) => {
                     const j = col(g.pt);
                     let pista = '<svg class="perc-pista" width="' + (12 * k + 4) + '" height="14" viewBox="0 0 ' + (12 * k + 4) + ' 14">';

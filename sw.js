@@ -1,7 +1,7 @@
 // Testografia: service worker.
 // 1) Conserva una copia dell'app, cosi' si apre anche senza rete (con la rete si prende sempre la versione piu' recente).
 // 2) Riceve le testografie condivise dal pulsante «Condividi» del telefono e le passa all'app.
-const CACHE_APP = 'testografia-app-v515';
+const CACHE_APP = 'testografia-app-v516';
 const CACHE_CONDIVISI = 'testografia-condivisi';
 const FILE_APP = ['./', 'index.html', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png'];
 
@@ -30,6 +30,7 @@ self.addEventListener('fetch', e => {
   }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.endsWith('.mp4')) return;     // il video non si conserva
+  if (url.pathname.startsWith(new URL(self.registration.scope).pathname + 'progetto/')) return;   // v516: la pagina del progetto non passa dal service worker (non sostituisce la copia dell'app)
   // prima la rete, poi la copia conservata
   // la pagina si chiede sempre al sito, senza copie intermedie: cosi' ogni aggiornamento arriva subito
   e.respondWith(fetch(e.request, e.request.mode === 'navigate' ? { cache: 'no-store' } : {}).then(r => {

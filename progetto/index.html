@@ -5,171 +5,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Testografia · Il progetto</title>
 <meta name="description" content="Testografia è un'applicazione web gratuita per leggere e ricomporre testi verbali scritti. Al computer ricomponi, sullo smartphone dai voce al testo.">
-<link rel="icon" href="../icona-192.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
 @font-face{font-family:'EB';src:url(font/EBGaramond-Regular.ttf)}
 @font-face{font-family:'EB';font-style:italic;src:url(font/EBGaramond-Italic.ttf)}
 @font-face{font-family:'CZ';src:url(font/Cinzel-Medium.ttf)}
-:root{--carta:#faf6ec;--inchiostro:#1a1a1a;--grigio:#6b6b6b;--rosso:#A8352C;--filo:#d9d2c0}
+:root{--carta:#faf6ec;--inchiostro:#1a1a1a;--grigio:#6b6b6b;--rosso:#A8352C;--filo:#ddd5c2;--bianco:#fffdf8}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--carta);color:var(--inchiostro);font-family:'EB',Georgia,serif;font-size:20px;line-height:1.6}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--carta);color:var(--inchiostro);font-family:'EB',Georgia,serif;font-size:19px;line-height:1.6;overflow-x:hidden}
 a{color:var(--rosso)}
-.col{max-width:780px;margin:0 auto;padding:0 28px}
-header.col{text-align:center;padding:56px 28px 40px}
-header .cuneo{width:100px;margin:0 auto 18px}
-header .cuneo svg{width:100%;height:auto;display:block;overflow:visible}
-h1{font-family:'CZ';font-weight:normal;font-size:46px;letter-spacing:8px;margin:0}
-.motto{font-style:italic;color:var(--grigio);margin:10px 0 30px;font-size:22px}
-.apri{display:inline-block;border:1.5px solid var(--rosso);color:var(--inchiostro);text-decoration:none;font-family:'CZ';letter-spacing:3px;font-size:16px;padding:12px 28px;border-radius:999px}
+img{max-width:100%}
+.contenitore{max-width:1120px;margin:0 auto;padding:0 40px}
+/* barra in alto */
+.barra{position:sticky;top:0;z-index:10;background:rgba(250,246,236,.96);border-bottom:1px solid var(--filo);backdrop-filter:blur(4px)}
+.barra .contenitore{display:flex;align-items:center;gap:36px;height:64px;max-width:1400px}
+.marchio{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--inchiostro);flex:0 0 auto}
+.marchio img{width:34px;height:auto}
+.marchio span{font-family:'CZ';font-size:18px;letter-spacing:4px}
+.barra nav{display:flex;gap:14px;flex:1 1 auto;justify-content:center;font-size:15.5px;min-width:0}
+.barra nav a{color:var(--inchiostro);text-decoration:none;white-space:nowrap}
+.barra nav a:hover{color:var(--rosso)}
+.apri{display:inline-block;border:1.5px solid var(--rosso);color:var(--inchiostro);text-decoration:none;font-family:'CZ';letter-spacing:2px;font-size:14px;padding:9px 20px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 .apri:hover{background:var(--rosso);color:#fff}
-nav{border-top:1px solid var(--filo);border-bottom:1px solid var(--filo);text-align:center;padding:10px 0;font-size:17px}
-nav a{color:var(--inchiostro);text-decoration:none;margin:0 12px;white-space:nowrap}
-section{padding:56px 0 8px}
-h2{font-family:'CZ';font-weight:normal;font-size:22px;letter-spacing:4px;text-align:center;margin:0 0 28px}
-h3{font-family:'CZ';font-weight:normal;font-size:16px;letter-spacing:3px;color:var(--rosso);margin:34px 0 10px}
-p{text-align:justify;hyphens:auto;margin:0 0 14px}
-.due{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}
-.due div{border-top:1px solid var(--filo);padding-top:14px}
-.due b{font-family:'CZ';font-weight:normal;letter-spacing:2px;font-size:16px;display:block;margin-bottom:6px}
+/* sezioni */
+section{padding:64px 0;border-bottom:1px solid var(--filo)}
+section:last-of-type{border-bottom:0}
+h2{font-family:'CZ';font-weight:normal;font-size:21px;letter-spacing:4px;margin:0 0 26px}
+h3{font-family:'CZ';font-weight:normal;font-size:15px;letter-spacing:3px;color:var(--rosso);margin:0 0 14px}
+p{margin:0 0 14px}
+.intro{padding-top:72px}
+.intro .grande{font-size:30px;line-height:1.4;max-width:860px;margin-bottom:18px}
+.intro .motto{font-style:italic;color:var(--grigio);font-size:21px;margin-bottom:34px}
+.griglia2{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.scheda{background:var(--bianco);border:1px solid var(--filo);border-radius:8px;padding:24px 28px}
+.scheda b{font-family:'CZ';font-weight:normal;letter-spacing:2px;font-size:15px;display:block;margin-bottom:8px;color:var(--rosso)}
+.nota{font-size:16px;color:var(--grigio)}
 ol.passi{counter-reset:p;list-style:none;padding:0;margin:0}
-ol.passi li{counter-increment:p;position:relative;padding-left:44px;margin:0 0 12px;text-align:justify}
-ol.passi li::before{content:counter(p);position:absolute;left:0;top:0;font-family:'CZ';color:var(--rosso);font-size:18px;width:30px;text-align:right}
+ol.passi li{counter-increment:p;position:relative;padding-left:40px;margin:0 0 14px}
+ol.passi li::before{content:counter(p);position:absolute;left:0;top:-1px;font-family:'CZ';color:var(--rosso);font-size:18px;width:26px;text-align:right}
 ol.passi.seconda{counter-reset:p 6}
-.pagine{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:26px 0 10px}
-.pagine figure{margin:0;text-align:center}
-.pagine img{width:100%;border:1px solid var(--filo);background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.pagine figcaption{font-size:16px;line-height:1.35;margin-top:8px;color:var(--grigio)}
-.pagine figcaption b{font-family:'CZ';font-weight:normal;letter-spacing:2px;color:var(--inchiostro);display:block;font-size:13px}
-.materiali{text-align:center;margin:22px 0 8px}
-.materiali a{margin:0 10px}
-audio{width:100%;margin:10px 0 4px}
-.video{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat;border-radius:6px;overflow:hidden;cursor:pointer;margin:18px 0 12px}
-.video::after{content:'';position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:rgba(250,246,236,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l10 6-10 6z' fill='%231a1a1a'/%3E%3C/svg%3E") center/38px no-repeat}
+.pagine{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:28px 0 18px;align-items:start}
+.pagine button{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:zoom-in;display:block;width:100%;text-align:center}
+.pagine img{width:100%;aspect-ratio:210/297;object-fit:cover;border:1px solid var(--filo);background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s}
+.pagine button:hover img,.pagine button:focus-visible img{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.pagine .cap{display:block;font-size:16px;line-height:1.35;margin-top:10px;color:var(--grigio)}
+.pagine .cap b{font-family:'CZ';font-weight:normal;letter-spacing:2px;color:var(--inchiostro);display:block;font-size:13px;margin-bottom:2px}
+.azioni{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ascolto{margin-top:30px}
+audio{width:100%;max-width:560px;display:block;margin:6px 0}
+.luca{display:grid;grid-template-columns:5fr 6fr;gap:44px;align-items:center}
+.video{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat;border-radius:8px;overflow:hidden;cursor:pointer}
+.video::after{content:'';position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(250,246,236,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l10 6-10 6z' fill='%231a1a1a'/%3E%3C/svg%3E") center/34px no-repeat}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video.caricato::after{display:none}
-.nota{font-size:16px;color:var(--grigio);text-align:center}
-ul.biblio{list-style:none;padding:0;margin:10px 0}
-ul.biblio li{padding:8px 0;border-bottom:1px solid var(--filo)}
-.crediti{text-align:center}
-.crediti p{text-align:center}
-.crediti .e{font-style:italic;color:var(--grigio);margin:18px 0 2px}
-footer{text-align:center;padding:6px 0 50px;font-size:15px;color:var(--grigio)}
-footer .cuneo{width:60px;margin:0 auto 54px}
-footer .cuneo svg{width:100%;height:auto;overflow:visible}
-.fogli{display:grid;grid-template-columns:1fr 1fr;gap:0 70px;max-width:1700px;margin:0 auto;padding:0 20px}
-.foglio{min-width:0}
-.foglio:nth-child(2){padding-top:0}
-.foglio:nth-child(1) section{padding-top:94px}
-.fogli nav{padding-left:0;padding-right:0}
-@media (max-width:1150px){.fogli{grid-template-columns:1fr;padding:0}.foglio:nth-child(2){padding-top:0}}
-@media (max-width:700px){
+ul.biblio{list-style:none;padding:0;margin:0}
+ul.biblio li{padding:9px 0;border-bottom:1px solid var(--filo)}
+ul.biblio li:first-child{border-top:1px solid var(--filo)}
+.crediti .e{font-style:italic;color:var(--grigio);margin:16px 0 0}
+.crediti .e:first-of-type{margin-top:0}
+.crediti p{margin-bottom:2px}
+footer{border-top:1px solid var(--filo);padding:34px 0 44px}
+footer .contenitore{display:flex;align-items:center;justify-content:space-between;gap:20px}
+footer img{width:40px}
+footer .nota{margin:0}
+/* visore delle pagine */
+#visore{position:fixed;inset:0;z-index:50;background:rgba(26,22,18,.88);display:none;align-items:center;justify-content:center}
+#visore.aperto{display:flex}
+#visore img{max-height:84vh;max-width:86vw;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#visore button{position:absolute;background:none;border:0;color:#faf6ec;font-size:46px;line-height:1;cursor:pointer;padding:16px;font-family:'EB'}
+#visore .chiudi{top:8px;right:16px;font-size:40px}
+#visore .prec{left:8px;top:50%;transform:translateY(-50%)}
+#visore .succ{right:8px;top:50%;transform:translateY(-50%)}
+#visore .didascalia{position:absolute;bottom:2.5vh;left:0;right:0;text-align:center;color:#faf6ec;font-family:'CZ';letter-spacing:3px;font-size:13px}
+/* schermi medi e piccoli */
+@media (max-width:1200px){.barra nav{display:none}.barra .contenitore{justify-content:space-between}}
+@media (max-width:820px){
  body{font-size:18px}
- h1{font-size:34px;letter-spacing:5px}
- .due{grid-template-columns:1fr;gap:10px}
+ .contenitore{padding:0 22px}
+ .griglia2,.luca{grid-template-columns:1fr;gap:28px}
  .pagine{grid-template-columns:1fr 1fr}
- nav a{display:inline-block;margin:4px 8px}
+ .intro .grande{font-size:24px}
+ section{padding:44px 0}
+ .barra .contenitore{gap:10px;justify-content:space-between}
+ .marchio{gap:8px}
+ .marchio img{width:26px}
+ .marchio span{font-size:13px;letter-spacing:2px}
+ .apri{font-size:11px;letter-spacing:1px;padding:7px 12px}
+ footer .contenitore{gap:10px}
 }
 </style>
 </head>
 <body>
-<div class="fogli">
-<div class="foglio">
-<header class="col">
- <div class="cuneo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="69.5 48.5 73 70"><g font-family="'EB Garamond', serif"><text x="139.51" y="70.36" font-size="4.63" text-anchor="middle" fill="#A8352C" transform="rotate(-10.7 139.51 68.79)">L</text><text x="136.07" y="69.34" font-size="3.89" text-anchor="middle" fill="#1a1a1a" transform="rotate(-18.8 136.07 68.02)">M</text><text x="132.68" y="68.83" font-size="3.23" text-anchor="middle" fill="#1a1a1a" transform="rotate(-10.4 132.68 67.73)">F</text><text x="129.19" y="67.62" font-size="3.10" text-anchor="middle" fill="#1a1a1a" transform="rotate(-10.5 129.19 66.57)">D</text><text x="125.75" y="67.00" font-size="3.40" text-anchor="middle" fill="#1a1a1a" transform="rotate(-8.7 125.75 65.85)">l</text><text x="122.34" y="66.50" font-size="3.32" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-4.9 122.34 65.37)">N</text><text x="118.86" y="65.24" font-size="2.92" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.1 118.86 64.25)">P</text><text x="115.39" y="64.58" font-size="3.84" text-anchor="middle" fill="#1a1a1a" transform="rotate(-9.1 115.39 63.28)">u</text><text x="111.84" y="62.59" font-size="2.95" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.4 111.84 61.58)">b</text><text x="108.41" y="62.03" font-size="3.19" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-12.8 108.41 60.94)">G</text><text x="105.1" y="62.68" font-size="3.92" text-anchor="middle" fill="#1a1a1a" transform="rotate(-6.6 105.1 61.35)">m</text><text x="101.35" y="58.92" font-size="3.29" text-anchor="middle" fill="#1a1a1a" transform="rotate(-12.6 101.35 57.80)">Q</text><text x="98.02" y="59.39" font-size="3.90" text-anchor="middle" fill="#1a1a1a" transform="rotate(-7.6 98.02 58.06)">D</text><text x="94.48" y="57.59" font-size="3.35" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-5.1 94.48 56.45)">H</text><text x="91.14" y="57.77" font-size="3.33" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.6 91.14 56.64)">m</text><text x="87.75" y="57.42" font-size="3.01" text-anchor="middle" fill="#1a1a1a" transform="rotate(-5.6 87.75 56.39)">V</text><text x="84.35" y="57.15" font-size="3.25" text-anchor="middle" fill="#1a1a1a" transform="rotate(-13.8 84.35 56.04)">N</text><text x="80.92" y="56.68" font-size="3.92" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-6.4 80.92 55.35)">A</text><text x="77.4" y="55.11" font-size="3.52" text-anchor="middle" fill="#1a1a1a" transform="rotate(-6.3 77.4 53.91)">z</text><text x="74.01" y="54.93" font-size="3.80" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-14.7 74.01 53.64)">M</text><text x="70.49" y="53.16" font-size="2.98" text-anchor="middle" fill="#A8352C" transform="rotate(-18.4 70.49 52.14)">E</text><text x="136.47" y="72.85" font-size="3.11" text-anchor="middle" fill="#1a1a1a" transform="rotate(-3.8 136.47 71.79)">e</text><text x="133.26" y="74.37" font-size="3.58" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-11.0 133.26 73.15)">F</text><text x="130.18" y="77.12" font-size="3.91" text-anchor="middle" fill="#A8352C" transform="rotate(-3.5 130.18 75.79)">R</text><text x="127.05" y="79.19" font-size="3.69" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-10.4 127.05 77.94)">f</text><text x="123.93" y="81.31" font-size="3.17" text-anchor="middle" fill="#A8352C" transform="rotate(0.3 123.93 80.23)">U</text><text x="120.7" y="82.82" font-size="3.79" text-anchor="middle" fill="#1a1a1a" transform="rotate(-16.3 120.7 81.53)">g</text><text x="117.6" y="85.06" font-size="3.24" text-anchor="middle" fill="#A8352C" transform="rotate(-0.7 117.6 83.96)">T</text><text x="114.4" y="86.50" font-size="3.01" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-14.9 114.4 85.48)">v</text><text x="111.39" y="89.90" font-size="3.57" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-10.4 111.39 88.68)">i</text><text x="108.2" y="91.43" font-size="3.04" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-17.9 108.2 90.39)">B</text><text x="105.17" y="94.53" font-size="3.35" text-anchor="middle" fill="#1a1a1a" transform="rotate(-17.5 105.17 93.40)">V</text><text x="102.23" y="98.44" font-size="3.37" text-anchor="middle" fill="#1a1a1a" transform="rotate(-14.0 102.23 97.30)">h</text><text x="98.96" y="99.60" font-size="3.93" text-anchor="middle" fill="#A8352C" transform="rotate(-16.8 98.96 98.27)">T</text><text x="96.04" y="103.67" font-size="3.94" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-3.9 96.04 102.33)">C</text><text x="92.92" y="105.53" font-size="2.91" text-anchor="middle" fill="#A8352C" transform="rotate(-9.2 92.92 104.55)">A</text><text x="89.77" y="107.87" font-size="3.86" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.7 89.77 106.56)">G</text><text x="86.69" y="110.26" font-size="3.20" text-anchor="middle" fill="#1a1a1a" transform="rotate(-9.5 86.69 109.17)">d</text><text x="83.55" y="112.63" font-size="3.87" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-1.5 83.55 111.32)">p</text><text x="80.44" y="114.88" font-size="3.73" text-anchor="middle" fill="#1a1a1a" transform="rotate(-2.9 80.44 113.61)">t</text><text x="77.22" y="115.98" font-size="3.00" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-4.5 77.22 114.96)">T</text></g></svg></div>
- <h1>TESTOGRAFIA</h1>
- <p class="motto" style="text-align:center">Leggi, scrivi, usa il testo · Dai voce al testo</p>
+<div class="barra"><div class="contenitore">
+ <a class="marchio" href="#"><img src="materiali/cuneo_barra.png" alt=""><span>TESTOGRAFIA</span></a>
+ <nav><a href="#che-cosa">Che cos’è</a><a href="#passi">Che cosa puoi fare</a><a href="#risultato">Che cosa ti ritrovi</a><a href="#luca">L’esempio di Luca</a><a href="#testi">Dove trovare i testi</a><a href="#progetto">Il progetto</a></nav>
  <a class="apri" href="../">APRI TESTOGRAFIA</a>
-</header>
-<nav><a href="#che-cosa">Che cos’è</a><a href="#passi">Che cosa puoi fare</a><a href="#risultato">Che cosa ti ritrovi</a><a href="#luca">L’esempio di Luca</a><a href="#testi">Dove trovare i testi</a><a href="#progetto">Il progetto</a></nav>
-<main class="col">
-<section id="che-cosa">
- <h2>CHE COS’È</h2>
- <p>Testografia è un’applicazione web gratuita per leggere e ricomporre testi verbali scritti. Non richiede nessuna installazione e funziona interamente nel browser.</p>
- <p>Leggendo più testi, ne scegli alcune parti, le ordini, aggiungi i tuoi interventi e ricomponi un testo nuovo. L’applicazione registra le fonti e i passaggi della lettura: il testo ricomposto, le sue fonti e il percorso di lettura si salvano in un unico file.</p>
- <div class="due">
-  <div><b>AL COMPUTER</b>ricomponi il testo: leggi, scegli i frammenti, intervieni, ordini e salvi.</div>
-  <div><b>SULLO SMARTPHONE</b>gli dai voce: lo leggi ad alta voce, lo registri, lo riascolti e condividi la tua lettura.</div>
+</div></div>
+<main class="contenitore">
+<section id="che-cosa" class="intro">
+ <p class="grande">Testografia è un’applicazione web gratuita per leggere e ricomporre testi verbali scritti. Non richiede nessuna installazione e funziona interamente nel browser.</p>
+ <div class="griglia2" style="margin-top:28px">
+  <div class="scheda"><b>AL COMPUTER</b>ricomponi il testo: leggi, scegli i frammenti, intervieni, ordini e salvi.</div>
+  <div class="scheda"><b>SULLO SMARTPHONE</b>gli dai voce: lo leggi ad alta voce, lo registri, lo riascolti e condividi la tua lettura.</div>
  </div>
- <p class="nota" style="margin-top:22px">Tutto resta sul tuo computer e sul tuo smartphone.</p>
+ <p class="nota" style="margin-top:18px">Tutto resta sul tuo computer e sul tuo smartphone</p>
 </section>
 <section id="passi">
  <h2>CHE COSA PUOI FARE</h2>
- <h3>AL COMPUTER</h3>
- <ol class="passi">
-  <li><b>Carica i testi.</b> Con «+ Nuovo testo» apri i testi che vuoi leggere: PDF, EPUB, Word, ODT, RTF, HTML o testo semplice.</li>
-  <li><b>Leggi.</b> Nel leggio passi da un testo all’altro; Testografia registra da sola il percorso di lettura.</li>
-  <li><b>Scegli i frammenti.</b> Col tasto sinistro selezioni il testo e lo aggiungi al Montaggio.</li>
-  <li><b>Intervieni.</b> Fra un frammento e l’altro scrivi le tue parole: sono loro a dare coerenza al testo.</li>
-  <li><b>Ordina e ricomponi.</b> Nel Montaggio disponi i frammenti e leggi il testo ricomposto.</li>
-  <li><b>Salva.</b> Un unico file, in PDF, Word, EPUB o Markdown, con il testo ricomposto, le sue fonti e il percorso di lettura.</li>
- </ol>
- <h3>SULLO SMARTPHONE</h3>
- <ol class="passi seconda">
-  <li><b>Inviati il file</b> (WhatsApp, email, Drive) e aprilo in Testografia con «Ricomposizione».</li>
-  <li><b>Leggi ad alta voce</b> e registra con REC: un tocco gira la pagina, un tocco sul lato sinistro torna indietro.</li>
-  <li><b>Riascolta</b>, poi condividi o salva la tua lettura.</li>
- </ol>
+ <div class="griglia2">
+  <div>
+   <h3>AL COMPUTER</h3>
+   <ol class="passi">
+    <li><b>Carica i testi.</b> Con «+ Nuovo testo» apri i testi che vuoi leggere: PDF, EPUB, Word, ODT, RTF, HTML o testo semplice.</li>
+    <li><b>Leggi.</b> Nel leggio passi da un testo all’altro; Testografia registra da sola il percorso di lettura.</li>
+    <li><b>Scegli i frammenti.</b> Col tasto sinistro selezioni il testo e lo aggiungi al Montaggio.</li>
+    <li><b>Intervieni.</b> Fra un frammento e l’altro scrivi le tue parole: sono loro a dare coerenza al testo.</li>
+    <li><b>Ordina e ricomponi.</b> Nel Montaggio disponi i frammenti e leggi il testo ricomposto.</li>
+    <li><b>Salva.</b> Un unico file, in PDF, Word, EPUB o Markdown, con il testo ricomposto, le sue fonti e il percorso di lettura.</li>
+   </ol>
+  </div>
+  <div>
+   <h3>SULLO SMARTPHONE</h3>
+   <ol class="passi seconda">
+    <li><b>Inviati il file</b> (WhatsApp, email, Drive) e aprilo in Testografia con «Ricomposizione».</li>
+    <li><b>Leggi ad alta voce</b> e registra con REC: un tocco gira la pagina, un tocco sul lato sinistro torna indietro.</li>
+    <li><b>Riascolta</b>, poi condividi o salva la tua lettura.</li>
+   </ol>
+  </div>
+ </div>
 </section>
-
-<section id="testi">
- <h2>DOVE TROVARE I TESTI</h2>
- <p>Oggi puoi leggere migliaia di testi liberi da diritti d’autore, ad esempio nelle biblioteche online come:</p>
- <ul class="biblio">
-  <li><a href="https://www.liberliber.it/">Liber Liber</a> · letteratura italiana</li>
-  <li><a href="https://it.wikisource.org/">Wikisource</a> · testi in italiano, anche in altre lingue</li>
-  <li><a href="https://www.gutenberg.org/">Project Gutenberg</a> · classici in molte lingue</li>
-  <li><a href="https://archive.org/details/texts">Internet Archive</a> · libri e documenti digitalizzati</li>
- </ul>
-</section>
-</main>
-</div>
-<div class="foglio">
-<main class="col">
 <section id="risultato">
  <h2>CHE COSA TI RITROVI</h2>
  <p>Alla fine del lavoro hai un file con il testo ricomposto e la sua storia, e sullo smartphone la registrazione della tua lettura.</p>
  <div class="pagine">
-  <figure><img src="materiali/pagina-1.png" alt="Copertina"><figcaption><b>COPERTINA</b>il titolo e gli autori</figcaption></figure>
-  <figure><img src="materiali/pagina-2.png" alt="Ricomposizione"><figcaption><b>RICOMPOSIZIONE</b>il nuovo testo</figcaption></figure>
-  <figure><img src="materiali/pagina-4.png" alt="Montaggio"><figcaption><b>MONTAGGIO</b>i testi della ricomposizione e il loro corpus</figcaption></figure>
-  <figure><img src="materiali/pagina-5.png" alt="Percorso"><figcaption><b>PERCORSO</b>i passaggi da un testo all’altro</figcaption></figure>
+  <button data-i="0"><img src="materiali/pagina-1.png" alt="Copertina"><span class="cap"><b>COPERTINA</b>il titolo e gli autori</span></button>
+  <button data-i="1"><img src="materiali/pagina-2.png" alt="Ricomposizione"><span class="cap"><b>RICOMPOSIZIONE</b>il nuovo testo</span></button>
+  <button data-i="2"><img src="materiali/pagina-4.png" alt="Montaggio"><span class="cap"><b>MONTAGGIO</b>i testi della ricomposizione e il loro corpus</span></button>
+  <button data-i="3"><img src="materiali/pagina-5.png" alt="Percorso"><span class="cap"><b>PERCORSO</b>i passaggi da un testo all’altro</span></button>
  </div>
- <p class="materiali"><a href="materiali/La_solitudine_delle_leggi.pdf" download>Scarica il PDF di «La solitudine delle leggi»</a></p>
- <h3>LA LETTURA AD ALTA VOCE</h3>
- <audio controls preload="none" src="materiali/lettura_violetta.mp3"></audio>
- <p class="nota">«La solitudine delle leggi», letta ad alta voce (legge Violetta)</p>
+ <div class="azioni"><a href="materiali/La_solitudine_delle_leggi.pdf" download>Scarica il PDF di «La solitudine delle leggi»</a></div>
+ <div class="ascolto">
+  <h3>LA LETTURA AD ALTA VOCE</h3>
+  <audio controls preload="none" src="materiali/lettura_violetta.mp3"></audio>
+  <p class="nota">«La solitudine delle leggi», letta ad alta voce (legge Violetta)</p>
+ </div>
 </section>
 <section id="luca">
  <h2>L’ESEMPIO DI LUCA</h2>
- <p>Luca legge dei brani di dieci testi dalla Costituzione italiana e da Platone, da Vargas Llosa e da Jason Reynolds, da Janne Teller e Bohumil Hrabal, da Gogol’ e Banville, infine da Queneau e Bertolucci. Ne sceglie alcune parti, le ordina, aggiunge i propri interventi e ricompone un testo nuovo: «La solitudine delle leggi». Poi lo invia al suo smartphone e lo legge ad alta voce.</p>
- <div class="video" id="video" style="background-image:url(materiali/luca_anteprima.jpg)" data-src="https://www.youtube-nocookie.com/embed/9AQ9ftV8m-E?rel=0&autoplay=1" role="button" aria-label="Guarda il video di Luca"></div>
- <p class="nota">Il video intero (13 minuti) e le sue quattro parti: <a href="https://youtu.be/9AQ9ftV8m-E">su YouTube</a></p>
+ <div class="luca">
+  <div><p>Luca legge dei brani di dieci testi dalla Costituzione italiana e da Platone, da Vargas Llosa e da Jason Reynolds, da Janne Teller e Bohumil Hrabal, da Gogol’ e Banville, infine da Queneau e Bertolucci. Ne sceglie alcune parti, le ordina, aggiunge i propri interventi e ricompone un testo nuovo: «La solitudine delle leggi». Poi lo invia al suo smartphone e lo legge ad alta voce.</p>
+  <p class="nota">Il video intero (13 minuti) e le sue quattro parti: <a href="https://youtu.be/9AQ9ftV8m-E">su YouTube</a></p></div>
+  <div class="video" id="video" style="background-image:url(materiali/luca_anteprima.jpg)" data-src="https://www.youtube-nocookie.com/embed/9AQ9ftV8m-E?rel=0&autoplay=1" role="button" tabindex="0" aria-label="Guarda il video di Luca"></div>
+ </div>
 </section>
-<section id="progetto" class="crediti">
- <h2>IL PROGETTO</h2>
- <p class="e">Ideazione e progetto</p>
- <p>Francesco Vettori, INDIRE</p>
- <p class="e">Il progetto fa riferimento all’articolo</p>
- <p>Vettori, F. (2026). Reading as Montage / La lettura come montaggio.<br><i>Effetti di Lettura / Effects of Reading</i>, 5(2), 56–65.<br><a href="https://doi.org/10.7347/EdL-02-2026-04">doi.org/10.7347/EdL-02-2026-04</a></p>
- <p class="e">Licenze</p>
- <p>Contenuti: Creative Commons BY-NC-SA 4.0 · Software: PolyForm Noncommercial 1.0.0</p>
- <p class="e">Contatti</p>
- <p><a href="mailto:progetto@testografia.it">progetto@testografia.it</a></p>
+<section>
+ <div class="griglia2">
+  <div id="testi">
+   <h2>DOVE TROVARE I TESTI</h2>
+   <p>Oggi puoi leggere migliaia di testi liberi da diritti d’autore, ad esempio nelle biblioteche online come:</p>
+   <ul class="biblio">
+    <li><a href="https://www.liberliber.it/">Liber Liber</a> · letteratura italiana</li>
+    <li><a href="https://it.wikisource.org/">Wikisource</a> · testi in italiano, anche in altre lingue</li>
+    <li><a href="https://www.gutenberg.org/">Project Gutenberg</a> · classici in molte lingue</li>
+    <li><a href="https://archive.org/details/texts">Internet Archive</a> · libri e documenti digitalizzati</li>
+   </ul>
+  </div>
+  <div id="progetto" class="crediti">
+   <h2>IL PROGETTO</h2>
+   <p class="e">Ideazione e progetto</p>
+   <p>Francesco Vettori, INDIRE</p>
+   <p class="e">Il progetto fa riferimento all’articolo</p>
+   <p>Vettori, F. (2026). Reading as Montage / La lettura come montaggio. <i>Effetti di Lettura / Effects of Reading</i>, 5(2), 56–65. <a href="https://doi.org/10.7347/EdL-02-2026-04">doi.org/10.7347/EdL-02-2026-04</a></p>
+   <p class="e">Licenze</p>
+   <p>Contenuti: Creative Commons BY-NC-SA 4.0 · Software: PolyForm Noncommercial 1.0.0</p>
+   <p class="e">Contatti</p>
+   <p><a href="mailto:progetto@testografia.it">progetto@testografia.it</a></p>
+  </div>
+ </div>
 </section>
 </main>
-<footer>
- <div class="cuneo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="69.5 48.5 73 70"><g font-family="'EB Garamond', serif"><text x="139.51" y="70.36" font-size="4.63" text-anchor="middle" fill="#A8352C" transform="rotate(-10.7 139.51 68.79)">L</text><text x="136.07" y="69.34" font-size="3.89" text-anchor="middle" fill="#1a1a1a" transform="rotate(-18.8 136.07 68.02)">M</text><text x="132.68" y="68.83" font-size="3.23" text-anchor="middle" fill="#1a1a1a" transform="rotate(-10.4 132.68 67.73)">F</text><text x="129.19" y="67.62" font-size="3.10" text-anchor="middle" fill="#1a1a1a" transform="rotate(-10.5 129.19 66.57)">D</text><text x="125.75" y="67.00" font-size="3.40" text-anchor="middle" fill="#1a1a1a" transform="rotate(-8.7 125.75 65.85)">l</text><text x="122.34" y="66.50" font-size="3.32" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-4.9 122.34 65.37)">N</text><text x="118.86" y="65.24" font-size="2.92" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.1 118.86 64.25)">P</text><text x="115.39" y="64.58" font-size="3.84" text-anchor="middle" fill="#1a1a1a" transform="rotate(-9.1 115.39 63.28)">u</text><text x="111.84" y="62.59" font-size="2.95" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.4 111.84 61.58)">b</text><text x="108.41" y="62.03" font-size="3.19" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-12.8 108.41 60.94)">G</text><text x="105.1" y="62.68" font-size="3.92" text-anchor="middle" fill="#1a1a1a" transform="rotate(-6.6 105.1 61.35)">m</text><text x="101.35" y="58.92" font-size="3.29" text-anchor="middle" fill="#1a1a1a" transform="rotate(-12.6 101.35 57.80)">Q</text><text x="98.02" y="59.39" font-size="3.90" text-anchor="middle" fill="#1a1a1a" transform="rotate(-7.6 98.02 58.06)">D</text><text x="94.48" y="57.59" font-size="3.35" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-5.1 94.48 56.45)">H</text><text x="91.14" y="57.77" font-size="3.33" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.6 91.14 56.64)">m</text><text x="87.75" y="57.42" font-size="3.01" text-anchor="middle" fill="#1a1a1a" transform="rotate(-5.6 87.75 56.39)">V</text><text x="84.35" y="57.15" font-size="3.25" text-anchor="middle" fill="#1a1a1a" transform="rotate(-13.8 84.35 56.04)">N</text><text x="80.92" y="56.68" font-size="3.92" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-6.4 80.92 55.35)">A</text><text x="77.4" y="55.11" font-size="3.52" text-anchor="middle" fill="#1a1a1a" transform="rotate(-6.3 77.4 53.91)">z</text><text x="74.01" y="54.93" font-size="3.80" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-14.7 74.01 53.64)">M</text><text x="70.49" y="53.16" font-size="2.98" text-anchor="middle" fill="#A8352C" transform="rotate(-18.4 70.49 52.14)">E</text><text x="136.47" y="72.85" font-size="3.11" text-anchor="middle" fill="#1a1a1a" transform="rotate(-3.8 136.47 71.79)">e</text><text x="133.26" y="74.37" font-size="3.58" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-11.0 133.26 73.15)">F</text><text x="130.18" y="77.12" font-size="3.91" text-anchor="middle" fill="#A8352C" transform="rotate(-3.5 130.18 75.79)">R</text><text x="127.05" y="79.19" font-size="3.69" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-10.4 127.05 77.94)">f</text><text x="123.93" y="81.31" font-size="3.17" text-anchor="middle" fill="#A8352C" transform="rotate(0.3 123.93 80.23)">U</text><text x="120.7" y="82.82" font-size="3.79" text-anchor="middle" fill="#1a1a1a" transform="rotate(-16.3 120.7 81.53)">g</text><text x="117.6" y="85.06" font-size="3.24" text-anchor="middle" fill="#A8352C" transform="rotate(-0.7 117.6 83.96)">T</text><text x="114.4" y="86.50" font-size="3.01" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-14.9 114.4 85.48)">v</text><text x="111.39" y="89.90" font-size="3.57" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-10.4 111.39 88.68)">i</text><text x="108.2" y="91.43" font-size="3.04" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-17.9 108.2 90.39)">B</text><text x="105.17" y="94.53" font-size="3.35" text-anchor="middle" fill="#1a1a1a" transform="rotate(-17.5 105.17 93.40)">V</text><text x="102.23" y="98.44" font-size="3.37" text-anchor="middle" fill="#1a1a1a" transform="rotate(-14.0 102.23 97.30)">h</text><text x="98.96" y="99.60" font-size="3.93" text-anchor="middle" fill="#A8352C" transform="rotate(-16.8 98.96 98.27)">T</text><text x="96.04" y="103.67" font-size="3.94" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-3.9 96.04 102.33)">C</text><text x="92.92" y="105.53" font-size="2.91" text-anchor="middle" fill="#A8352C" transform="rotate(-9.2 92.92 104.55)">A</text><text x="89.77" y="107.87" font-size="3.86" text-anchor="middle" fill="#1a1a1a" transform="rotate(0.7 89.77 106.56)">G</text><text x="86.69" y="110.26" font-size="3.20" text-anchor="middle" fill="#1a1a1a" transform="rotate(-9.5 86.69 109.17)">d</text><text x="83.55" y="112.63" font-size="3.87" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-1.5 83.55 111.32)">p</text><text x="80.44" y="114.88" font-size="3.73" text-anchor="middle" fill="#1a1a1a" transform="rotate(-2.9 80.44 113.61)">t</text><text x="77.22" y="115.98" font-size="3.00" text-anchor="middle" font-style="italic" fill="#1a1a1a" transform="rotate(-4.5 77.22 114.96)">T</text></g></svg></div>
+<footer><div class="contenitore">
+ <a class="marchio" href="#"><img src="materiali/cuneo_barra.png" alt=""><span>TESTOGRAFIA</span></a>
  <a class="apri" href="../">APRI TESTOGRAFIA</a>
-</footer>
-</div>
+</div></footer>
+<div id="visore" role="dialog" aria-modal="true" aria-label="Pagina del PDF">
+ <button class="chiudi" aria-label="Chiudi">×</button>
+ <button class="prec" aria-label="Pagina precedente">‹</button>
+ <img alt="">
+ <button class="succ" aria-label="Pagina successiva">›</button>
+ <div class="didascalia"></div>
 </div>
 <script>
-document.getElementById('video').addEventListener('click',function(){
- if(this.classList.contains('caricato'))return;
- var f=document.createElement('iframe');f.src=this.dataset.src;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Testografia – Luca';
- this.appendChild(f);this.classList.add('caricato');
-});
+(function(){
+ var pagine=[['materiali/grande-1.png','COPERTINA'],['materiali/grande-2.png','RICOMPOSIZIONE'],['materiali/grande-4.png','MONTAGGIO'],['materiali/grande-5.png','PERCORSO']];
+ var v=document.getElementById('visore'),img=v.querySelector('img'),did=v.querySelector('.didascalia'),i=0;
+ function mostra(n){i=(n+pagine.length)%pagine.length;img.src=pagine[i][0];img.alt=pagine[i][1];did.textContent=pagine[i][1];}
+ function apri(n){mostra(n);v.classList.add('aperto');}
+ function chiudi(){v.classList.remove('aperto');}
+ document.querySelectorAll('.pagine button').forEach(function(b){b.addEventListener('click',function(){apri(+b.dataset.i);});});
+ v.querySelector('.chiudi').onclick=chiudi;
+ v.querySelector('.prec').onclick=function(e){e.stopPropagation();mostra(i-1);};
+ v.querySelector('.succ').onclick=function(e){e.stopPropagation();mostra(i+1);};
+ v.addEventListener('click',function(e){if(e.target===v)chiudi();});
+ document.addEventListener('keydown',function(e){if(!v.classList.contains('aperto'))return;if(e.key==='Escape')chiudi();if(e.key==='ArrowLeft')mostra(i-1);if(e.key==='ArrowRight')mostra(i+1);});
+ var vid=document.getElementById('video');
+ function carica(){if(vid.classList.contains('caricato'))return;var f=document.createElement('iframe');f.src=vid.dataset.src;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Testografia – Luca';vid.appendChild(f);vid.classList.add('caricato');}
+ vid.addEventListener('click',carica);vid.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')carica();});
+})();
 </script>
 </body>
 </html>

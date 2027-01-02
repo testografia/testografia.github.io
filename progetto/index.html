@@ -34,8 +34,10 @@ section:last-of-type{border-bottom:0}
 h2{font-family:'CZ';font-weight:normal;font-size:21px;letter-spacing:4px;margin:0 0 26px}
 h3{font-family:'CZ';font-weight:normal;font-size:15px;letter-spacing:3px;color:var(--rosso);margin:0 0 14px}
 p{margin:0 0 14px}
-.intro{padding-top:72px}
-.intro .grande{font-size:28px;line-height:1.45;max-width:980px;margin:0 auto 34px;text-align:center}
+.intro{padding-top:56px}
+.cuneo-testa{display:block;width:64px;margin:0 auto 34px}
+.cuneo-testa img{width:100%;height:auto;display:block}
+.intro .grande{font-size:28px;line-height:1.45;max-width:980px;margin:0 auto 72px;text-align:center}
 .intro .motto{font-style:italic;color:var(--grigio);font-size:21px;margin-bottom:34px}
 .griglia2{display:grid;grid-template-columns:1fr 1fr;gap:48px}
 .scheda{padding:0}
@@ -82,7 +84,7 @@ footer .nota{margin:0}
 #visore .succ{right:8px;top:50%;transform:translateY(-50%)}
 #visore .didascalia{position:fixed;top:14px;bottom:auto;left:0;right:0;text-align:center;color:#faf6ec;font-family:'CZ';letter-spacing:3px;font-size:13px}
 /* schermi medi e piccoli */
-@media (max-width:1200px){.barra nav{display:none}.barra .contenitore{justify-content:space-between}}
+@media (max-width:1200px){.barra nav{display:none}}
 @media (max-width:820px){
  body{font-size:18px}
  .contenitore{padding:0 22px}
@@ -90,8 +92,7 @@ footer .nota{margin:0}
  .pagine{grid-template-columns:1fr 1fr}
  .intro .grande{font-size:24px}
  section{padding:44px 0}
- .barra .contenitore{gap:10px;justify-content:space-between}
- .marchio{gap:8px}
+  .marchio{gap:8px}
  .marchio img{width:26px}
  .marchio span{font-size:13px;letter-spacing:2px}
  .apri{font-size:11px;letter-spacing:1px;padding:7px 12px}
@@ -100,9 +101,10 @@ footer .nota{margin:0}
 </style>
 </head>
 <body>
-<div class="barra"><div class="contenitore"><a class="marchio" href="https://www.testografia.it/" aria-label="Apri Testografia"><img src="materiali/cuneo_barra.png" alt="Testografia"></a></div></div>
+<div class="barra"><div class="contenitore"><a class="apri" href="https://www.testografia.it/">TESTOGRAFIA</a></div></div>
 <main class="contenitore">
 <section id="che-cosa" class="intro">
+ <a class="cuneo-testa" href="https://www.testografia.it/" aria-label="Apri Testografia"><img src="materiali/cuneo_barra.png" alt="Testografia"></a>
  <p class="grande">Testografia è un’applicazione web gratuita per leggere e ricomporre testi verbali scritti.<br>Non richiede nessuna installazione e funziona interamente nel browser.<br>Tutto resta sul tuo computer e sul tuo smartphone.</p>
  <div class="griglia2" style="margin-top:28px">
   <div class="scheda"><p class="tit"><b>AL COMPUTER</b> ricomponi il testo</p>leggi, scegli i frammenti, li ordini, aggiungi i tuoi interventi e salvi la ricomposizione</div>

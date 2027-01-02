@@ -222,5 +222,20 @@ footer .nota{margin:0}
  vid.addEventListener('click',carica);vid.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')carica();});
 })();
 </script>
+<script>
+/* Se la pagina e' stata aperta dall'app (icona del libro), TESTOGRAFIA e il cuneo riportano alla scheda dell'app gia' aperta invece di aprirne un'altra. */
+(function(){
+  function app(){ try { var o = window.opener; if (o && !o.closed && o.location.origin === location.origin && o.location.pathname.indexOf('/progetto') === -1) return o; } catch (e) {} return null; }
+  document.querySelectorAll('a.apri, a.cuneo-testa').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var o = app(); if (!o) return;
+      ev.preventDefault();
+      try { o.focus(); } catch (e) {}
+      window.close();
+      setTimeout(function(){ location.href = a.href; }, 400);
+    });
+  });
+})();
+</script>
 </body>
 </html>

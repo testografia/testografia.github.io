@@ -1903,7 +1903,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </head>
 <body>
 
-    <div id="version-label">[VERSIONE 517]</div>
+    <div id="version-label">[VERSIONE 518]</div>
     <script>
     // v483: l'indicazione della versione e' nascosta; si accende su questo computer aprendo una volta testografia.it/?versione, si spegne con ?versione=no
     (function () { try {
@@ -1942,8 +1942,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
                     <line x1="13" y1="33" x2="27" y2="33" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
                 </svg>
             </div>
-            <!-- v516: il libro aperto apre la pagina del progetto (solo sul PC) -->
-            <a class="link-progetto" href="progetto/" target="_blank" rel="noopener" aria-label="Il progetto"><svg viewBox="0 0 40 40" width="24" height="24" role="img" aria-label="Il progetto"><path d="M20 11 C15 8 9 8 5 10 L5 31 C9 29 15 29 20 32 C25 29 31 29 35 31 L35 10 C31 8 25 8 20 11 Z" fill="#fff" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/><line x1="20" y1="11" x2="20" y2="32" stroke="#000" stroke-width="2.2"/></svg></a>
+            <!-- v516: il libro aperto apre la pagina del progetto (solo sul PC); v518: la apre come finestra dell'app, cosi' dalla pagina si torna a questa scheda senza aprirne un'altra -->
+            <a class="link-progetto" href="progetto/" target="_blank" onclick="if (window.open('progetto/', '_blank')) { event.preventDefault(); }" aria-label="Il progetto"><svg viewBox="0 0 40 40" width="24" height="24" role="img" aria-label="Il progetto"><path d="M20 11 C15 8 9 8 5 10 L5 31 C9 29 15 29 20 32 C25 29 31 29 35 31 L35 10 C31 8 25 8 20 11 Z" fill="#fff" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/><line x1="20" y1="11" x2="20" y2="32" stroke="#000" stroke-width="2.2"/></svg></a>
             <div class="top-bar-left-center">
                 <button class="btn-carica btn-outline btn-fixed-width" onclick="apriArchivio()">Archivio</button>
                 <button class="btn-carica btn-fixed-width" onclick="apriModale()" id="btn-carica-testo">+ Nuovo Testo</button>
